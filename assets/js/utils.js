@@ -1,0 +1,321 @@
+export function currentSettings() {
+  try {
+    return JSON.parse(localStorage.getItem("controle_facil_state") || "{}").settings || {};
+  } catch {
+    return {};
+  }
+}
+
+export function currentCurrency() {
+  return currentSettings().currency || "BRL";
+}
+
+export const money = (value, currency = currentCurrency()) =>
+  new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency,
+  }).format(Number(value || 0));
+
+export const hiddenMoney = () => "••••••";
+
+export function displayMoney(value, hidden = false) {
+  return hidden ? hiddenMoney() : money(value);
+}
+
+export function parseMoneyInput(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return 0;
+  const clean = raw.replace(/[^\d,.-]/g, "");
+  const hasComma = clean.includes(",");
+  const dotDecimal = !hasComma && /\.\d{1,2}$/.test(clean);
+  const normalized = hasComma
+    ? clean.replace(/\./g, "").replace(",", ".")
+    : dotDecimal
+      ? clean
+      : clean.replace(/\./g, "");
+  return Number(normalized || 0);
+}
+
+export function moneyInputValue(value) {
+  return money(value).replace(/\s/g, " ");
+}
+
+export const shortDate = (value) =>
+  new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value));
+
+export const todayKey = () => new Date().toISOString().slice(0, 10);
+
+export const isToday = (value) => new Date(value).toISOString().slice(0, 10) === todayKey();
+
+export function inPeriod(value, period) {
+  const date = new Date(value);
+  const now = new Date();
+  if (period === "day") return date.toISOString().slice(0, 10) === now.toISOString().slice(0, 10);
+  if (period === "month") return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+  if (period === "year") return date.getFullYear() === now.getFullYear();
+  if (period === "week") {
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(now.getDate() - now.getDay());
+    const end = new Date(start);
+    end.setDate(start.getDate() + 7);
+    return date >= start && date < end;
+  }
+  return true;
+}
+
+export function applyTheme(theme = currentSettings().theme || "light") {
+  document.documentElement.dataset.theme = theme;
+}
+
+export const normalize = (value) =>
+  String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+export const onlyDigits = (value) => String(value || "").replace(/\D/g, "");
+
+export function formatPhone(value) {
+  const digits = onlyDigits(value).slice(0, 11);
+  if (digits.length <= 10) {
+    return digits
+      .replace(/^(\d{2})(\d)/, "($1) $2")
+      .replace(/(\d{4})(\d)/, "$1-$2");
+  }
+  return digits
+    .replace(/^(\d{2})(\d)/, "($1) $2")
+    .replace(/(\d{5})(\d)/, "$1-$2");
+}
+
+export function formatCpf(value) {
+  return onlyDigits(value)
+    .slice(0, 11)
+    .replace(/^(\d{3})(\d)/, "$1.$2")
+    .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1-$2");
+}
+
+export function formatCnpj(value) {
+  return onlyDigits(value)
+    .slice(0, 14)
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d)/, "$1-$2");
+}
+
+export function formatCpfCnpj(value) {
+  return onlyDigits(value).length > 11 ? formatCnpj(value) : formatCpf(value);
+}
+
+export function formatCep(value) {
+  return onlyDigits(value).slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2");
+}
+
+export const byDateDesc = (a, b) => new Date(b.date) - new Date(a.date);
+
+export const planRules = {
+  starter: {
+    label: "Plano 1",
+    price: 99,
+    tagline: "Essencial",
+    maxUsers: 2,
+    maxProducts: 150,
+    features: {
+      reports: false,
+      suppliers: false,
+      receivables: false,
+      team: true,
+      multiCompany: false,
+      importExport: false,
+      advancedCash: false,
+      fiscal: false,
+    },
+  },
+  professional: {
+    label: "Plano 2",
+    price: 129,
+    tagline: "Mais vendido",
+    maxUsers: 5,
+    maxProducts: 300,
+    features: {
+      reports: true,
+      suppliers: true,
+      receivables: true,
+      team: true,
+      multiCompany: false,
+      importExport: true,
+      advancedCash: true,
+      fiscal: true,
+    },
+  },
+  premium: {
+    label: "Plano 3",
+    price: 159,
+    tagline: "Ilimitado",
+    maxUsers: Infinity,
+    maxProducts: Infinity,
+    features: {
+      reports: true,
+      suppliers: true,
+      receivables: true,
+      team: true,
+      multiCompany: true,
+      importExport: true,
+      advancedCash: true,
+      audit: true,
+      prioritySupport: true,
+      fiscal: true,
+    },
+  },
+};
+
+export function currentPlan(stateOrSettings = currentSettings()) {
+  const source = stateOrSettings || currentSettings();
+  const settings = source.settings || source;
+  return planRules[settings.plan] ? settings.plan : "professional";
+}
+
+export function planLabel(plan) {
+  return planRules[plan]?.label || planRules.professional.label;
+}
+
+export function planPrice(plan) {
+  return planRules[plan]?.price || planRules.professional.price;
+}
+
+export function hasPlanFeature(stateOrSettings, feature) {
+  return Boolean(planRules[currentPlan(stateOrSettings)]?.features?.[feature]);
+}
+
+export function planLimit(stateOrSettings, limit) {
+  return planRules[currentPlan(stateOrSettings)]?.[limit] || 0;
+}
+
+export function planLimitText(stateOrSettings, limit) {
+  const value = planLimit(stateOrSettings, limit);
+  return value === Infinity ? "ilimitado" : String(value);
+}
+
+export function planUsageText(current, stateOrSettings, limit) {
+  return `${current}/${planLimitText(stateOrSettings, limit)}`;
+}
+
+export function isPlanLimitReached(stateOrSettings, limit, current) {
+  const value = planLimit(stateOrSettings, limit);
+  return value !== Infinity && Number(current || 0) >= value;
+}
+
+export function planUpgradeMessage(featureLabel) {
+  return `${featureLabel} está disponível em um plano superior.`;
+}
+
+export function subscriptionStatus(stateOrSettings = currentSettings()) {
+  const source = stateOrSettings || currentSettings();
+  const settings = source.settings || source;
+  return settings.subscriptionStatus || "trial";
+}
+
+export function canWriteBySubscription(stateOrSettings = currentSettings()) {
+  return !["blocked", "canceled"].includes(subscriptionStatus(stateOrSettings));
+}
+
+export function subscriptionBlockedMessage(stateOrSettings = currentSettings()) {
+  const status = subscriptionStatus(stateOrSettings);
+  if (status === "blocked") return "Assinatura bloqueada. Consulte Minha assinatura para regularizar.";
+  if (status === "canceled") return "Assinatura cancelada. Consulte Minha assinatura para reativar.";
+  return "";
+}
+
+export function roleLabel(role) {
+  return { owner: "Proprietário", manager: "Gerente", cashier: "Caixa", seller: "Vendedor", operator: "Caixa" }[role] || "Usuário";
+}
+
+const routePermissions = {
+  owner: ["/dashboard", "/products", "/sale", "/inventory", "/cash", "/fiscal", "/reports", "/suppliers", "/customers", "/subscription", "/settings"],
+  manager: ["/dashboard", "/products", "/sale", "/inventory", "/cash", "/fiscal", "/reports", "/suppliers", "/customers"],
+  cashier: ["/dashboard", "/products", "/sale", "/customers"],
+  seller: ["/dashboard", "/products", "/sale", "/customers"],
+  operator: ["/dashboard", "/products", "/sale", "/customers"],
+};
+
+const actionPermissions = {
+  viewFinancialValues: ["owner", "manager"],
+  manageCompanySettings: ["owner"],
+  manageTeam: ["owner"],
+  manageSubscription: ["owner"],
+  createCompany: ["owner"],
+  manageProducts: ["owner", "manager"],
+  importExportProducts: ["owner", "manager"],
+  manageStock: ["owner", "manager"],
+  manageCash: ["owner", "manager"],
+  manageSuppliers: ["owner", "manager"],
+  manageFiscal: ["owner", "manager"],
+  viewReports: ["owner", "manager"],
+  reverseSale: ["owner", "manager"],
+  createSale: ["owner", "manager", "cashier", "seller", "operator"],
+  chooseSaleSeller: ["owner", "manager"],
+  manageCustomers: ["owner", "manager", "cashier", "seller", "operator"],
+};
+
+export function hasPermission(userOrRole, action) {
+  const role = typeof userOrRole === "string" ? userOrRole : userOrRole?.role || "cashier";
+  return Boolean(actionPermissions[action]?.includes(role));
+}
+
+export function canAccess(role, path) {
+  return (routePermissions[role] || routePermissions.cashier).includes(path);
+}
+
+export function canManageTeam(user) {
+  return hasPermission(user, "manageTeam");
+}
+
+export function addAudit(state, action, detail, tone = "info") {
+  const user = state.users?.find((item) => item.id === state.session);
+  state.auditLogs = state.auditLogs || [];
+  state.auditLogs.unshift({
+    id: `aud_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+    date: new Date().toISOString(),
+    userId: user?.id || "local",
+    userName: user?.name || "Usuário local",
+    role: user?.role || "owner",
+    action,
+    detail,
+    tone,
+  });
+}
+
+export function toast(message, tone = "success") {
+  const existing = document.querySelector(".toast");
+  if (existing) existing.remove();
+
+  const el = document.createElement("div");
+  el.className = `toast ${tone}`;
+  el.textContent = message;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => {
+    el.classList.remove("show");
+    setTimeout(() => el.remove(), 250);
+  }, 2600);
+}
+
+export function formData(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+export function productName(state, productId) {
+  return state.products.find((product) => product.id === productId)?.name || "Produto removido";
+}
+
+export function customerName(state, customerId) {
+  if (!customerId || customerId === "walkin") return "Cliente avulso";
+  return state.customers.find((customer) => customer.id === customerId)?.name || "Cliente removido";
+}

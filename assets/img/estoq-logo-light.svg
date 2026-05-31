@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 220" role="img" aria-labelledby="title">
+  <title id="title">ESTOQ light logo</title>
+  <rect width="920" height="220" fill="#fff"/>
+  <defs>
+    <style>
+      .word{fill:none;stroke:#101820;stroke-width:30;stroke-linecap:square;stroke-linejoin:round}
+      .green{stroke:#1a6b3a}
+      .tag{font-family:Inter,Manrope,Arial,sans-serif;font-size:22px;font-weight:800;letter-spacing:7px;fill:#1a6b3a}
+    </style>
+  </defs>
+  <g transform="translate(16 28)">
+    <rect width="164" height="164" rx="0" fill="#fff" stroke="#dfe7e2"/>
+    <path fill="#1a6b3a" d="M48 42h78v24H72L48 88V42Zm0 41 24-22v22h54v24H72L48 83Zm0 0 24 24h54v24H48V83Z"/>
+    <g fill="#fff">
+      <rect x="82" y="73" width="4" height="30" rx="1"/><rect x="91" y="73" width="6" height="30" rx="1"/><rect x="102" y="73" width="4" height="30" rx="1"/><rect x="112" y="73" width="5" height="30" rx="1"/><rect x="123" y="73" width="4" height="30" rx="1"/><rect x="132" y="73" width="6" height="30" rx="1"/>
+    </g>
+  </g>
+  <g transform="translate(232 50)">
+    <path class="word" d="M0 0h108M0 0v118M0 59h90M0 118h108"/>
+    <path class="word" d="M260 0H158q-28 0-28 28v12q0 28 28 28h72q28 0 28 25v0q0 25-28 25H128"/>
+    <path class="word" d="M292 0h134M359 0v118"/>
+    <rect class="word" x="462" y="0" width="126" height="118" rx="34"/>
+    <rect class="word" x="626" y="0" width="126" height="118" rx="34"/>
+    <path class="word green" d="M722 88l44 46"/>
+    <text class="tag" x="2" y="166">ESTOQUE SIMPLES. GESTÃO INTELIGENTE.</text>
+  </g>
+</svg>

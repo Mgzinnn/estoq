@@ -1,0 +1,130 @@
+import { seedData } from "./data.js";
+
+const KEY = "controle_facil_state";
+
+const clone = (value) => JSON.parse(JSON.stringify(value));
+
+function migrateState(state) {
+  state.settings = {
+    ...seedData.settings,
+    ...(state.settings || {}),
+  };
+  state.settings.companyId = state.settings.companyId || "cmp_local";
+  state.settings.plan = state.settings.plan || "professional";
+  state.settings.subscriptionStatus = state.settings.subscriptionStatus || "trial";
+  state.settings.companyCreatedAt = state.settings.companyCreatedAt || new Date().toISOString();
+  state.settings.onboardingDismissed = Boolean(state.settings.onboardingDismissed);
+  state.companies = state.companies || [];
+
+  state.customers = (state.customers || []).map((customer) => ({
+    ...customer,
+    documentType: customer.documentType || (customer.document ? "cpf" : "nao_informado"),
+    document: customer.document || "",
+    email: customer.email || "",
+    address: customer.address || "",
+    street: customer.street || "",
+    number: customer.number || "",
+    district: customer.district || "",
+    complement: customer.complement || "",
+    zipCode: customer.zipCode || "",
+  }));
+
+  state.products = state.products || [];
+  state.products = state.products.map((product) => ({
+    ...product,
+    sku: product.sku || "",
+    unit: product.unit || "un",
+    active: product.active !== false,
+    ncm: product.ncm || "",
+    cfop: product.cfop || "",
+    supplierId: product.supplierId || "",
+  }));
+  state.sales = state.sales || [];
+  state.sales = state.sales.map((sale) => ({
+    ...sale,
+    status: sale.status || "paid",
+  }));
+  state.stockMovements = state.stockMovements || [];
+  state.cashMovements = state.cashMovements || [];
+  state.suppliers = (state.suppliers || []).map((supplier) => ({
+    ...supplier,
+    email: supplier.email || supplier.contact || "",
+    address: supplier.address || "",
+    street: supplier.street || "",
+    number: supplier.number || "",
+    district: supplier.district || "",
+    complement: supplier.complement || "",
+  }));
+  state.purchases = state.purchases || [];
+  state.auditLogs = state.auditLogs || [];
+  state.cashClosings = state.cashClosings || [];
+  state.accountsReceivable = state.accountsReceivable || [];
+  state.users = (state.users || seedData.users).map((user) => ({
+    ...user,
+    companyId: user.companyId || state.settings.companyId,
+    role: user.role === "operator" ? "cashier" : user.role || "owner",
+    commissionRate: Number(user.commissionRate || 0),
+    active: user.active !== false,
+  }));
+  state.teamInvites = state.teamInvites || [];
+  state.fiscalSettings = {
+    ...seedData.fiscalSettings,
+    ...(state.fiscalSettings || {}),
+  };
+  state.fiscalInvoices = state.fiscalInvoices || [];
+  state.reportSnapshot = state.reportSnapshot || null;
+  state.planFeedbacks = state.planFeedbacks || [];
+  return state;
+}
+
+export const createId = (prefix) =>
+  `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+export function loadState() {
+  const saved = localStorage.getItem(KEY);
+  if (!saved) {
+    const state = migrateState(clone(seedData));
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return state;
+  }
+
+  try {
+    const state = migrateState(JSON.parse(saved));
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return state;
+  } catch {
+    const state = migrateState(clone(seedData));
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return state;
+  }
+}
+
+export function saveState(state) {
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+export function updateState(mutator) {
+  const state = loadState();
+  mutator(state);
+  saveState(state);
+  window.dispatchEvent(new CustomEvent("state:changed"));
+  return state;
+}
+
+export function resetState() {
+  localStorage.setItem(KEY, JSON.stringify(migrateState(clone(seedData))));
+  window.dispatchEvent(new CustomEvent("state:changed"));
+  return migrateState(clone(seedData));
+}
+
+export function exportState() {
+  const blob = new Blob([JSON.stringify(loadState(), null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "controle-facil-backup.json";
+  link.click();
+  URL.revokeObjectURL(url);
+}
