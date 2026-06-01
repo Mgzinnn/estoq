@@ -252,6 +252,7 @@ export async function registerSaleInSupabase({ productId, customerId, qty, payme
 export async function reverseSaleInSupabase({ saleId, action, reason }) {
   if (!supabase) return { ok: false, message: "Supabase não configurado." };
   if (!hasPermission(currentLocalUser(), "reverseSale")) return { ok: false, message: "Seu cargo não permite cancelar ou estornar vendas." };
+  if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
   const session = await requireSupabaseSession();
   if (!session.ok) return session;

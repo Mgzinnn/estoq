@@ -127,6 +127,7 @@ export const planRules = {
     tagline: "Essencial",
     maxUsers: 2,
     maxProducts: 150,
+    maxCompanies: 1,
     features: {
       reports: false,
       suppliers: false,
@@ -144,6 +145,7 @@ export const planRules = {
     tagline: "Mais vendido",
     maxUsers: 5,
     maxProducts: 300,
+    maxCompanies: 1,
     features: {
       reports: true,
       suppliers: true,
@@ -161,6 +163,7 @@ export const planRules = {
     tagline: "Ilimitado",
     maxUsers: Infinity,
     maxProducts: Infinity,
+    maxCompanies: Infinity,
     features: {
       reports: true,
       suppliers: true,
@@ -223,13 +226,14 @@ export function subscriptionStatus(stateOrSettings = currentSettings()) {
 }
 
 export function canWriteBySubscription(stateOrSettings = currentSettings()) {
-  return !["blocked", "canceled"].includes(subscriptionStatus(stateOrSettings));
+  return !["blocked", "canceled", "past_due"].includes(subscriptionStatus(stateOrSettings));
 }
 
 export function subscriptionBlockedMessage(stateOrSettings = currentSettings()) {
   const status = subscriptionStatus(stateOrSettings);
   if (status === "blocked") return "Assinatura bloqueada. Consulte Minha assinatura para regularizar.";
   if (status === "canceled") return "Assinatura cancelada. Consulte Minha assinatura para reativar.";
+  if (status === "past_due") return "Pagamento pendente. Consulte Minha assinatura para regularizar.";
   return "";
 }
 
@@ -238,7 +242,7 @@ export function roleLabel(role) {
 }
 
 const routePermissions = {
-  owner: ["/dashboard", "/products", "/sale", "/inventory", "/cash", "/fiscal", "/reports", "/suppliers", "/customers", "/subscription", "/settings"],
+  owner: ["/dashboard", "/products", "/sale", "/inventory", "/cash", "/fiscal", "/reports", "/suppliers", "/customers", "/subscription", "/sucesso", "/cancelado", "/settings"],
   manager: ["/dashboard", "/products", "/sale", "/inventory", "/cash", "/fiscal", "/reports", "/suppliers", "/customers"],
   cashier: ["/dashboard", "/products", "/sale", "/customers"],
   seller: ["/dashboard", "/products", "/sale", "/customers"],

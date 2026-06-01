@@ -1,5 +1,5 @@
 import { supabase, switchActiveCompany } from "./auth.js";
-import { applyTheme, canWriteBySubscription, hasPermission, hasPlanFeature, planRules, subscriptionBlockedMessage } from "./utils.js";
+import { applyTheme, canWriteBySubscription, hasPermission, hasPlanFeature, isPlanLimitReached, planLimitText, planRules, subscriptionBlockedMessage, subscriptionStatus } from "./utils.js";
 import { loadState, updateState } from "./store.js";
 
 function companyIdFromState() {
@@ -10,6 +10,9 @@ function currentLocalUser() {
   const state = loadState();
   return state.users.find((user) => user.id === state.session);
 }
+
+const companySelectFields =
+  "id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, cancellation_password, created_at, stripe_cancel_at_period_end, stripe_cancel_at, stripe_canceled_at, stripe_current_period_end";
 
 async function requireSupabaseSession() {
   const {
@@ -30,6 +33,10 @@ function syncCompanyToLocal(company) {
     state.settings.ownerName = company.owner_name || state.settings.ownerName;
     state.settings.plan = company.plan || state.settings.plan || "professional";
     state.settings.subscriptionStatus = company.subscription_status || state.settings.subscriptionStatus || "trial";
+    state.settings.subscriptionCancelAtPeriodEnd = Boolean(company.stripe_cancel_at_period_end);
+    state.settings.subscriptionCancelAt = company.stripe_cancel_at || "";
+    state.settings.subscriptionCanceledAt = company.stripe_canceled_at || "";
+    state.settings.stripeCurrentPeriodEnd = company.stripe_current_period_end || "";
     state.settings.companyCreatedAt = company.created_at || state.settings.companyCreatedAt || new Date().toISOString();
     state.settings.currency = company.currency || state.settings.currency || "BRL";
     state.settings.pixKey = company.pix_key || "";
@@ -51,7 +58,7 @@ export async function syncCompanySettingsFromSupabase() {
 
   const { data, error } = await supabase
     .from("companies")
-    .select("id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, cancellation_password, created_at")
+    .select(companySelectFields)
     .eq("id", companyId)
     .single();
 
@@ -83,7 +90,7 @@ export async function updateCompanySettingsInSupabase({ companyName, ownerName, 
       updated_at: new Date().toISOString(),
     })
     .eq("id", companyId)
-    .select("id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, cancellation_password, created_at")
+    .select(companySelectFields)
     .single();
 
   if (error) return { ok: false, message: error.message || "Não foi possível salvar ajustes da empresa." };
@@ -115,7 +122,7 @@ export async function updateCompanyPlanInSupabase(plan) {
     .from("companies")
     .update({ plan, updated_at: new Date().toISOString() })
     .eq("id", companyId)
-    .select("id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, cancellation_password, created_at")
+    .select(companySelectFields)
     .single();
 
   if (error) return { ok: false, message: error.message || "Não foi possível alterar o plano." };
@@ -128,7 +135,13 @@ export async function createCompanyInSupabase({ companyName, ownerName }) {
   if (!supabase) return { ok: false, message: "Supabase não configurado." };
   if (!hasPermission(currentLocalUser(), "createCompany")) return { ok: false, message: "Seu cargo não permite criar empresas." };
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
-  if (!hasPlanFeature(loadState(), "multiCompany")) return { ok: false, message: "Criar várias empresas está disponível apenas no Plano 3." };
+  const state = loadState();
+  const companyCount = Math.max(1, state.companies?.length || 1);
+  if (!hasPlanFeature(state, "multiCompany")) return { ok: false, message: "Criar várias empresas está disponível apenas no Plano 3." };
+  if (subscriptionStatus(state) !== "active") return { ok: false, message: "Para criar várias empresas, ative a assinatura do Plano 3." };
+  if (isPlanLimitReached(state, "maxCompanies", companyCount)) {
+    return { ok: false, message: `Seu plano permite até ${planLimitText(state, "maxCompanies")} empresa(s).` };
+  }
 
   const session = await requireSupabaseSession();
   if (!session.ok) return session;

@@ -10,6 +10,7 @@ import { syncProductsFromSupabase } from "./productsApi.js";
 import { syncReportSnapshotFromSupabase } from "./reportsApi.js";
 import { syncSuppliersFromSupabase } from "./suppliersApi.js";
 import { renderAuth } from "./views/authViews.js";
+import { renderCheckoutCanceled, renderCheckoutSuccess } from "./views/billingResultView.js";
 import { renderCash } from "./views/cashView.js";
 import { renderCustomers } from "./views/customersView.js";
 import { renderDashboard } from "./views/dashboardView.js";
@@ -37,6 +38,8 @@ const viewMap = {
   "/suppliers": renderSuppliers,
   "/customers": renderCustomers,
   "/subscription": renderSubscription,
+  "/sucesso": renderCheckoutSuccess,
+  "/cancelado": renderCheckoutCanceled,
   "/settings": renderSettings,
 };
 

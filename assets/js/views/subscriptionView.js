@@ -1,7 +1,6 @@
-import { updateCompanyPlanInSupabase } from "../companyApi.js";
-import { savePlanFeedbackToSupabase } from "../feedbackApi.js";
+import { openStripeCustomerPortal, startStripeCheckout, syncCurrentSubscriptionStatus } from "../billingApi.js";
 import { loadState } from "../store.js";
-import { currentPlan, formData, money, planLimitText, planPrice, planRules, toast } from "../utils.js";
+import { currentPlan, money, planLimitText, planPrice, planRules, toast } from "../utils.js";
 
 const statusLabels = {
   trial: "Teste",
@@ -12,10 +11,12 @@ const statusLabels = {
 };
 
 const planFeatures = {
-  starter: ["150 produtos", "2 usuários", "Vendas e estoque", "Clientes e caixa", "Leitor de código"],
-  professional: ["300 produtos", "5 usuários", "Fiado e contas a receber", "Relatórios", "Fornecedores e fiscal preparado"],
+  starter: ["150 produtos", "2 usuários", "1 empresa", "Vendas e estoque", "Clientes e caixa", "Leitor de código"],
+  professional: ["300 produtos", "5 usuários", "1 empresa", "Fiado e contas a receber", "Relatórios", "Fornecedores e fiscal preparado"],
   premium: ["Produtos ilimitados", "Usuários ilimitados", "Várias empresas", "Auditoria avançada", "Suporte prioritário"],
 };
+
+let syncedSubscriptionCompanyId = "";
 
 function trialInfo(settings) {
   const createdAt = new Date(settings.companyCreatedAt || Date.now());
@@ -26,9 +27,20 @@ function trialInfo(settings) {
 }
 
 function statusTone(status) {
+  if (status === "canceling") return "warning";
   if (status === "active") return "success";
   if (status === "trial") return "warning";
   return "danger";
+}
+
+function subscriptionDisplayStatus(settings) {
+  if (settings.subscriptionStatus === "active" && settings.subscriptionCancelAtPeriodEnd) return "canceling";
+  return settings.subscriptionStatus || "trial";
+}
+
+function dateOnly(value) {
+  if (!value) return "";
+  return new Intl.DateTimeFormat("pt-BR").format(new Date(value));
 }
 
 function usageBar(label, current, limitText, percent) {
@@ -47,13 +59,21 @@ function planCanFitUsage(plan, state) {
   const rules = planRules[plan];
   const productLimit = rules.maxProducts;
   const userLimit = rules.maxUsers;
-  return (productLimit === Infinity || state.products.length <= productLimit) && (userLimit === Infinity || state.users.length <= userLimit);
+  const companyLimit = rules.maxCompanies;
+  const companyCount = Math.max(1, state.companies?.length || 1);
+  return (
+    (productLimit === Infinity || state.products.length <= productLimit) &&
+    (userLimit === Infinity || state.users.length <= userLimit) &&
+    (companyLimit === Infinity || companyCount <= companyLimit)
+  );
 }
 
-function planCard(key, activePlan, state) {
+function planCard(key, activePlan, state, status) {
   const plan = planRules[key];
   const active = key === activePlan;
   const canFit = planCanFitUsage(key, state);
+  const paidActivePlan = active && status === "active";
+  const buttonText = paidActivePlan ? "Plano atual" : active ? "Assinar este plano" : canFit ? "Assinar plano" : "Uso acima do limite";
   return `
     <article class="subscription-plan ${active ? "active-plan" : ""}">
       <div>
@@ -64,84 +84,12 @@ function planCard(key, activePlan, state) {
       <ul>
         ${planFeatures[key].map((feature) => `<li>${feature}</li>`).join("")}
       </ul>
-      <button class="button ${active ? "ghost" : "soft"} wide" type="button" data-select-subscription-plan="${key}">
-        ${active ? "Plano atual" : canFit ? "Selecionar plano" : "Uso acima do limite"}
+      <button class="button ${paidActivePlan ? "ghost" : "soft"} wide" type="button" data-select-subscription-plan="${key}" ${paidActivePlan ? "disabled" : ""}>
+        ${buttonText}
       </button>
       ${!canFit && !active ? '<small class="muted">Reduza produtos/usuários antes de mudar para este plano.</small>' : ""}
     </article>
   `;
-}
-
-function openPlanFeedbackModal(plan) {
-  const modal = document.createElement("div");
-  modal.className = "payment-modal";
-  modal.innerHTML = `
-    <div class="payment-panel feedback-panel">
-      <span class="eyebrow">Sua opinião</span>
-      <h2>Como podemos melhorar o ESTOQ?</h2>
-      <p class="muted">Sua sugestáo ajuda a deixar o sistema mais simples para comércio, mercado e loja pequena.</p>
-      <form id="plan-feedback-form" class="feedback-form">
-        <label>O que você achou do sistema?
-          <select name="rating">
-            <option value="">Escolha uma nota</option>
-            <option value="5">5 - Muito bom</option>
-            <option value="4">4 - Bom</option>
-            <option value="3">3 - Pode melhorar</option>
-            <option value="2">2 - Confuso</option>
-            <option value="1">1 - Ruim</option>
-          </select>
-        </label>
-        <label>O que você mais gostou?
-          <textarea name="liked" rows="3" placeholder="Ex: venda rápida, estoque, dashboard..."></textarea>
-        </label>
-        <label>O que precisa melhorar?
-          <textarea name="improvement" rows="3" placeholder="Conte onde ficou dificil ou confuso"></textarea>
-        </label>
-        <label>Sugestáo de nova função
-          <textarea name="suggestion" rows="3" placeholder="Ex: relatório, impressão, etiqueta, integração..."></textarea>
-        </label>
-        <div class="form-actions">
-          <button class="button ghost" type="button" data-skip-feedback>Agora não</button>
-          <button class="button primary" type="submit">Enviar sugestáo</button>
-        </div>
-      </form>
-    </div>
-  `;
-  document.body.appendChild(modal);
-
-  modal.querySelector("[data-skip-feedback]")?.addEventListener("click", () => modal.remove());
-  modal.querySelector("#plan-feedback-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = event.currentTarget.querySelector('button[type="submit"]');
-    const originalText = button?.textContent || "";
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Enviando...";
-    }
-
-    const data = formData(event.currentTarget);
-    const result = await savePlanFeedbackToSupabase({
-      plan,
-      rating: data.rating,
-      liked: data.liked,
-      improvement: data.improvement,
-      suggestion: data.suggestion,
-    });
-
-    if (button) {
-      button.disabled = false;
-      button.textContent = originalText;
-    }
-
-    if (!result.ok) {
-      toast(result.message, "warning");
-      modal.remove();
-      return;
-    }
-
-    toast("Obrigado! Sua sugestáo foi enviada.");
-    modal.remove();
-  });
 }
 
 function wireSubscription() {
@@ -155,9 +103,9 @@ function wireSubscription() {
       }
       const originalText = button.textContent;
       button.disabled = true;
-      button.textContent = "Atualizando...";
+      button.textContent = "Abrindo pagamento...";
 
-      const result = await updateCompanyPlanInSupabase(plan);
+      const result = await startStripeCheckout(plan);
 
       button.disabled = false;
       button.textContent = originalText;
@@ -166,11 +114,35 @@ function wireSubscription() {
         toast(result.message, "danger");
         return;
       }
-
-      toast("Plano atualizado para preparação da assinatura.");
-      openPlanFeedbackModal(plan);
-      window.dispatchEvent(new CustomEvent("state:changed"));
     });
+  });
+
+  document.querySelectorAll("[data-open-billing-portal]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = "Abrindo...";
+
+      const result = await openStripeCustomerPortal();
+
+      button.disabled = false;
+      button.textContent = originalText;
+
+      if (!result.ok) {
+        toast(result.message, "danger");
+      }
+    });
+  });
+}
+
+function syncSubscriptionInBackground(state) {
+  const companyId = state.settings.companyId;
+  if (!companyId || syncedSubscriptionCompanyId === companyId) return;
+  syncedSubscriptionCompanyId = companyId;
+  syncCurrentSubscriptionStatus().then((result) => {
+    if (!result.ok && !String(result.message || "").includes("assinatura")) {
+      toast(result.message, "warning");
+    }
   });
 }
 
@@ -179,12 +151,18 @@ export function renderSubscription() {
   const activePlan = currentPlan(state);
   const settings = state.settings;
   const status = settings.subscriptionStatus || "trial";
+  const displayStatus = subscriptionDisplayStatus(settings);
+  const cancelDate = settings.subscriptionCancelAt || settings.stripeCurrentPeriodEnd || "";
   const trial = trialInfo(settings);
   const productLimit = planLimitText(state, "maxProducts");
   const userLimit = planLimitText(state, "maxUsers");
+  const companyLimit = planLimitText(state, "maxCompanies");
+  const companyCount = Math.max(1, state.companies?.length || 1);
   const productPercent = productLimit === "ilimitado" ? 8 : (state.products.length / Number(productLimit || 1)) * 100;
   const userPercent = userLimit === "ilimitado" ? 8 : (state.users.length / Number(userLimit || 1)) * 100;
+  const companyPercent = companyLimit === "ilimitado" ? 8 : (companyCount / Number(companyLimit || 1)) * 100;
   queueMicrotask(wireSubscription);
+  queueMicrotask(() => syncSubscriptionInBackground(state));
 
   return `
     <div class="subscription-page">
@@ -195,9 +173,9 @@ export function renderSubscription() {
           <p>Controle o plano da empresa, limites de uso e status da assinatura sem misturar com os ajustes operacionais.</p>
         </div>
         <div class="subscription-status">
-          <span class="badge ${statusTone(status)}">${statusLabels[status] || status}</span>
+          <span class="badge ${statusTone(displayStatus)}">${displayStatus === "canceling" ? "Cancelamento agendado" : statusLabels[status] || status}</span>
           <strong>${planRules[activePlan].label}</strong>
-          <small>${status === "trial" ? `${trial.daysLeft} dia(s) restantes do teste` : "Assinatura da empresa"}</small>
+          <small>${displayStatus === "canceling" ? `Ativo até ${dateOnly(cancelDate)}` : status === "trial" ? `${trial.daysLeft} dia(s) restantes do teste` : "Assinatura da empresa"}</small>
         </div>
       </section>
 
@@ -211,22 +189,33 @@ export function renderSubscription() {
           </div>
           ${usageBar("Produtos", state.products.length, productLimit, productPercent)}
           ${usageBar("Usuários", state.users.length, userLimit, userPercent)}
+          ${usageBar("Empresas", companyCount, companyLimit, companyPercent)}
           <div class="subscription-note">
-            <strong>Status: ${statusLabels[status] || status}</strong>
-            <p>${status === "trial" ? `Teste iniciado em ${new Intl.DateTimeFormat("pt-BR").format(new Date(settings.companyCreatedAt))}. Depois, esta área fica pronta para conectar pagamento real.` : "A cobrança real será conectada depois com Mercado Pago, Asaas ou Stripe."}</p>
+            <strong>Status: ${displayStatus === "canceling" ? "Cancelamento agendado" : statusLabels[status] || status}</strong>
+            <p>${
+              displayStatus === "canceling"
+                ? `Seu plano continua ativo até ${dateOnly(cancelDate)}. Depois dessa data, novos cadastros e vendas ficarão bloqueados até reativar a assinatura.`
+                : status === "trial"
+                  ? `Teste iniciado em ${new Intl.DateTimeFormat("pt-BR").format(new Date(settings.companyCreatedAt))}. Para ativar a assinatura, escolha um plano e finalize o pagamento em ambiente seguro.`
+                  : "A assinatura da empresa está ativa e será atualizada automaticamente."
+            }</p>
           </div>
         </article>
 
         <article class="panel subscription-action">
-          <span class="eyebrow">Próximo passo</span>
-          <h2>Pagamento ainda não conectado</h2>
-          <p>Por enquanto esta tela organiza os planos e limites. A landing page pública de planos pode ser criada depois, separada do sistema.</p>
-          <button class="button primary wide" type="button" disabled>Ativar pagamento em breve</button>
+          <span class="eyebrow">Pagamento seguro</span>
+          <h2>${status === "active" ? "Gerenciar assinatura" : "Pagamento seguro"}</h2>
+          <p>${status === "active" ? "Veja faturas, atualize a forma de pagamento ou altere o cancelamento em uma tela segura." : "O pagamento abre fora do sistema, em uma tela segura. Depois da confirmação, o plano da empresa é atualizado automaticamente."}</p>
+          ${
+            status === "active"
+              ? `<button class="button primary wide" type="button" data-open-billing-portal>${displayStatus === "canceling" ? "Reativar ou gerenciar plano" : "Cancelar ou gerenciar plano"}</button>`
+              : `<button class="button primary wide" type="button" data-select-subscription-plan="${activePlan}">Assinar plano atual</button>`
+          }
         </article>
       </section>
 
       <section class="subscription-plans">
-        ${Object.keys(planRules).map((key) => planCard(key, activePlan, state)).join("")}
+        ${Object.keys(planRules).map((key) => planCard(key, activePlan, state, status)).join("")}
       </section>
     </div>
   `;

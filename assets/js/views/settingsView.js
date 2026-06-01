@@ -2,7 +2,7 @@ import { loadState } from "../store.js";
 import { syncAuditLogsFromSupabase } from "../auditApi.js";
 import { createCompanyInSupabase, updateCompanySettingsInSupabase } from "../companyApi.js";
 import { addEmployeeInSupabase, removeEmployeeInSupabase, setEmployeeActiveInSupabase, updateEmployeeRoleInSupabase } from "../teamApi.js";
-import { applyTheme, byDateDesc, canManageTeam, formData, hasPlanFeature, isPlanLimitReached, money, planLimitText, planUsageText, roleLabel, shortDate, toast } from "../utils.js";
+import { applyTheme, byDateDesc, canManageTeam, formData, hasPlanFeature, isPlanLimitReached, money, planLimitText, planUsageText, roleLabel, shortDate, subscriptionStatus, toast } from "../utils.js";
 
 let settingsEditing = false;
 
@@ -365,7 +365,8 @@ export function renderSettings() {
   const state = loadState();
   const disabled = settingsEditing ? "" : "disabled";
   const user = state.users.find((item) => item.id === state.session) || state.users[0];
-  const canCreateCompany = hasPlanFeature(state, "multiCompany");
+  const canCreateCompany = hasPlanFeature(state, "multiCompany") && subscriptionStatus(state) === "active";
+  const companyCount = Math.max(1, state.companies?.length || 1);
   syncAuditLogsFromSupabase({ force: true }).then((result) => {
     if (result.ok && result.updated) window.dispatchEvent(new CustomEvent("state:changed"));
   });
@@ -436,11 +437,11 @@ export function renderSettings() {
                     </form>
                     <div class="info-box">
                       <strong>Dados separados</strong>
-                      <p>Produtos, clientes, vendas, caixa, funcionários e estoque ficam isolados por empresa.</p>
+                      <p>Produtos, clientes, vendas, caixa, funcionários e estoque ficam isolados por empresa. Uso: ${planUsageText(companyCount, state, "maxCompanies")} empresas.</p>
                     </div>`
                   : `<div class="info-box">
-                      <strong>Disponível no Plano 3</strong>
-                      <p>Para gerenciar várias empresas no mesmo login, altere para o Plano 3 em Minha assinatura.</p>
+                      <strong>${hasPlanFeature(state, "multiCompany") ? "Assinatura necessária" : "Disponível no Plano 3"}</strong>
+                      <p>${hasPlanFeature(state, "multiCompany") ? "Ative a assinatura do Plano 3 para criar várias empresas." : "Para gerenciar várias empresas no mesmo login, altere para o Plano 3 em Minha assinatura."}</p>
                     </div>`
               }
             </section>

@@ -12,6 +12,10 @@ function migrateState(state) {
   state.settings.companyId = state.settings.companyId || "cmp_local";
   state.settings.plan = state.settings.plan || "professional";
   state.settings.subscriptionStatus = state.settings.subscriptionStatus || "trial";
+  state.settings.subscriptionCancelAtPeriodEnd = Boolean(state.settings.subscriptionCancelAtPeriodEnd);
+  state.settings.subscriptionCancelAt = state.settings.subscriptionCancelAt || "";
+  state.settings.subscriptionCanceledAt = state.settings.subscriptionCanceledAt || "";
+  state.settings.stripeCurrentPeriodEnd = state.settings.stripeCurrentPeriodEnd || "";
   state.settings.companyCreatedAt = state.settings.companyCreatedAt || new Date().toISOString();
   state.settings.onboardingDismissed = Boolean(state.settings.onboardingDismissed);
   state.companies = state.companies || [];

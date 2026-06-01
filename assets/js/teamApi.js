@@ -133,6 +133,7 @@ export async function addEmployeeInSupabase({ name, email, role, commissionRate 
 export async function updateEmployeeRoleInSupabase({ memberId, role, commissionRate = null }) {
   if (!supabase) return { ok: false, message: "Supabase não configurado." };
   if (!hasPermission(currentLocalUser(), "manageTeam")) return { ok: false, message: "Seu cargo não permite alterar permissões." };
+  if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
@@ -160,6 +161,7 @@ export async function updateEmployeeRoleInSupabase({ memberId, role, commissionR
 export async function setEmployeeActiveInSupabase({ memberId, active }) {
   if (!supabase) return { ok: false, message: "Supabase não configurado." };
   if (!hasPermission(currentLocalUser(), "manageTeam")) return { ok: false, message: "Seu cargo não permite bloquear funcionários." };
+  if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
@@ -178,6 +180,7 @@ export async function setEmployeeActiveInSupabase({ memberId, active }) {
 export async function removeEmployeeInSupabase({ memberId }) {
   if (!supabase) return { ok: false, message: "Supabase não configurado." };
   if (!hasPermission(currentLocalUser(), "manageTeam")) return { ok: false, message: "Seu cargo não permite excluir funcionários." };
+  if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
