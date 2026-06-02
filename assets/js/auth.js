@@ -10,6 +10,7 @@ export let supabase = null;
 
 let supabaseClientPromise = null;
 let supabaseClientError = null;
+const syncPromises = new Map();
 
 export async function ensureSupabaseClient() {
   if (!isSupabaseConfigured) return null;
@@ -122,6 +123,10 @@ async function createCompanyIfNeeded(authUser, fallback = {}) {
   if (!profile.company || profile.company === "Minha empresa") {
     return null;
   }
+
+  const existingMemberships = await fetchMemberships(authUser);
+  const existingMembership = chooseMembership(existingMemberships);
+  if (existingMembership) return existingMembership;
 
   const { error } = await supabase.rpc("create_company_for_current_user", {
     company_name: profile.company,
@@ -241,18 +246,28 @@ function syncLocalState(authUser, membership, memberships = [], fallback = {}) {
 async function syncAuthenticatedUser(authUser, fallback = {}) {
   if (!authUser) return null;
 
-  await claimPendingMembership();
-  let memberships = await fetchMemberships(authUser);
-  let membership = chooseMembership(memberships);
+  const key = authUser.id;
+  if (syncPromises.has(key)) return syncPromises.get(key);
 
-  if (!membership) {
-    membership = await createCompanyIfNeeded(authUser, fallback);
-    memberships = membership ? await fetchMemberships(authUser) : [];
-  }
+  const syncPromise = (async () => {
+    await claimPendingMembership();
+    let memberships = await fetchMemberships(authUser);
+    let membership = chooseMembership(memberships);
 
-  if (!membership) return null;
+    if (!membership) {
+      membership = await createCompanyIfNeeded(authUser, fallback);
+      memberships = membership ? await fetchMemberships(authUser) : [];
+    }
 
-  return syncLocalState(authUser, membership, memberships, fallback);
+    if (!membership) return null;
+
+    return syncLocalState(authUser, membership, memberships, fallback);
+  })().finally(() => {
+    syncPromises.delete(key);
+  });
+
+  syncPromises.set(key, syncPromise);
+  return syncPromise;
 }
 
 function currentLocalUserFor(authUser) {

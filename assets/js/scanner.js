@@ -7,6 +7,8 @@ let activeCallback;
 let lastDetected = "";
 let lastDetectedAt = 0;
 let escapeHandler;
+let zxingControls;
+let zxingReader;
 
 function supportedFormats() {
   return [
@@ -42,6 +44,10 @@ function closeScanner() {
   frameId = null;
   lastDetected = "";
   lastDetectedAt = 0;
+  zxingControls?.stop?.();
+  zxingControls = null;
+  zxingReader?.reset?.();
+  zxingReader = null;
   if (escapeHandler) {
     document.removeEventListener("keydown", escapeHandler);
     window.removeEventListener("estoq:close-modal", closeScanner);
@@ -54,8 +60,16 @@ function closeScanner() {
   document.querySelector(".scanner-modal")?.remove();
 }
 
-function canUseDetection() {
-  return "BarcodeDetector" in window && Boolean(navigator.mediaDevices?.getUserMedia);
+function canUseCamera() {
+  return Boolean(navigator.mediaDevices?.getUserMedia);
+}
+
+function canUseNativeDetection() {
+  return "BarcodeDetector" in window;
+}
+
+function isSecureCameraContext() {
+  return window.isSecureContext || ["localhost", "127.0.0.1"].includes(window.location.hostname);
 }
 
 function normalizeCode(value) {
@@ -107,6 +121,38 @@ async function detectLoop(video, detector) {
   frameId = requestAnimationFrame(() => detectLoop(video, detector));
 }
 
+async function startCamera(video, torchButton) {
+  stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode: { ideal: "environment" },
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+    },
+    audio: false,
+  });
+  video.srcObject = stream;
+  await video.play();
+
+  const track = stream.getVideoTracks?.()[0];
+  const supportsTorch = Boolean(track?.getCapabilities?.().torch);
+  torchButton.hidden = !supportsTorch;
+}
+
+async function startFallbackReader(video, message) {
+  try {
+    message.textContent = "Câmera ativa. Aponte para o código e mantenha firme por alguns segundos.";
+    const { BrowserMultiFormatReader } = await import("https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm");
+    zxingReader = new BrowserMultiFormatReader();
+    zxingControls = await zxingReader.decodeFromVideoElement(video, (result) => {
+      const text = result?.getText?.() || result?.text;
+      if (text) finishScan(text);
+    });
+  } catch (error) {
+    console.warn("Leitor alternativo indisponível.", error);
+    message.textContent = "A câmera abriu, mas a leitura automática não foi liberada. Use o campo manual abaixo.";
+  }
+}
+
 export async function openScanner(onDetect, options = {}) {
   activeCallback = onDetect;
   const config = defaultOptions(options);
@@ -154,33 +200,37 @@ export async function openScanner(onDetect, options = {}) {
 
   const video = modal.querySelector("video");
   const message = modal.querySelector(".scanner-message");
+  const torchButton = modal.querySelector(".scanner-torch");
 
-  if (!canUseDetection()) {
-    message.textContent = "Este navegador não liberou leitura automática. Use o campo manual abaixo.";
-    modal.querySelector(".scanner-torch").hidden = true;
+  if (!isSecureCameraContext()) {
+    message.textContent = "Abra o ESTOQ pelo endereço seguro do site para liberar a câmera.";
+    torchButton.hidden = true;
+    return;
+  }
+
+  if (!canUseCamera()) {
+    message.textContent = "Este navegador não liberou a câmera. Abra pelo Safari ou Chrome, ou use o campo manual abaixo.";
+    torchButton.hidden = true;
     return;
   }
 
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: { ideal: "environment" },
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-      },
-      audio: false,
-    });
-    video.srcObject = stream;
-    await video.play();
+    await startCamera(video, torchButton);
 
-    const track = stream.getVideoTracks?.()[0];
-    const supportsTorch = Boolean(track?.getCapabilities?.().torch);
-    modal.querySelector(".scanner-torch").hidden = !supportsTorch;
+    if (canUseNativeDetection()) {
+      const detector = new BarcodeDetector({ formats: supportedFormats() });
+      message.textContent = "Câmera ativa. Aponte para o código de barras ou QR Code.";
+      detectLoop(video, detector);
+      return;
+    }
 
-    const detector = new BarcodeDetector({ formats: supportedFormats() });
-    detectLoop(video, detector);
-  } catch {
-    message.textContent = "Permita o acesso a câmera ou informe o código manualmente.";
-    modal.querySelector(".scanner-torch").hidden = true;
+    await startFallbackReader(video, message);
+  } catch (error) {
+    console.warn("Câmera indisponível.", error);
+    const denied = error?.name === "NotAllowedError" || error?.name === "PermissionDeniedError";
+    message.textContent = denied
+      ? "Permita o acesso à câmera no navegador ou use o campo manual abaixo."
+      : "Não foi possível abrir a câmera neste navegador. Abra pelo Safari ou Chrome, ou use o campo manual abaixo.";
+    torchButton.hidden = true;
   }
 }
