@@ -9,6 +9,7 @@ let lastDetectedAt = 0;
 let escapeHandler;
 let zxingControls;
 let zxingReader;
+let zxingOpening = false;
 
 function supportedFormats() {
   return [
@@ -48,6 +49,7 @@ function closeScanner() {
   zxingControls = null;
   zxingReader?.reset?.();
   zxingReader = null;
+  zxingOpening = false;
   if (escapeHandler) {
     document.removeEventListener("keydown", escapeHandler);
     window.removeEventListener("estoq:close-modal", closeScanner);
@@ -138,18 +140,37 @@ async function startCamera(video, torchButton) {
   torchButton.hidden = !supportsTorch;
 }
 
-async function startFallbackReader(video, message) {
+async function startFallbackReader(video, message, torchButton) {
   try {
-    message.textContent = "Câmera ativa. Aponte para o código e mantenha firme por alguns segundos.";
-    const { BrowserMultiFormatReader } = await import("https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm");
+    zxingOpening = true;
+    torchButton.hidden = true;
+    message.textContent = "Abrindo leitor compatível com celular. Permita a câmera e aponte para o código.";
+    const { BrowserMultiFormatReader } = await import("https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.0/+esm");
     zxingReader = new BrowserMultiFormatReader();
-    zxingControls = await zxingReader.decodeFromVideoElement(video, (result) => {
-      const text = result?.getText?.() || result?.text;
-      if (text) finishScan(text);
-    });
+    zxingControls = await zxingReader.decodeFromConstraints(
+      {
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+        audio: false,
+      },
+      video,
+      (result) => {
+        const text = result?.getText?.() || result?.text;
+        if (text) finishScan(text);
+      }
+    );
+    zxingOpening = false;
+    message.textContent = "Câmera ativa. Aponte para o código e mantenha firme por alguns segundos.";
   } catch (error) {
+    zxingOpening = false;
     console.warn("Leitor alternativo indisponível.", error);
-    message.textContent = "A câmera abriu, mas a leitura automática não foi liberada. Use o campo manual abaixo.";
+    const denied = error?.name === "NotAllowedError" || error?.name === "PermissionDeniedError";
+    message.textContent = denied
+      ? "Permita o acesso à câmera nas configurações do navegador ou use o campo manual abaixo."
+      : "Não foi possível iniciar a leitura automática neste aparelho. Use o campo manual abaixo.";
   }
 }
 
@@ -215,16 +236,15 @@ export async function openScanner(onDetect, options = {}) {
   }
 
   try {
-    await startCamera(video, torchButton);
-
     if (canUseNativeDetection()) {
+      await startCamera(video, torchButton);
       const detector = new BarcodeDetector({ formats: supportedFormats() });
       message.textContent = "Câmera ativa. Aponte para o código de barras ou QR Code.";
       detectLoop(video, detector);
       return;
     }
 
-    await startFallbackReader(video, message);
+    await startFallbackReader(video, message, torchButton);
   } catch (error) {
     console.warn("Câmera indisponível.", error);
     const denied = error?.name === "NotAllowedError" || error?.name === "PermissionDeniedError";

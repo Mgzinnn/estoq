@@ -6,6 +6,26 @@ export function currentSettings() {
   }
 }
 
+const THEME_KEY = "estoq_theme_preference";
+
+export function savedThemePreference() {
+  const theme = localStorage.getItem(THEME_KEY);
+  return ["light", "dark"].includes(theme) ? theme : "";
+}
+
+export function saveThemePreference(theme) {
+  const nextTheme = theme === "dark" ? "dark" : "light";
+  localStorage.setItem(THEME_KEY, nextTheme);
+  try {
+    const state = JSON.parse(localStorage.getItem("controle_facil_state") || "{}");
+    state.settings = { ...(state.settings || {}), theme: nextTheme };
+    localStorage.setItem("controle_facil_state", JSON.stringify(state));
+  } catch {
+    // Se o estado local estiver corrompido, mantém ao menos a preferência simples.
+  }
+  return nextTheme;
+}
+
 export function currentCurrency() {
   return currentSettings().currency || "BRL";
 }
@@ -69,8 +89,10 @@ export function inPeriod(value, period) {
   return true;
 }
 
-export function applyTheme(theme = currentSettings().theme || "light") {
-  document.documentElement.dataset.theme = theme;
+export function applyTheme(theme = savedThemePreference() || currentSettings().theme || "light") {
+  const nextTheme = saveThemePreference(theme);
+  document.documentElement.dataset.theme = nextTheme;
+  return nextTheme;
 }
 
 export const normalize = (value) =>
@@ -185,10 +207,27 @@ export function currentPlan(stateOrSettings = currentSettings()) {
   return planRules[settings.plan] ? settings.plan : "professional";
 }
 
+export function trialEndsAt(stateOrSettings = currentSettings()) {
+  const source = stateOrSettings || currentSettings();
+  const settings = source.settings || source;
+  const createdAt = new Date(settings.companyCreatedAt || Date.now());
+  return new Date(createdAt.getTime() + 15 * 24 * 60 * 60 * 1000);
+}
+
+export function trialDaysLeft(stateOrSettings = currentSettings()) {
+  return Math.max(0, Math.ceil((trialEndsAt(stateOrSettings) - new Date()) / (24 * 60 * 60 * 1000)));
+}
+
+export function isTrialActive(stateOrSettings = currentSettings()) {
+  const source = stateOrSettings || currentSettings();
+  const settings = source.settings || source;
+  return settings.subscriptionStatus === "trial" && trialDaysLeft(settings) > 0;
+}
+
 export function currentAccessPlan(stateOrSettings = currentSettings()) {
   const source = stateOrSettings || currentSettings();
   const settings = source.settings || source;
-  return settings.subscriptionStatus === "trial" ? "premium" : currentPlan(settings);
+  return isTrialActive(settings) ? "premium" : currentPlan(settings);
 }
 
 export function planLabel(plan) {

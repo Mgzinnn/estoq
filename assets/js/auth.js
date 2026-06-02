@@ -1,5 +1,6 @@
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabaseConfig.js";
 import { createId, loadState, updateState } from "./store.js";
+import { savedThemePreference } from "./utils.js";
 
 const configuredUrl = SUPABASE_URL && !SUPABASE_URL.includes("YOUR-PROJECT-REF");
 const configuredKey = SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_PUBLIC_KEY");
@@ -187,6 +188,7 @@ function syncLocalState(authUser, membership, memberships = [], fallback = {}) {
   const profile = metadataProfile(authUser, fallback);
   const company = membership?.company || {};
   const companyId = membership?.company_id || company.id || createId("cmp");
+  const preferredTheme = savedThemePreference();
   let syncedUser = null;
   const companyOptions = memberships.length ? memberships.map(toCompanyOption) : [toCompanyOption(membership)];
 
@@ -230,7 +232,7 @@ function syncLocalState(authUser, membership, memberships = [], fallback = {}) {
     draft.settings.companyCreatedAt = company.created_at || draft.settings.companyCreatedAt || new Date().toISOString();
     draft.settings.currency = company.currency || draft.settings.currency || "BRL";
     draft.settings.pixKey = company.pix_key || draft.settings.pixKey || "";
-    draft.settings.theme = company.theme || draft.settings.theme || "light";
+    draft.settings.theme = preferredTheme || company.theme || draft.settings.theme || "light";
     draft.settings.cancellationPassword = company.cancellation_password || draft.settings.cancellationPassword || "1234";
     draft.settings.lowStockDefault = Number(company.low_stock_default || draft.settings.lowStockDefault || 8);
 

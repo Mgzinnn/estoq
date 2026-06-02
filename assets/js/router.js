@@ -211,10 +211,12 @@ function wireShell() {
   });
 
   document.querySelector("[data-toggle-theme]")?.addEventListener("click", () => {
+    let nextTheme = "light";
     updateState((state) => {
-      state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+      nextTheme = state.settings.theme === "dark" ? "light" : "dark";
+      state.settings.theme = nextTheme;
     });
-    applyTheme();
+    applyTheme(nextTheme);
     toast("Tema atualizado.");
   });
 

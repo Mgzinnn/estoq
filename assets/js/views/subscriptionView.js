@@ -1,9 +1,10 @@
 import { openStripeCustomerPortal, startStripeCheckout, syncCurrentSubscriptionStatus } from "../billingApi.js";
 import { loadState } from "../store.js";
-import { currentPlan, money, planLimitText, planPrice, planRules, toast } from "../utils.js";
+import { currentAccessPlan, currentPlan, money, planLimitText, planPrice, planRules, toast } from "../utils.js";
 
 const statusLabels = {
   trial: "Teste grátis",
+  trial_expired: "Teste encerrado",
   active: "Ativo",
   past_due: "Pagamento pendente",
   canceled: "Cancelado",
@@ -29,12 +30,13 @@ function trialInfo(settings) {
 function statusTone(status) {
   if (status === "canceling") return "warning";
   if (status === "active") return "success";
-  if (status === "trial") return "warning";
+  if (status === "trial" || status === "trial_expired") return "warning";
   return "danger";
 }
 
 function subscriptionDisplayStatus(settings) {
   if (settings.subscriptionStatus === "active" && settings.subscriptionCancelAtPeriodEnd) return "canceling";
+  if (settings.subscriptionStatus === "trial" && trialInfo(settings).daysLeft <= 0) return "trial_expired";
   return settings.subscriptionStatus || "trial";
 }
 
@@ -150,8 +152,12 @@ function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settin
     return `Seu plano continua ativo até ${dateOnly(cancelDate)}. Depois dessa data, novos cadastros e vendas ficarão bloqueados até reativar a assinatura.`;
   }
 
+  if (displayStatus === "trial_expired") {
+    return `O teste grátis terminou. Agora vale o plano escolhido para a empresa: ${planRules[currentPlan(settings)].label}.`;
+  }
+
   if (status === "trial") {
-    return `Teste grátis iniciado em ${new Intl.DateTimeFormat("pt-BR").format(new Date(settings.companyCreatedAt))}. Durante o teste, todos os recursos ficam liberados para você experimentar o ESTOQ completo.`;
+    return `Teste grátis iniciado em ${new Intl.DateTimeFormat("pt-BR").format(new Date(settings.companyCreatedAt))}. Durante os 15 dias, todos os recursos Premium ficam liberados. Depois do teste, fica valendo o plano escolhido: ${planRules[currentPlan(settings)].label}.`;
   }
 
   if (status === "canceled") {
@@ -172,6 +178,7 @@ function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settin
 export function renderSubscription() {
   const state = loadState();
   const activePlan = currentPlan(state);
+  const accessPlan = currentAccessPlan(state);
   const settings = state.settings;
   const status = settings.subscriptionStatus || "trial";
   const displayStatus = subscriptionDisplayStatus(settings);
@@ -184,6 +191,15 @@ export function renderSubscription() {
   const productPercent = productLimit === "ilimitado" ? 8 : (state.products.length / Number(productLimit || 1)) * 100;
   const userPercent = userLimit === "ilimitado" ? 8 : (state.users.length / Number(userLimit || 1)) * 100;
   const companyPercent = companyLimit === "ilimitado" ? 8 : (companyCount / Number(companyLimit || 1)) * 100;
+  const trialActive = displayStatus === "trial";
+  const statusTitle = trialActive ? "Premium em teste" : planRules[accessPlan].label;
+  const statusSubtitle = displayStatus === "canceling"
+    ? `Ativo até ${dateOnly(cancelDate)}`
+    : trialActive
+      ? `${trial.daysLeft} dia(s) restantes. Depois: ${planRules[activePlan].label}`
+      : displayStatus === "trial_expired"
+        ? `Plano escolhido: ${planRules[activePlan].label}`
+        : "Plano da empresa";
   queueMicrotask(wireSubscription);
   queueMicrotask(() => syncSubscriptionInBackground(state));
 
@@ -196,9 +212,9 @@ export function renderSubscription() {
           <p>Escolha, acompanhe e gerencie o plano ideal para o crescimento do seu negócio.</p>
         </div>
         <div class="subscription-status">
-          <span class="badge ${statusTone(displayStatus)}">${displayStatus === "canceling" ? "Cancelamento agendado" : statusLabels[status] || status}</span>
-          <strong>${planRules[activePlan].label}</strong>
-          <small>${displayStatus === "canceling" ? `Ativo até ${dateOnly(cancelDate)}` : status === "trial" ? `${trial.daysLeft} dia(s) restantes do teste grátis` : "Plano da empresa"}</small>
+          <span class="badge ${statusTone(displayStatus)}">${displayStatus === "canceling" ? "Cancelamento agendado" : statusLabels[displayStatus] || statusLabels[status] || status}</span>
+          <strong>${statusTitle}</strong>
+          <small>${statusSubtitle}</small>
         </div>
       </section>
 
@@ -214,7 +230,7 @@ export function renderSubscription() {
           ${usageBar("Usuários", state.users.length, userLimit, userPercent)}
           ${usageBar("Empresas", companyCount, companyLimit, companyPercent)}
           <div class="subscription-note">
-            <strong>Status: ${displayStatus === "canceling" ? "Cancelamento agendado" : statusLabels[status] || status}</strong>
+            <strong>Status: ${displayStatus === "canceling" ? "Cancelamento agendado" : statusLabels[displayStatus] || statusLabels[status] || status}</strong>
             <p>${subscriptionNoteText({ displayStatus, status, cancelDate, trial, settings })}</p>
           </div>
         </article>

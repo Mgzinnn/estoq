@@ -58,6 +58,7 @@ body {
     radial-gradient(circle at top left, rgba(26, 107, 58, 0.1), transparent 32rem),
     linear-gradient(180deg, #fbfdfa 0%, var(--surface-2) 100%);
   overflow-x: hidden;
+  overscroll-behavior-x: none;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -79,6 +80,7 @@ select,
 textarea {
   min-width: 0;
   font: inherit;
+  touch-action: manipulation;
 }
 
 button {
@@ -3393,6 +3395,20 @@ summary {
     overflow-x: clip;
   }
 
+  input,
+  select,
+  textarea,
+  .search-input {
+    font-size: 16px;
+  }
+
+  .button,
+  .icon-button,
+  .profile-pill,
+  .nav-link {
+    touch-action: manipulation;
+  }
+
   .content {
     padding-inline: clamp(0.7rem, 3.2vw, 0.95rem);
     padding-bottom: calc(7rem + env(safe-area-inset-bottom));
@@ -3447,7 +3463,7 @@ summary {
     min-width: 0;
     max-width: 7.5rem;
     padding-left: 0.15rem;
-    font-size: 0.8rem;
+    font-size: 16px;
   }
 
   .profile-pill {
@@ -3712,6 +3728,7 @@ summary {
   .auth-card input,
   .auth-card select {
     min-height: 3.05rem;
+    font-size: 16px;
   }
 
   .auth-card input::placeholder {
@@ -3833,7 +3850,7 @@ summary {
 
   .company-switcher select {
     max-width: 5.2rem;
-    font-size: 0.72rem;
+    font-size: 16px;
   }
 
   .profile-pill > span {

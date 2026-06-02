@@ -1,5 +1,5 @@
 import { supabase, switchActiveCompany } from "./auth.js";
-import { applyTheme, canWriteBySubscription, hasPermission, hasPlanFeature, isPlanLimitReached, planLimitText, planRules, subscriptionBlockedMessage, subscriptionStatus } from "./utils.js";
+import { applyTheme, canWriteBySubscription, hasPermission, hasPlanFeature, isPlanLimitReached, planLimitText, planRules, savedThemePreference, subscriptionBlockedMessage, subscriptionStatus } from "./utils.js";
 import { loadState, updateState } from "./store.js";
 
 function companyIdFromState() {
@@ -28,6 +28,7 @@ async function requireSupabaseSession() {
 }
 
 function syncCompanyToLocal(company) {
+  const preferredTheme = savedThemePreference();
   updateState((state) => {
     state.settings.companyName = company.name || state.settings.companyName;
     state.settings.ownerName = company.owner_name || state.settings.ownerName;
@@ -40,11 +41,11 @@ function syncCompanyToLocal(company) {
     state.settings.companyCreatedAt = company.created_at || state.settings.companyCreatedAt || new Date().toISOString();
     state.settings.currency = company.currency || state.settings.currency || "BRL";
     state.settings.pixKey = company.pix_key || "";
-    state.settings.theme = company.theme || state.settings.theme || "light";
+    state.settings.theme = preferredTheme || company.theme || state.settings.theme || "light";
     state.settings.cancellationPassword = company.cancellation_password || state.settings.cancellationPassword || "1234";
     state.settings.lowStockDefault = Number(company.low_stock_default || state.settings.lowStockDefault || 8);
   });
-  applyTheme(company.theme || loadState().settings.theme || "light");
+  applyTheme(preferredTheme || loadState().settings.theme || company.theme || "light");
 }
 
 export async function syncCompanySettingsFromSupabase() {
