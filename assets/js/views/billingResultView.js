@@ -16,7 +16,7 @@ function wireCheckoutSync() {
 
   syncStripeCheckoutSession(sessionId).then((result) => {
     if (!result.ok) {
-      if (status) status.textContent = "Pagamento recebido. A assinatura será ativada automaticamente em instantes.";
+      if (status) status.textContent = "Pagamento recebido. Seu plano será liberado automaticamente em instantes.";
       toast(result.message, "warning");
       return;
     }
@@ -33,8 +33,8 @@ export function renderCheckoutSuccess() {
     <section class="billing-result-page">
       <article class="panel billing-result success">
         <span class="eyebrow">Pagamento recebido</span>
-        <h2>Assinatura em processamento</h2>
-        <p data-checkout-sync-status>Pagamento confirmado. Estamos ativando sua assinatura automaticamente.</p>
+        <h2>Estamos ativando sua assinatura</h2>
+        <p data-checkout-sync-status>Pagamento confirmado. Seu plano será liberado automaticamente em instantes.</p>
         <div class="form-actions">
           <button class="button primary" type="button" data-route="/dashboard">Ir para o início</button>
           <button class="button soft" type="button" data-route="/subscription">Ver assinatura</button>

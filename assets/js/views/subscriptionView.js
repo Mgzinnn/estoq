@@ -141,7 +141,7 @@ function syncSubscriptionInBackground(state) {
   if (!companyId || syncedSubscriptionCompanyId === companyId) return;
   syncedSubscriptionCompanyId = companyId;
   syncCurrentSubscriptionStatus().then((result) => {
-    if (!result.ok) console.warn("Falha ao sincronizar assinatura em segundo plano:", result.message);
+    if (!result.ok) console.warn("Falha ao atualizar assinatura em segundo plano:", result.message);
   });
 }
 
@@ -191,14 +191,14 @@ export function renderSubscription() {
     <div class="subscription-page">
       <section class="subscription-hero">
         <div>
-          <span class="eyebrow">Minha assinatura</span>
+          <span class="eyebrow">Plano da empresa</span>
           <h2>${settings.companyName}</h2>
-          <p>Controle o plano da empresa, limites de uso e status da assinatura sem misturar com os ajustes operacionais.</p>
+          <p>Escolha, acompanhe e gerencie o plano ideal para o crescimento do seu negócio.</p>
         </div>
         <div class="subscription-status">
           <span class="badge ${statusTone(displayStatus)}">${displayStatus === "canceling" ? "Cancelamento agendado" : statusLabels[status] || status}</span>
           <strong>${planRules[activePlan].label}</strong>
-          <small>${displayStatus === "canceling" ? `Ativo até ${dateOnly(cancelDate)}` : status === "trial" ? `${trial.daysLeft} dia(s) restantes do teste grátis` : "Assinatura da empresa"}</small>
+          <small>${displayStatus === "canceling" ? `Ativo até ${dateOnly(cancelDate)}` : status === "trial" ? `${trial.daysLeft} dia(s) restantes do teste grátis` : "Plano da empresa"}</small>
         </div>
       </section>
 
@@ -220,9 +220,9 @@ export function renderSubscription() {
         </article>
 
         <article class="panel subscription-action">
-          <span class="eyebrow">Pagamento seguro</span>
-          <h2>${status === "active" ? "Gerenciar assinatura" : "Pagamento seguro"}</h2>
-          <p>${status === "active" ? "Veja faturas, atualize a forma de pagamento ou altere o cancelamento em uma tela segura." : "O pagamento abre fora do sistema, em uma tela segura. Depois da confirmação, o plano da empresa é atualizado automaticamente."}</p>
+          <span class="eyebrow">Assinatura</span>
+          <h2>${status === "active" ? "Gerenciar plano" : "Escolher plano"}</h2>
+          <p>${status === "active" ? "Veja faturas, atualize a forma de pagamento ou cancele quando precisar em uma tela segura." : "Você será direcionado para uma tela segura para finalizar o pagamento. Depois disso, o plano é ativado automaticamente."}</p>
           ${
             status === "active"
               ? `<button class="button primary wide" type="button" data-open-billing-portal>${displayStatus === "canceling" ? "Reativar ou gerenciar plano" : "Cancelar ou gerenciar plano"}</button>`
