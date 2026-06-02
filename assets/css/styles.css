@@ -990,7 +990,6 @@ button {
 .logout-button {
   border: 0;
   transition:
-    transform 160ms ease,
     box-shadow 160ms ease,
     background 160ms ease;
 }
@@ -1011,7 +1010,7 @@ button {
 .icon-button:hover,
 .text-button:hover,
 .logout-button:hover {
-  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(19, 39, 25, 0.08);
 }
 
 .button.primary {

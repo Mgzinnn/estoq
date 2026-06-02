@@ -3,7 +3,7 @@ import { loadState } from "../store.js";
 import { currentPlan, money, planLimitText, planPrice, planRules, toast } from "../utils.js";
 
 const statusLabels = {
-  trial: "Teste",
+  trial: "Teste grátis",
   active: "Ativo",
   past_due: "Pagamento pendente",
   canceled: "Cancelado",
@@ -20,7 +20,7 @@ let syncedSubscriptionCompanyId = "";
 
 function trialInfo(settings) {
   const createdAt = new Date(settings.companyCreatedAt || Date.now());
-  const trialDays = 14;
+  const trialDays = 15;
   const endsAt = new Date(createdAt.getTime() + trialDays * 24 * 60 * 60 * 1000);
   const daysLeft = Math.max(0, Math.ceil((endsAt - new Date()) / (24 * 60 * 60 * 1000)));
   return { endsAt, daysLeft, trialDays };
@@ -73,7 +73,7 @@ function planCard(key, activePlan, state, status) {
   const active = key === activePlan;
   const canFit = planCanFitUsage(key, state);
   const paidActivePlan = active && status === "active";
-  const buttonText = paidActivePlan ? "Plano atual" : active ? "Assinar este plano" : canFit ? "Assinar plano" : "Uso acima do limite";
+  const buttonText = paidActivePlan ? "Plano atual" : canFit ? `Assinar ${plan.label}` : "Uso acima do limite";
   return `
     <article class="subscription-plan ${active ? "active-plan" : ""}">
       <div>
@@ -87,6 +87,7 @@ function planCard(key, activePlan, state, status) {
       <button class="button ${paidActivePlan ? "ghost" : "soft"} wide" type="button" data-select-subscription-plan="${key}" ${paidActivePlan ? "disabled" : ""}>
         ${buttonText}
       </button>
+      ${!paidActivePlan && canFit ? '<small class="muted">Inclui 15 dias grátis.</small>' : ""}
       ${!canFit && !active ? '<small class="muted">Reduza produtos/usuários antes de mudar para este plano.</small>' : ""}
     </article>
   `;
@@ -140,10 +141,32 @@ function syncSubscriptionInBackground(state) {
   if (!companyId || syncedSubscriptionCompanyId === companyId) return;
   syncedSubscriptionCompanyId = companyId;
   syncCurrentSubscriptionStatus().then((result) => {
-    if (!result.ok && !String(result.message || "").includes("assinatura")) {
-      toast(result.message, "warning");
-    }
+    if (!result.ok) console.warn("Falha ao sincronizar assinatura em segundo plano:", result.message);
   });
+}
+
+function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settings }) {
+  if (displayStatus === "canceling") {
+    return `Seu plano continua ativo até ${dateOnly(cancelDate)}. Depois dessa data, novos cadastros e vendas ficarão bloqueados até reativar a assinatura.`;
+  }
+
+  if (status === "trial") {
+    return `Teste grátis iniciado em ${new Intl.DateTimeFormat("pt-BR").format(new Date(settings.companyCreatedAt))}. Escolha um plano para continuar usando o ESTOQ depois do período gratuito.`;
+  }
+
+  if (status === "canceled") {
+    return "Assinatura cancelada. Escolha um plano para reativar o acesso completo da empresa.";
+  }
+
+  if (status === "past_due") {
+    return "Existe uma pendência no pagamento. Regularize para manter o acesso completo da empresa.";
+  }
+
+  if (status === "blocked") {
+    return "O acesso está temporariamente bloqueado. Regularize a assinatura para continuar usando.";
+  }
+
+  return "A assinatura da empresa está ativa e será atualizada automaticamente.";
 }
 
 export function renderSubscription() {
@@ -175,7 +198,7 @@ export function renderSubscription() {
         <div class="subscription-status">
           <span class="badge ${statusTone(displayStatus)}">${displayStatus === "canceling" ? "Cancelamento agendado" : statusLabels[status] || status}</span>
           <strong>${planRules[activePlan].label}</strong>
-          <small>${displayStatus === "canceling" ? `Ativo até ${dateOnly(cancelDate)}` : status === "trial" ? `${trial.daysLeft} dia(s) restantes do teste` : "Assinatura da empresa"}</small>
+          <small>${displayStatus === "canceling" ? `Ativo até ${dateOnly(cancelDate)}` : status === "trial" ? `${trial.daysLeft} dia(s) restantes do teste grátis` : "Assinatura da empresa"}</small>
         </div>
       </section>
 
@@ -192,13 +215,7 @@ export function renderSubscription() {
           ${usageBar("Empresas", companyCount, companyLimit, companyPercent)}
           <div class="subscription-note">
             <strong>Status: ${displayStatus === "canceling" ? "Cancelamento agendado" : statusLabels[status] || status}</strong>
-            <p>${
-              displayStatus === "canceling"
-                ? `Seu plano continua ativo até ${dateOnly(cancelDate)}. Depois dessa data, novos cadastros e vendas ficarão bloqueados até reativar a assinatura.`
-                : status === "trial"
-                  ? `Teste iniciado em ${new Intl.DateTimeFormat("pt-BR").format(new Date(settings.companyCreatedAt))}. Para ativar a assinatura, escolha um plano e finalize o pagamento em ambiente seguro.`
-                  : "A assinatura da empresa está ativa e será atualizada automaticamente."
-            }</p>
+            <p>${subscriptionNoteText({ displayStatus, status, cancelDate, trial, settings })}</p>
           </div>
         </article>
 
@@ -209,7 +226,7 @@ export function renderSubscription() {
           ${
             status === "active"
               ? `<button class="button primary wide" type="button" data-open-billing-portal>${displayStatus === "canceling" ? "Reativar ou gerenciar plano" : "Cancelar ou gerenciar plano"}</button>`
-              : `<button class="button primary wide" type="button" data-select-subscription-plan="${activePlan}">Assinar plano atual</button>`
+              : `<button class="button primary wide" type="button" data-select-subscription-plan="${activePlan}">Assinar ${planRules[activePlan].label}</button>`
           }
         </article>
       </section>

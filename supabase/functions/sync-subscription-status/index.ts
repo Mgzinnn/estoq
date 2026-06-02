@@ -29,6 +29,23 @@ function stripeDate(value?: number | null) {
   return value ? new Date(value * 1000).toISOString() : null;
 }
 
+async function clearStaleSubscription(supabaseUser: ReturnType<typeof createClient>, companyId: string) {
+  const payload = {
+    stripe_subscription_id: null,
+    stripe_current_period_end: null,
+    stripe_cancel_at_period_end: false,
+    stripe_cancel_at: null,
+    stripe_canceled_at: null,
+    subscription_status: "canceled",
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = await supabaseUser.from("companies").update(payload).eq("id", companyId);
+  if (error) throw error;
+
+  return payload;
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -83,9 +100,26 @@ Deno.serve(async (request) => {
       return jsonResponse({ ok: true, status: "trial" });
     }
 
-    const subscription = await stripe.subscriptions.retrieve(company.stripe_subscription_id, {
-      expand: ["items.data.price"],
-    });
+    let subscription;
+    try {
+      subscription = await stripe.subscriptions.retrieve(company.stripe_subscription_id, {
+        expand: ["items.data.price"],
+      });
+    } catch (error) {
+      if ((error as { code?: string })?.code !== "resource_missing") throw error;
+
+      await clearStaleSubscription(supabaseUser, companyId);
+
+      return jsonResponse({
+        ok: true,
+        status: "canceled",
+        plan: null,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+        cancelAt: null,
+        canceledAt: null,
+      });
+    }
     const priceId = subscription.items?.data?.[0]?.price?.id || "";
     const plan = subscription.metadata?.plan || planForPriceId(priceId);
     const currentPeriodEnd = stripeDate(subscription.current_period_end);

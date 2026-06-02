@@ -4,10 +4,50 @@ import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { priceIdForPlan, requiredEnv, siteUrl, supabasePublishableKey } from "../_shared/env.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
+const TRIAL_DAYS = Number(Deno.env.get("STRIPE_TRIAL_DAYS") || 15);
 
 function bearerToken(request: Request) {
   const header = request.headers.get("authorization") || "";
   return header.toLowerCase().startsWith("bearer ") ? header.slice(7) : "";
+}
+
+async function createStripeCustomer({ user, company, companyId }: { user: { id: string; email?: string | null }; company: { name?: string | null }; companyId: string }) {
+  return stripe.customers.create({
+    email: user.email || undefined,
+    name: company.name || user.email || "Cliente ESTOQ",
+    metadata: {
+      company_id: companyId,
+      owner_user_id: user.id,
+    },
+  });
+}
+
+async function ensureStripeCustomer({ customerId, user, company, companyId, supabaseUser }: { customerId: string; user: { id: string; email?: string | null }; company: { name?: string | null }; companyId: string; supabaseUser: ReturnType<typeof createClient> }) {
+  if (customerId) {
+    try {
+      const customer = await stripe.customers.retrieve(customerId);
+      if (!customer.deleted) return customer.id;
+    } catch (error) {
+      if ((error as { code?: string })?.code !== "resource_missing") throw error;
+    }
+  }
+
+  const customer = await createStripeCustomer({ user, company, companyId });
+  await supabaseUser
+    .from("companies")
+    .update({
+      stripe_customer_id: customer.id,
+      stripe_subscription_id: null,
+      stripe_checkout_session_id: null,
+      stripe_current_period_end: null,
+      stripe_cancel_at_period_end: false,
+      stripe_cancel_at: null,
+      stripe_canceled_at: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", companyId);
+
+  return customer.id;
 }
 
 Deno.serve(async (request) => {
@@ -126,26 +166,13 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: "Somente o proprietário pode assinar ou trocar plano." }, 403);
     }
 
-    let customerId = company.stripe_customer_id || "";
-    if (!customerId) {
-      const customer = await stripe.customers.create({
-        email: user.email || undefined,
-        name: company.name || user.email || "Cliente ESTOQ",
-        metadata: {
-          company_id: companyId,
-          owner_user_id: user.id,
-        },
-      });
-      customerId = customer.id;
-
-      await supabaseUser
-        .from("companies")
-        .update({
-          stripe_customer_id: customerId,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", companyId);
-    }
+    const customerId = await ensureStripeCustomer({
+      customerId: company.stripe_customer_id || "",
+      user,
+      company,
+      companyId,
+      supabaseUser,
+    });
 
     if (company.stripe_subscription_id && ["active", "trial", "past_due"].includes(company.subscription_status || "")) {
       const portalSession = await stripe.billingPortal.sessions.create({
@@ -171,6 +198,7 @@ Deno.serve(async (request) => {
         plan,
       },
       subscription_data: {
+        trial_period_days: TRIAL_DAYS,
         metadata: {
           company_id: companyId,
           plan,

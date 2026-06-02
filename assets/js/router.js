@@ -243,6 +243,7 @@ function syncDataInBackground(user) {
   const companyId = user?.companyId;
   if (!companyId) return;
   if (backgroundSyncCompanyId === companyId || backgroundSyncPromise) return;
+  backgroundSyncCompanyId = companyId;
 
   backgroundSyncPromise = Promise.all([
     syncCompanySettingsFromSupabase(),
@@ -260,7 +261,6 @@ function syncDataInBackground(user) {
     .then((results) => {
       const failed = results.find((result) => result && result.ok === false);
       if (!failed) {
-        backgroundSyncCompanyId = companyId;
         window.dispatchEvent(new CustomEvent("state:changed"));
       } else {
         console.warn("Sincronização incompleta.", failed.message);

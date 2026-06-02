@@ -15,6 +15,7 @@ Segredos necessários no Supabase:
 - `SITE_URL`
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
+- `STRIPE_TRIAL_DAYS` opcional, padrão 15 dias.
 
 Webhook na Stripe:
 
@@ -25,7 +26,10 @@ Use a URL:
 Eventos recomendados:
 
 - `checkout.session.completed`
+- `customer.subscription.created`
 - `customer.subscription.updated`
 - `customer.subscription.deleted`
+- `customer.subscription.trial_will_end`
+- `invoice.paid`
 - `invoice.payment_succeeded`
 - `invoice.payment_failed`

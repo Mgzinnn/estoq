@@ -38,7 +38,7 @@ async function handleMovementSubmit(form, submitButton = null) {
       button.textContent = "Registrando...";
     }
 
-    toast("Enviando movimento para o banco...");
+    toast("Registrando movimentação...");
     const result = await registerStockMovementInSupabase({
       productId: data.productId,
       type,
@@ -51,7 +51,7 @@ async function handleMovementSubmit(form, submitButton = null) {
       return;
     }
 
-    toast("Estoque atualizado no banco.");
+    toast("Estoque atualizado.");
     form.reset();
     inventorySelectedProduct = "";
     window.dispatchEvent(new CustomEvent("state:changed"));
@@ -195,7 +195,7 @@ export function renderInventory() {
               <input name="reason" placeholder="Compra, ajuste, perda, transferência para filial..." />
             </label>
           </div>
-          <button class="button primary wide" type="button" data-register-movement onclick="window.dispatchEvent(new CustomEvent('estoq:register-stock-movement'))">Registrar no banco v2</button>
+          <button class="button primary wide" type="button" data-register-movement onclick="window.dispatchEvent(new CustomEvent('estoq:register-stock-movement'))">Registrar movimentação</button>
         </form>
 
         <form id="stock-settings-form" class="panel form-panel">

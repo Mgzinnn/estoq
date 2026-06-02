@@ -137,8 +137,8 @@ export async function createCompanyInSupabase({ companyName, ownerName }) {
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
   const state = loadState();
   const companyCount = Math.max(1, state.companies?.length || 1);
-  if (!hasPlanFeature(state, "multiCompany")) return { ok: false, message: "Criar várias empresas está disponível apenas no Plano 3." };
-  if (subscriptionStatus(state) !== "active") return { ok: false, message: "Para criar várias empresas, ative a assinatura do Plano 3." };
+  if (!hasPlanFeature(state, "multiCompany")) return { ok: false, message: "Criar várias empresas está disponível apenas no Premium." };
+  if (subscriptionStatus(state) !== "active") return { ok: false, message: "Para criar várias empresas, ative a assinatura Premium." };
   if (isPlanLimitReached(state, "maxCompanies", companyCount)) {
     return { ok: false, message: `Seu plano permite até ${planLimitText(state, "maxCompanies")} empresa(s).` };
   }

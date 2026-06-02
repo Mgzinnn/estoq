@@ -140,11 +140,13 @@ Deno.serve(async (request) => {
       if (!isNewEvent) return jsonResponse({ received: true, duplicated: true });
 
       const subscriptionId = objectId(session.subscription);
+      let subscriptionStatus = "active";
       if (subscriptionId) {
         try {
           const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
             expand: ["items.data.price"],
           });
+          subscriptionStatus = companyStatusFromStripe(subscription.status);
           await updateCompanyFromSubscription(subscription, companyId);
         } catch (error) {
           console.warn("Não foi possível carregar assinatura completa.", error);
@@ -157,17 +159,26 @@ Deno.serve(async (request) => {
           stripe_customer_id: objectId(session.customer) || null,
           stripe_subscription_id: subscriptionId || null,
           stripe_checkout_session_id: session.id,
-          subscription_status: "active",
+          subscription_status: subscriptionStatus,
           updated_at: new Date().toISOString(),
         })
         .eq("id", companyId);
-    } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+    } else if (
+      event.type === "customer.subscription.created" ||
+      event.type === "customer.subscription.updated" ||
+      event.type === "customer.subscription.deleted" ||
+      event.type === "customer.subscription.trial_will_end"
+    ) {
       const subscription = event.data.object as Stripe.Subscription;
       companyId = await findCompanyId(subscription);
       const isNewEvent = await tryRecordEvent(event, companyId);
       if (!isNewEvent) return jsonResponse({ received: true, duplicated: true });
       await updateCompanyFromSubscription(subscription, companyId);
-    } else if (event.type === "invoice.payment_succeeded" || event.type === "invoice.payment_failed") {
+    } else if (
+      event.type === "invoice.paid" ||
+      event.type === "invoice.payment_succeeded" ||
+      event.type === "invoice.payment_failed"
+    ) {
       const invoice = event.data.object as Stripe.Invoice;
       const subscriptionId = objectId(invoice.subscription);
       if (subscriptionId) {

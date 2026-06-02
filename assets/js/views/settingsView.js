@@ -440,8 +440,8 @@ export function renderSettings() {
                       <p>Produtos, clientes, vendas, caixa, funcionários e estoque ficam isolados por empresa. Uso: ${planUsageText(companyCount, state, "maxCompanies")} empresas.</p>
                     </div>`
                   : `<div class="info-box">
-                      <strong>${hasPlanFeature(state, "multiCompany") ? "Assinatura necessária" : "Disponível no Plano 3"}</strong>
-                      <p>${hasPlanFeature(state, "multiCompany") ? "Ative a assinatura do Plano 3 para criar várias empresas." : "Para gerenciar várias empresas no mesmo login, altere para o Plano 3 em Minha assinatura."}</p>
+                      <strong>${hasPlanFeature(state, "multiCompany") ? "Assinatura necessária" : "Disponível no Premium"}</strong>
+                      <p>${hasPlanFeature(state, "multiCompany") ? "Ative a assinatura Premium para criar várias empresas." : "Para gerenciar várias empresas no mesmo login, altere para o Premium em Minha assinatura."}</p>
                     </div>`
               }
             </section>

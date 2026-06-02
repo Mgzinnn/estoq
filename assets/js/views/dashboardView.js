@@ -217,7 +217,7 @@ function wireDashboard() {
       return;
     }
 
-    toast("Dashboard atualizado com dados do banco.");
+    toast("Dashboard atualizado.");
     window.dispatchEvent(new CustomEvent("state:changed"));
   });
 }

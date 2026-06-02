@@ -61,18 +61,40 @@ Deno.serve(async (request) => {
     }
 
     if (!company.stripe_customer_id) {
-      return jsonResponse({ error: "Esta empresa ainda não possui cliente na Stripe." }, 400);
+      return jsonResponse({ error: "Esta empresa ainda não possui assinatura ativa para gerenciar." }, 400);
     }
 
     const baseUrl = siteUrl(request);
-    const portalSession = await stripe.billingPortal.sessions.create({
-      customer: company.stripe_customer_id,
-      return_url: `${baseUrl}/#/subscription`,
-    });
+    let portalSession;
+    try {
+      portalSession = await stripe.billingPortal.sessions.create({
+        customer: company.stripe_customer_id,
+        return_url: `${baseUrl}/#/subscription`,
+      });
+    } catch (error) {
+      if ((error as { code?: string })?.code !== "resource_missing") throw error;
+
+      await supabaseUser
+        .from("companies")
+        .update({
+          stripe_customer_id: null,
+          stripe_subscription_id: null,
+          stripe_checkout_session_id: null,
+          stripe_current_period_end: null,
+          stripe_cancel_at_period_end: false,
+          stripe_cancel_at: null,
+          stripe_canceled_at: null,
+          subscription_status: "canceled",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", companyId);
+
+      return jsonResponse({ error: "Esta assinatura antiga não está mais disponível. Escolha um plano para assinar novamente." }, 400);
+    }
 
     return jsonResponse({ url: portalSession.url });
   } catch (error) {
     console.error("create-portal-session error", error);
-    return jsonResponse({ error: error.message || "Não foi possível abrir o portal da Stripe." }, 500);
+    return jsonResponse({ error: error.message || "Não foi possível abrir o gerenciamento da assinatura." }, 500);
   }
 });

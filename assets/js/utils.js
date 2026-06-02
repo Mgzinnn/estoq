@@ -122,9 +122,9 @@ export const byDateDesc = (a, b) => new Date(b.date) - new Date(a.date);
 
 export const planRules = {
   starter: {
-    label: "Plano 1",
+    label: "Essencial",
     price: 99,
-    tagline: "Essencial",
+    tagline: "Para começar",
     maxUsers: 2,
     maxProducts: 150,
     maxCompanies: 1,
@@ -140,9 +140,9 @@ export const planRules = {
     },
   },
   professional: {
-    label: "Plano 2",
+    label: "Profissional",
     price: 129,
-    tagline: "Mais vendido",
+    tagline: "Mais escolhido",
     maxUsers: 5,
     maxProducts: 300,
     maxCompanies: 1,
@@ -158,9 +158,9 @@ export const planRules = {
     },
   },
   premium: {
-    label: "Plano 3",
+    label: "Premium",
     price: 159,
-    tagline: "Ilimitado",
+    tagline: "Controle completo",
     maxUsers: Infinity,
     maxProducts: Infinity,
     maxCompanies: Infinity,
