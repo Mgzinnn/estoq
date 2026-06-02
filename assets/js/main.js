@@ -20,9 +20,9 @@ renderApp().catch((error) => {
     app.innerHTML = `
       <section class="boot-fallback">
         <div class="boot-card">
-          <h1>Erro ao iniciar</h1>
-          <p>Atualize a página com Ctrl + F5. Se continuar, confira se o servidor local está aberto em http://localhost:5501.</p>
-          <small>${error?.message || "Erro desconhecido"}</small>
+          <img class="brand-logo brand-wordmark" src="./assets/img/estoq-logo-ai.png" alt="ESTOQ" />
+          <h1>Não foi possível carregar</h1>
+          <p>Atualize a página. Se continuar, tente novamente em alguns instantes.</p>
         </div>
       </section>
     `;

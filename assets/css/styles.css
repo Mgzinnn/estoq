@@ -45,6 +45,7 @@
 html {
   min-height: 100%;
   background: var(--surface-2);
+  overflow-x: hidden;
 }
 
 body {
@@ -54,6 +55,8 @@ body {
   background:
     radial-gradient(circle at top left, rgba(26, 107, 58, 0.1), transparent 32rem),
     linear-gradient(180deg, #fbfdfa 0%, var(--surface-2) 100%);
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 :root[data-theme="dark"] body {
@@ -3323,6 +3326,398 @@ summary {
 
   .nav-link span {
     display: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .app-shell,
+  .main-area,
+  .content,
+  .panel,
+  .form-panel,
+  .chart-card,
+  .metric-card,
+  .sale-layout,
+  .split-layout,
+  .inventory-layout,
+  .supplier-layout,
+  .settings-layout,
+  .subscription-page,
+  .cash-page {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .content {
+    padding-inline: clamp(0.7rem, 3.5vw, 1rem);
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.55rem;
+    padding: calc(0.72rem + env(safe-area-inset-top)) 0.75rem 0.72rem;
+  }
+
+  .topbar-title {
+    gap: 0.55rem;
+    overflow: hidden;
+  }
+
+  .topbar-title > div {
+    min-width: 0;
+  }
+
+  .topbar h1 {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: clamp(1.15rem, 5vw, 1.45rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar .eyebrow {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.66rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-actions {
+    gap: 0.38rem;
+  }
+
+  .company-switcher {
+    max-width: min(8.2rem, 34vw);
+    padding: 0.28rem 0.36rem;
+  }
+
+  .company-switcher select {
+    width: 100%;
+    min-width: 0;
+    max-width: 7.5rem;
+    padding-left: 0.15rem;
+    font-size: 0.8rem;
+  }
+
+  .profile-pill {
+    flex: 0 0 auto;
+    padding: 0.28rem;
+  }
+
+  .profile-menu {
+    position: fixed;
+    top: calc(4.4rem + env(safe-area-inset-top));
+    right: 0.75rem;
+    left: 0.75rem;
+    min-width: 0;
+  }
+
+  .bottom-nav {
+    right: max(0.55rem, env(safe-area-inset-right));
+    bottom: max(0.55rem, env(safe-area-inset-bottom));
+    left: max(0.55rem, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    overflow: visible;
+    gap: 0.18rem;
+    padding: 0.38rem;
+    border-radius: 18px;
+  }
+
+  .bottom-nav .nav-link {
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.1rem;
+    font-size: clamp(0.58rem, 2.6vw, 0.68rem);
+  }
+
+  .bottom-nav .nav-link svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .hero-band {
+    padding: clamp(1rem, 4vw, 1.2rem);
+  }
+
+  .hero-band h2 {
+    max-width: 11ch;
+    font-size: clamp(2rem, 10vw, 3.1rem);
+  }
+
+  .hero-actions,
+  .form-actions,
+  .row-actions,
+  .product-tools,
+  .section-head {
+    flex-wrap: wrap;
+  }
+
+  .section-head {
+    gap: 0.65rem;
+  }
+
+  .section-head .button,
+  .product-tools .button {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .metrics-grid,
+  .quick-actions-grid,
+  .sale-history-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sale-total,
+  .sale-checkout-head,
+  .manual-payment-box,
+  .customer-stats {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sale-total strong {
+    font-size: clamp(1.35rem, 7vw, 1.65rem);
+    overflow-wrap: anywhere;
+  }
+
+  .sale-cart-head,
+  .sale-cart-row,
+  .receipt-meta,
+  .receipt-lines > div,
+  .receipt-total {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .sale-cart-row .row-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .payment-modal,
+  .scanner-modal {
+    align-items: end;
+    padding: 0.75rem;
+  }
+
+  .payment-panel,
+  .scanner-panel,
+  .import-panel,
+  .feedback-panel {
+    width: 100%;
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .receipt-panel {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .receipt-paper {
+    padding: 0.85rem;
+  }
+
+  .receipt-item b,
+  .receipt-total strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table-wrap {
+    overflow-x: visible;
+    border: 0;
+  }
+
+  .table-wrap table {
+    min-width: 0;
+    background: transparent;
+  }
+
+  .table-wrap thead {
+    display: none;
+  }
+
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap td {
+    display: block;
+    width: 100%;
+  }
+
+  .table-wrap tr {
+    margin-bottom: 0.7rem;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 22px rgba(17, 35, 22, 0.05);
+  }
+
+  .table-wrap td {
+    min-width: 0;
+    padding: 0.62rem 0.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table-wrap td + td {
+    border-top: 1px solid var(--line);
+  }
+
+  .table-wrap td:first-child {
+    color: var(--ink);
+    font-weight: 900;
+  }
+
+  .auth-page {
+    min-height: 100dvh;
+    padding: max(0.85rem, env(safe-area-inset-top)) 0.85rem max(0.85rem, env(safe-area-inset-bottom));
+  }
+
+  .auth-panel {
+    min-height: calc(100dvh - 1.7rem);
+  }
+
+  .auth-card {
+    padding: clamp(1rem, 4vw, 1.35rem);
+    border-radius: 18px;
+  }
+
+  .auth-card h1 {
+    font-size: clamp(1.75rem, 9vw, 2.55rem);
+  }
+}
+
+@media (max-width: 619px) {
+  .form-grid,
+  .cash-form-grid,
+  .supplier-info-grid,
+  .purchase-card-meta,
+  .sale-history-meta,
+  .subscription-grid,
+  .subscription-plans,
+  .role-summary,
+  .cards-grid,
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .span-2 {
+    grid-column: auto;
+  }
+
+  .panel,
+  .chart-card,
+  .form-panel,
+  .metric-card,
+  .subscription-hero,
+  .subscription-plan {
+    padding: 0.9rem;
+  }
+
+  input,
+  select,
+  textarea,
+  .search-input,
+  .button {
+    min-height: 3rem;
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-action {
+    min-height: 4.6rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sale-panel .section-head,
+  .sale-helper-strip,
+  .onboarding-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sale-scan-action,
+  .sale-add-action,
+  .product-tools,
+  .product-tools .button,
+  .form-actions .button {
+    width: 100%;
+  }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cash-periods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .segmented button {
+    min-width: 0;
+    padding-inline: 0.35rem;
+    font-size: 0.78rem;
+  }
+
+  .billing-result-page {
+    width: 100%;
+  }
+
+  .toast {
+    right: 0.75rem;
+    bottom: calc(5.8rem + env(safe-area-inset-bottom));
+    left: 0.75rem;
+    max-width: none;
+  }
+}
+
+@media (max-width: 430px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .topbar-back {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+
+  .company-switcher {
+    max-width: 6.6rem;
+  }
+
+  .company-switcher select {
+    max-width: 6rem;
+    font-size: 0.75rem;
+  }
+
+  .profile-pill > span {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+
+  .bottom-nav .nav-link {
+    gap: 0.16rem;
+  }
+
+  .bottom-nav .nav-link span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

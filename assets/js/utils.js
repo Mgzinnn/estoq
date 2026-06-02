@@ -185,6 +185,12 @@ export function currentPlan(stateOrSettings = currentSettings()) {
   return planRules[settings.plan] ? settings.plan : "professional";
 }
 
+export function currentAccessPlan(stateOrSettings = currentSettings()) {
+  const source = stateOrSettings || currentSettings();
+  const settings = source.settings || source;
+  return settings.subscriptionStatus === "trial" ? "premium" : currentPlan(settings);
+}
+
 export function planLabel(plan) {
   return planRules[plan]?.label || planRules.professional.label;
 }
@@ -194,11 +200,11 @@ export function planPrice(plan) {
 }
 
 export function hasPlanFeature(stateOrSettings, feature) {
-  return Boolean(planRules[currentPlan(stateOrSettings)]?.features?.[feature]);
+  return Boolean(planRules[currentAccessPlan(stateOrSettings)]?.features?.[feature]);
 }
 
 export function planLimit(stateOrSettings, limit) {
-  return planRules[currentPlan(stateOrSettings)]?.[limit] || 0;
+  return planRules[currentAccessPlan(stateOrSettings)]?.[limit] || 0;
 }
 
 export function planLimitText(stateOrSettings, limit) {

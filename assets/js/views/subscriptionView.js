@@ -151,7 +151,7 @@ function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settin
   }
 
   if (status === "trial") {
-    return `Teste grátis iniciado em ${new Intl.DateTimeFormat("pt-BR").format(new Date(settings.companyCreatedAt))}. Escolha um plano para continuar usando o ESTOQ depois do período gratuito.`;
+    return `Teste grátis iniciado em ${new Intl.DateTimeFormat("pt-BR").format(new Date(settings.companyCreatedAt))}. Durante o teste, todos os recursos ficam liberados para você experimentar o ESTOQ completo.`;
   }
 
   if (status === "canceled") {
