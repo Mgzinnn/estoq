@@ -4,7 +4,7 @@ export const routes = [
   { path: "/sale", label: "Venda", icon: "cart" },
   { path: "/inventory", label: "Estoque", icon: "swap" },
   { path: "/cash", label: "Caixa", icon: "cash" },
-  { path: "/fiscal", label: "Fiscal", icon: "receipt" },
+  { path: "/fiscal", label: "Nota Fiscal em Breve", icon: "receipt" },
   { path: "/reports", label: "Relatórios", icon: "chart" },
   { path: "/suppliers", label: "Fornecedores", icon: "users" },
   { path: "/customers", label: "Clientes", icon: "users" },
@@ -21,7 +21,7 @@ Object.assign(routes.find((route) => route.path === "/customers"), { group: "sup
 Object.assign(routes.find((route) => route.path === "/suppliers"), { group: "support", order: 70 });
 Object.assign(routes.find((route) => route.path === "/reports"), { group: "support", order: 80 });
 Object.assign(routes.find((route) => route.path === "/settings"), { group: "support", order: 90 });
-Object.assign(routes.find((route) => route.path === "/fiscal"), { group: "advanced", hiddenNav: true, order: 100 });
+Object.assign(routes.find((route) => route.path === "/fiscal"), { label: "Nota Fiscal em Breve", group: "advanced", hiddenNav: true, order: 100 });
 Object.assign(routes.find((route) => route.path === "/subscription"), { group: "advanced", hiddenNav: true, order: 110 });
 
 export const seedData = {
@@ -90,6 +90,8 @@ export const seedData = {
       active: true,
       ncm: "",
       cfop: "",
+      expirationDate: "",
+      expiryDiscountPercent: 0,
     },
     {
       id: "prd_2",
@@ -105,6 +107,8 @@ export const seedData = {
       active: true,
       ncm: "",
       cfop: "",
+      expirationDate: "",
+      expiryDiscountPercent: 0,
     },
     {
       id: "prd_3",
@@ -120,6 +124,8 @@ export const seedData = {
       active: true,
       ncm: "",
       cfop: "",
+      expirationDate: "",
+      expiryDiscountPercent: 0,
     },
     {
       id: "prd_4",
@@ -135,6 +141,8 @@ export const seedData = {
       active: true,
       ncm: "",
       cfop: "",
+      expirationDate: "",
+      expiryDiscountPercent: 0,
     },
   ],
   customers: [

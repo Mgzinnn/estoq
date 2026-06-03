@@ -42,6 +42,8 @@ function migrateState(state) {
     ncm: product.ncm || "",
     cfop: product.cfop || "",
     supplierId: product.supplierId || "",
+    expirationDate: product.expirationDate || "",
+    expiryDiscountPercent: Number(product.expiryDiscountPercent || 0),
   }));
   state.sales = state.sales || [];
   state.sales = state.sales.map((sale) => ({

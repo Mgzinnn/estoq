@@ -264,6 +264,37 @@ export function planUpgradeMessage(featureLabel) {
   return `${featureLabel} está disponível em um plano superior.`;
 }
 
+export function daysUntilDate(value) {
+  if (!value) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(target.getTime())) return null;
+  return Math.ceil((target - today) / (24 * 60 * 60 * 1000));
+}
+
+export function productValidity(product) {
+  const days = daysUntilDate(product?.expirationDate);
+  if (days === null) return { days: null, label: "Sem validade", tone: "neutral" };
+  if (days < 0) return { days, label: "Produto vencido", tone: "danger" };
+  if (days === 0) return { days, label: "Vence hoje", tone: "danger" };
+  if (days <= 7) return { days, label: `Vence em ${days} dia(s)`, tone: "danger" };
+  if (days <= 30) return { days, label: `Vence em ${days} dia(s)`, tone: "warning" };
+  return { days, label: `Vence em ${days} dia(s)`, tone: "success" };
+}
+
+export function productDiscountPercent(product) {
+  const discount = Number(product?.expiryDiscountPercent || 0);
+  return Math.min(100, Math.max(0, discount));
+}
+
+export function effectiveProductPrice(product) {
+  const price = Number(product?.price || 0);
+  const discount = productDiscountPercent(product);
+  if (!discount) return price;
+  return Math.max(0, Math.round(price * (1 - discount / 100) * 100) / 100);
+}
+
 export function subscriptionStatus(stateOrSettings = currentSettings()) {
   const source = stateOrSettings || currentSettings();
   const settings = source.settings || source;

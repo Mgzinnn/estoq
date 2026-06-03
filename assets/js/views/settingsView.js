@@ -335,7 +335,7 @@ function advancedPanel(user) {
     <section class="panel settings-card settings-advanced">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Avancado</span>
+          <span class="eyebrow">Avançado</span>
           <h2>Recursos extras</h2>
         </div>
       </div>
@@ -345,16 +345,16 @@ function advancedPanel(user) {
           <span>Planos e limites do sistema.</span>
         </button>
         <button class="advanced-action" type="button" data-route="/fiscal">
-          <strong>Fiscal preparado</strong>
-          <span>Rascunho interno. Não emite nota fiscal real nesta fase.</span>
+          <strong>Nota Fiscal em Breve</strong>
+          <span>Em preparação. Hoje funciona apenas como rascunho interno.</span>
         </button>
         <button class="advanced-action" type="button" disabled>
           <strong>API de estoque</strong>
           <span>Futuro recurso para integrar loja virtual e sistemas externos.</span>
         </button>
         <button class="advanced-action" type="button" disabled>
-          <strong>Pix e maquininha automaticos</strong>
-          <span>Futuro recurso. Hoje a confirmação e manual.</span>
+          <strong>Pix e maquininha automáticos</strong>
+          <span>Futuro recurso. Hoje a confirmação é manual.</span>
         </button>
       </div>
     </section>

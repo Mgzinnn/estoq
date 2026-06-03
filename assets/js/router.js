@@ -83,9 +83,7 @@ function visibleNavRoutes(user) {
 }
 
 function mobileNavRoutes(user) {
-  const visible = visibleNavRoutes(user);
-  const bottom = visible.filter((route) => route.bottom);
-  return bottom.length ? bottom.slice(0, 5) : visible.slice(0, 5);
+  return visibleNavRoutes(user);
 }
 
 function appShell(user, path, content) {
@@ -136,7 +134,7 @@ function appShell(user, path, content) {
           <div class="topbar-title">
             <button class="icon-button topbar-back" type="button" data-back title="Voltar">${icon("back", 18)}</button>
             <div>
-            <span class="eyebrow">Gestáo simples para vender melhor</span>
+            <span class="eyebrow">Gestão simples para vender melhor</span>
             <h1>${routes.find((route) => route.path === path)?.label || "ESTOQ"}</h1>
             </div>
           </div>
@@ -158,7 +156,7 @@ function appShell(user, path, content) {
                       <button type="button" data-route="/settings">${icon("users", 16)} Configurações da conta</button>
                       <button type="button" data-route="/settings">${icon("settings", 16)} Preferências do sistema</button>
                       <button type="button" data-route="/subscription">${icon("receipt", 16)} Assinatura</button>
-                      <button type="button" data-route="/fiscal">${icon("receipt", 16)} Fiscal preparado</button>
+                      <button type="button" data-route="/fiscal">${icon("receipt", 16)} Nota Fiscal em Breve</button>
                     `
                     : ""
                 }

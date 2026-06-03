@@ -1,8 +1,9 @@
 import { icon } from "../icons.js";
 import { registerStockMovementInSupabase, syncStockMovementsFromSupabase } from "../inventoryApi.js";
 import { openScanner } from "../scanner.js";
+import { findProductByBarcodeInSupabase } from "../productsApi.js";
 import { loadState, updateState } from "../store.js";
-import { byDateDesc, formData, normalize, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, effectiveProductPrice, formData, money, normalize, productDiscountPercent, productName, productValidity, shortDate, toast } from "../utils.js";
 
 let inventorySelectedProduct = "";
 let inventoryProductFilter = "";
@@ -15,6 +16,11 @@ function movementLabel(type) {
   if (type === "entrada") return "Entrada";
   if (type === "transferencia") return "Transferência";
   return "Saída";
+}
+
+function formatExpirationDate(value) {
+  if (!value) return "Sem data";
+  return new Intl.DateTimeFormat("pt-BR").format(new Date(`${value}T00:00:00`));
 }
 
 async function handleMovementSubmit(form, submitButton = null) {
@@ -125,17 +131,23 @@ function wireInventory() {
 
   document.querySelector("[data-scan-inventory]")?.addEventListener("click", () => {
     openScanner(
-      (code) => {
-        const state = loadState();
-        const product = state.products.find((item) => item.barcode === code);
+      async (code) => {
+        const barcode = String(code || "").trim();
+        const result = await findProductByBarcodeInSupabase(barcode);
+        if (!result.ok) {
+          toast(result.message, "danger");
+          return;
+        }
+
+        const product = result.product;
         if (!product) {
-          inventoryProductFilter = code;
-          toast("Produto não cadastrado. Use a aba Produtos para criar este código.", "warning");
+          inventoryProductFilter = barcode;
+          toast("Produto não cadastrado.", "warning");
           window.dispatchEvent(new CustomEvent("state:changed"));
           return;
         }
         inventorySelectedProduct = product.id;
-        inventoryProductFilter = code;
+        inventoryProductFilter = barcode;
         window.dispatchEvent(new CustomEvent("state:changed"));
         toast(`${product.name} selecionado no estoque.`);
       },
@@ -156,6 +168,10 @@ export function renderInventory() {
     const matchesCategory = inventoryCategoryFilter === "todas" || product.category === inventoryCategoryFilter;
     return matchesText && matchesCategory;
   });
+  const validityAlerts = state.products
+    .map((product) => ({ product, validity: productValidity(product) }))
+    .filter((item) => item.validity.days !== null && item.validity.days <= 30)
+    .sort((a, b) => a.validity.days - b.validity.days);
 
   queueMicrotask(wireInventory);
   return `
@@ -167,7 +183,7 @@ export function renderInventory() {
               <span class="eyebrow">Movimentar</span>
               <h2>Entrada, saída e transferência</h2>
             </div>
-            <button class="button soft" type="button" data-scan-inventory>${icon("scan", 18)} Ler código</button>
+            <button class="button soft" type="button" data-scan-inventory>${icon("scan", 18)} Escanear Produto</button>
           </div>
           <div class="form-grid">
             <label class="span-2">Produto
@@ -216,6 +232,39 @@ export function renderInventory() {
         <section class="panel">
           <div class="section-head">
             <div>
+              <span class="eyebrow">Validade</span>
+              <h2>Produtos próximos do vencimento</h2>
+            </div>
+          </div>
+          <div class="validity-alert-grid">
+            ${
+              validityAlerts.length
+                ? validityAlerts
+                    .slice(0, 8)
+                    .map(({ product, validity }) => {
+                      const discount = productDiscountPercent(product);
+                      return `
+                        <article class="validity-alert-card ${validity.tone}">
+                          <div>
+                            <strong>${product.name}</strong>
+                            <span>${validity.label}</span>
+                          </div>
+                          <div>
+                            <b>${discount ? `${discount}% off` : "Sem desconto"}</b>
+                            <small>${discount ? `Preço: ${money(effectiveProductPrice(product))}` : "Use Produtos para aplicar desconto"}</small>
+                          </div>
+                        </article>
+                      `;
+                    })
+                    .join("")
+                : '<p class="empty-state">Nenhum produto vencido ou próximo do vencimento.</p>'
+            }
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
               <span class="eyebrow">Estoque atual</span>
               <h2>Consulta por produto e categoria</h2>
             </div>
@@ -231,21 +280,26 @@ export function renderInventory() {
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Produto</th><th>Categoria</th><th>Código</th><th>Estoque</th><th>Mínimo</th><th>Status</th></tr></thead>
+              <thead><tr><th>Produto</th><th>Categoria</th><th>Código</th><th>Estoque</th><th>Mínimo</th><th>Data de validade</th><th>Dias restantes</th><th>Preço atual</th><th>Status</th></tr></thead>
               <tbody>
                 ${filteredProducts
-                  .map(
-                    (product) => `
+                  .map((product) => {
+                    const validity = productValidity(product);
+                    const discount = productDiscountPercent(product);
+                    return `
                       <tr>
                         <td>${product.name}</td>
                         <td>${product.category}</td>
                         <td>${product.barcode || "Sem código"}</td>
                         <td>${product.stock}</td>
                         <td>${product.minStock}</td>
+                        <td>${formatExpirationDate(product.expirationDate)}</td>
+                        <td><span class="badge ${validity.tone === "neutral" ? "success" : validity.tone}">${validity.label}</span></td>
+                        <td>${money(effectiveProductPrice(product))}${discount ? `<br><small>${discount}% off</small>` : ""}</td>
                         <td><span class="badge ${product.stock <= product.minStock ? "danger" : "success"}">${product.stock <= product.minStock ? "baixo" : "ok"}</span></td>
                       </tr>
-                    `
-                  )
+                    `;
+                  })
                   .join("")}
               </tbody>
             </table>

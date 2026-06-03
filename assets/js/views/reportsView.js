@@ -188,7 +188,7 @@ export function renderReports() {
       <section class="panel">
         <div class="section-head">
           <div>
-            <span class="eyebrow">Gestáo</span>
+            <span class="eyebrow">Gestão</span>
             <h2>Relatórios do período</h2>
           </div>
           <button class="button soft" type="button" data-refresh-reports>${reportLoading ? "Atualizando..." : "Atualizar"}</button>

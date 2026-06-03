@@ -6,7 +6,7 @@ function passwordValidationMessage(password) {
   if (String(password || "").length < 8) return "A senha precisa ter no mínimo 8 caracteres.";
   if (!/[A-Za-z]/.test(password)) return "A senha precisa ter pelo menos uma letra.";
   if (!/\d/.test(password)) return "A senha precisa ter pelo menos um número.";
-  if (!/[^A-Za-z0-9]/.test(password)) return "A senha precisa ter pelo menos um simbolo.";
+  if (!/[^A-Za-z0-9]/.test(password)) return "A senha precisa ter pelo menos um símbolo.";
   return "";
 }
 
@@ -20,18 +20,18 @@ function authCard(mode) {
         <div class="auth-glow auth-glow-two"></div>
         <div class="auth-visual-content">
           <div class="brand large brand-lockup auth-brand">
-            <img class="brand-logo brand-wordmark" src="./assets/img/estoq-logo-ai.png" alt="ESTOQ - Estoque simples. Gestáo inteligente." />
+            <img class="brand-logo brand-wordmark" src="./assets/img/estoq-logo-ai.png" alt="ESTOQ - Estoque simples. Gestão inteligente." />
           </div>
           <div class="auth-copy">
-            <span class="auth-kicker">Estoque simples. Gestáo inteligente.</span>
+            <span class="auth-kicker">Estoque simples. Gestão inteligente.</span>
             <h2>Controle seu estoque sem complicação</h2>
-            <p>Gestáo simples, rápida e moderna para pequenos negocios.</p>
+            <p>Gestão simples, rápida e moderna para pequenos negócios.</p>
           </div>
           <div class="auth-features">
             <span>Controle de estoque</span>
             <span>Scanner QR Code</span>
             <span>Fluxo de caixa</span>
-            <span>Gestáo de vendas</span>
+            <span>Gestão de vendas</span>
           </div>
         </div>
         <div class="dashboard-preview">
@@ -69,7 +69,7 @@ function authCard(mode) {
           <img class="brand-logo brand-wordmark" src="./assets/img/estoq-logo-ai.png" alt="ESTOQ" />
         </div>
         <span class="eyebrow">${isReset ? "Nova senha" : isLogin ? "Acesso seguro" : "Comece hoje"}</span>
-        <h1>${isReset ? "Criar nova senha" : isLogin ? "Entrar no ESTOQ" : "Criar conta gratis"}</h1>
+        <h1>${isReset ? "Criar nova senha" : isLogin ? "Entrar no ESTOQ" : "Criar conta grátis"}</h1>
         <p class="muted">
           ${
             isReset
@@ -113,7 +113,7 @@ function authCard(mode) {
           }
           <label class="auth-input">Senha
             <span>*</span>
-            <input name="password" type="password" required minlength="8" placeholder="Mínimo 8 caracteres, letra, número e simbolo" />
+            <input name="password" type="password" required minlength="8" placeholder="Mínimo 8 caracteres, letra, número e símbolo" />
           </label>
           ${
             isReset
@@ -133,7 +133,7 @@ function authCard(mode) {
             ? '<button class="text-button" data-auth-login>Voltar para o login</button>'
             : `
               <button class="text-button" data-auth-switch>
-                ${isLogin ? "Ainda não tenho conta" : "J? tenho conta"}
+                ${isLogin ? "Ainda não tenho conta" : "Já tenho conta"}
               </button>
             `
         }

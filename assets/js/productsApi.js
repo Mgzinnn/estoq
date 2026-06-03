@@ -30,6 +30,8 @@ function toAppProduct(row) {
     ncm: row.ncm || "",
     cfop: row.cfop || "",
     supplierId: row.supplier_id || "",
+    expirationDate: row.expiration_date || "",
+    expiryDiscountPercent: Number(row.expiry_discount_percent || 0),
   };
 }
 
@@ -49,7 +51,24 @@ function toDbProduct(product, companyId) {
     ncm: product.ncm || null,
     cfop: product.cfop || null,
     supplier_id: product.supplierId || null,
+    expiration_date: product.expirationDate || null,
+    expiry_discount_percent: Number(product.expiryDiscountPercent || 0),
   };
+}
+
+function normalizeCodeForLookup(value) {
+  return String(value || "").trim();
+}
+
+function updateLocalProduct(appProduct) {
+  updateState((state) => {
+    const index = state.products.findIndex((item) => item.id === appProduct.id);
+    if (index >= 0) {
+      state.products[index] = appProduct;
+    } else {
+      state.products.unshift(appProduct);
+    }
+  });
 }
 
 function companyIdFromState() {
@@ -167,6 +186,16 @@ export async function saveProductToSupabase(product, productId = null) {
   }
 
   const payload = toDbProduct(product, companyId);
+  const barcode = normalizeCodeForLookup(payload.barcode);
+  if (barcode) {
+    let duplicateQuery = supabase.from("products").select("id,name").eq("company_id", companyId).eq("barcode", barcode).limit(1);
+    if (productId) duplicateQuery = duplicateQuery.neq("id", productId);
+
+    const { data: duplicate, error: duplicateError } = await duplicateQuery.maybeSingle();
+    if (duplicateError) return { ok: false, message: duplicateError.message || "NÃ£o foi possÃ­vel validar o cÃ³digo de barras." };
+    if (duplicate) return { ok: false, message: `Produto jÃ¡ cadastrado com este cÃ³digo: ${duplicate.name}.` };
+  }
+
   const request = productId
     ? supabase.from("products").update(payload).eq("id", productId).eq("company_id", companyId).select("*").single()
     : supabase.from("products").insert(payload).select("*").single();
@@ -175,17 +204,41 @@ export async function saveProductToSupabase(product, productId = null) {
   if (error) return { ok: false, message: friendlyProductError(error) };
 
   const appProduct = toAppProduct(data);
-  updateState((state) => {
-    const index = state.products.findIndex((item) => item.id === appProduct.id);
-    if (index >= 0) {
-      state.products[index] = appProduct;
-    } else {
-      state.products.unshift(appProduct);
-    }
-  });
+  updateLocalProduct(appProduct);
 
   loadedCompanyId = companyId;
   return { ok: true, product: appProduct };
+}
+
+export async function findProductByBarcodeInSupabase(code) {
+  const barcode = normalizeCodeForLookup(code);
+  if (!barcode) return { ok: false, message: "Produto nÃ£o cadastrado." };
+
+  const companyId = companyIdFromState();
+  if (!companyId) return { ok: false, message: "Empresa nÃ£o encontrada." };
+
+  if (!supabase) {
+    const product = (loadState().products || []).find((item) => normalizeCodeForLookup(item.barcode) === barcode) || null;
+    return { ok: true, product };
+  }
+
+  const session = await requireSupabaseSession();
+  if (!session.ok) return session;
+
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("company_id", companyId)
+    .eq("barcode", barcode)
+    .maybeSingle();
+
+  if (error) return { ok: false, message: error.message || "NÃ£o foi possÃ­vel buscar produto pelo cÃ³digo." };
+  if (!data) return { ok: true, product: null };
+
+  const product = toAppProduct(data);
+  updateLocalProduct(product);
+  loadedCompanyId = companyId;
+  return { ok: true, product };
 }
 
 export async function deleteProductFromSupabase(productId) {

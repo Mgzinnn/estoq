@@ -1,8 +1,8 @@
 import { icon } from "../icons.js";
-import { deleteProductFromSupabase, saveProductToSupabase, syncProductsFromSupabase } from "../productsApi.js";
+import { deleteProductFromSupabase, findProductByBarcodeInSupabase, saveProductToSupabase, syncProductsFromSupabase } from "../productsApi.js";
 import { openScanner } from "../scanner.js";
 import { loadState, updateState } from "../store.js";
-import { addAudit, formData, hasPermission, hasPlanFeature, isPlanLimitReached, money, moneyInputValue, normalize, parseMoneyInput, planLimit, planLimitText, planUsageText, toast } from "../utils.js";
+import { addAudit, effectiveProductPrice, formData, hasPermission, hasPlanFeature, isPlanLimitReached, money, moneyInputValue, normalize, parseMoneyInput, planLimit, planLimitText, planUsageText, productDiscountPercent, productValidity, toast } from "../utils.js";
 
 let editingId = null;
 let productQuery = "";
@@ -40,9 +40,9 @@ function autoSku(state, name, category) {
 
 function csvTemplate() {
   return [
-    "nome,categoria,preço,custo,estoque_mínimo,estoque_atual,código_barras",
-    "Arroz Tipo 1 5kg,Mercado,28.50,21.20,10,34,7891000200022",
-    "Ração Premium 20kg,Agro,129.90,92.50,8,7,7891000100011",
+    "nome,categoria,preço,custo,estoque_mínimo,estoque_atual,código_barras,data_validade,desconto_validade",
+    "Arroz Tipo 1 5kg,Mercado,28.50,21.20,10,34,7891000200022,2026-07-30,0",
+    "Ração Premium 20kg,Agro,129.90,92.50,8,7,7891000100011,2026-07-10,15",
   ].join("\n");
 }
 
@@ -90,6 +90,9 @@ function downloadProductsCsv() {
     "Status",
     "NCM",
     "CFOP",
+    "Data de validade",
+    "Desconto validade (%)",
+    "Preço com desconto",
   ];
 
   const lines = [
@@ -113,6 +116,9 @@ function downloadProductsCsv() {
         product.active === false ? "Inativo" : "Ativo",
         product.ncm || "",
         product.cfop || "",
+        product.expirationDate || "",
+        productDiscountPercent(product),
+        csvNumber(effectiveProductPrice(product)),
       ]
         .map(csvValue)
         .join(";");
@@ -198,6 +204,8 @@ function parseImportCsv(text, defaultMinStock) {
       active: normalize(getCell(raw, ["status", "ativo"])) !== "inativo",
       ncm: getCell(raw, ["ncm"]).trim(),
       cfop: getCell(raw, ["cfop"]).trim(),
+      expirationDate: getCell(raw, ["data_validade", "validade", "expiration_date"]).trim(),
+      expiryDiscountPercent: Number(getCell(raw, ["desconto_validade", "desconto", "expiry_discount_percent"]) || 0),
     });
   });
 
@@ -317,7 +325,7 @@ function productForm(state) {
           <h2>${editing ? editing.name : "Cadastrar produto"}</h2>
           <small class="muted">Uso do plano: ${planUsageText(state.products.length, state, "maxProducts")} produtos</small>
         </div>
-        <button class="button soft" type="button" data-scan-product>${icon("scan", 18)} Ler código</button>
+        <button class="button soft" type="button" data-scan-product>${icon("scan", 18)} Escanear Código</button>
       </div>
       ${
         limitReached
@@ -360,6 +368,16 @@ function productForm(state) {
         <label class="span-2">Código de barras / QR
           <input name="barcode" value="${editing?.barcode || scannedBarcode}" placeholder="789..." />
         </label>
+        <label>Data de validade
+          <input name="expirationDate" type="date" value="${editing?.expirationDate || ""}" />
+        </label>
+        <label>Desconto por validade (%)
+          <input name="expiryDiscountPercent" type="number" min="0" max="100" step="0.1" value="${editing?.expiryDiscountPercent || ""}" placeholder="Ex: 20" />
+        </label>
+        <div class="span-2 info-box validity-price-preview" data-validity-price-preview>
+          <strong>Preço com desconto</strong>
+          <p>${productDiscountPercent(editing) ? `${money(effectiveProductPrice(editing))} com ${productDiscountPercent(editing)}% de desconto` : "Informe um desconto para calcular o novo preço automaticamente."}</p>
+        </div>
         <label>Status
           <select name="active">
             <option value="true" ${editing?.active === false ? "" : "selected"}>Ativo</option>
@@ -413,18 +431,23 @@ function productList(state, user, canEditProducts = true) {
       <input class="search-input table-search" id="product-search" placeholder="Buscar produto ou código" value="${productQuery}" />
       <div class="product-grid">
         ${products
-          .map(
-            (product) => `
+          .map((product) => {
+            const validity = productValidity(product);
+            const discount = productDiscountPercent(product);
+            const effectivePrice = effectiveProductPrice(product);
+            return `
               <article class="product-card">
                 <div>
                   <span class="badge ${product.stock <= product.minStock ? "danger" : "success"}">
                     ${product.stock <= product.minStock ? "baixo" : "ok"}
                   </span>
+                  <span class="badge ${validity.tone === "neutral" ? "success" : validity.tone}">${validity.label}</span>
                   <h3>${product.name}</h3>
                   <p>${product.category} · ${product.sku || "sem SKU"} · ${product.barcode || "sem código"}</p>
                 </div>
                 <div class="product-meta">
-                  <strong>${money(product.price)}</strong>
+                  <strong>${money(effectivePrice)}</strong>
+                  ${discount ? `<small class="muted">Original: ${money(product.price)} · ${discount}% off</small>` : ""}
                   <span>${product.stock} ${product.unit || "un"}</span>
                 </div>
                 ${
@@ -449,8 +472,8 @@ function productList(state, user, canEditProducts = true) {
                     : ""
                 }
               </article>
-            `
-          )
+            `;
+          })
           .join("")}
       </div>
     </section>
@@ -502,6 +525,8 @@ function wireProducts() {
       active: data.active === "true",
       ncm: data.ncm?.trim(),
       cfop: data.cfop?.trim(),
+      expirationDate: data.expirationDate || "",
+      expiryDiscountPercent: Number(data.expiryDiscountPercent || 0),
     };
 
     if (!payload.name) {
@@ -561,6 +586,8 @@ function wireProducts() {
   const priceInput = form?.querySelector('[name="price"]');
   const costInput = form?.querySelector('[name="cost"]');
   const marginInput = form?.querySelector('[name="margin"]');
+  const discountInput = form?.querySelector('[name="expiryDiscountPercent"]');
+  const discountPreview = form?.querySelector("[data-validity-price-preview] p");
   const updatePriceByMargin = () => {
     const cost = parseMoneyInput(costInput?.value);
     const margin = Number(marginInput?.value || 0);
@@ -569,6 +596,19 @@ function wireProducts() {
   };
   marginInput?.addEventListener("input", updatePriceByMargin);
   costInput?.addEventListener("blur", updatePriceByMargin);
+
+  const updateDiscountPreview = () => {
+    if (!discountPreview) return;
+    const basePrice = parseMoneyInput(priceInput?.value);
+    const discount = Math.min(100, Math.max(0, Number(discountInput?.value || 0)));
+    if (!basePrice || !discount) {
+      discountPreview.textContent = "Informe um desconto para calcular o novo preço automaticamente.";
+      return;
+    }
+    discountPreview.textContent = `${money(basePrice * (1 - discount / 100))} com ${discount}% de desconto.`;
+  };
+  priceInput?.addEventListener("blur", updateDiscountPreview);
+  discountInput?.addEventListener("input", updateDiscountPreview);
 
   search?.addEventListener("input", (event) => {
     productQuery = event.target.value;
@@ -620,16 +660,22 @@ function wireProducts() {
 
   document.querySelector("[data-scan-product]")?.addEventListener("click", () => {
     openScanner(
-      (code) => {
-        const currentState = loadState();
-        const product = currentState.products.find((item) => item.barcode === code);
-        scannedBarcode = code;
-        productQuery = code;
+      async (code) => {
+        const barcode = String(code || "").trim();
+        const result = await findProductByBarcodeInSupabase(barcode);
+        scannedBarcode = barcode;
+        productQuery = barcode;
 
-        if (barcodeInput) barcodeInput.value = code;
+        if (barcodeInput) barcodeInput.value = barcode;
+        if (!result.ok) {
+          toast(result.message, "danger");
+          return;
+        }
+
+        const product = result.product;
         if (product) {
           editingId = product.id;
-          toast(`${product.name} encontrado. Cadastro aberto para editar.`);
+          toast("Produto já cadastrado.");
           window.dispatchEvent(new CustomEvent("state:changed"));
           return;
         }
@@ -637,7 +683,7 @@ function wireProducts() {
         toast("Código carregado. Complete o cadastro do produto.");
       },
       {
-        title: "Ler código do produto",
+        title: "Escanear código do produto",
         message: "Aponte para o código de barras ou QR Code. Se o produto existir, ele será aberto para edição.",
         submitLabel: "Usar no cadastro",
       }

@@ -1,8 +1,9 @@
 import { icon } from "../icons.js";
 import { openScanner } from "../scanner.js";
+import { findProductByBarcodeInSupabase } from "../productsApi.js";
 import { registerSaleCartInSupabase, reverseSaleInSupabase } from "../salesApi.js";
 import { loadState } from "../store.js";
-import { byDateDesc, customerName, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, customerName, effectiveProductPrice, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, productDiscountPercent, productName, shortDate, toast } from "../utils.js";
 
 let saleSelectedProduct = "";
 let saleCart = [];
@@ -28,13 +29,17 @@ function saleSellerName(state, sellerId) {
 }
 
 function saleItemsFromCart(data) {
-  return saleCart.map((item) => ({ ...item }));
+  const state = loadState();
+  return saleCart.map((item) => {
+    const product = state.products.find((productItem) => productItem.id === item.productId);
+    return { ...item, price: effectiveProductPrice(product) };
+  });
 }
 
 function cartTotal(state, items = saleCart) {
   return items.reduce((sum, item) => {
     const product = state.products.find((productItem) => productItem.id === item.productId);
-    return sum + Number(product?.price || 0) * Number(item.qty || 0);
+    return sum + Number(effectiveProductPrice(product)) * Number(item.qty || 0);
   }, 0);
 }
 
@@ -49,7 +54,7 @@ function saleStatusText(status) {
   if (status === "refunded") return "Estornada";
   if (status === "canceled") return "Cancelada";
   if (status === "pending") return "A receber";
-  return "Concluida";
+  return "Concluída";
 }
 
 function saleStatusTone(status) {
@@ -311,7 +316,7 @@ function requireSalePassword(actionLabel, onSuccess) {
   modal.className = "payment-modal";
   modal.innerHTML = `
     <div class="payment-panel small-panel">
-      <span class="eyebrow">Senha obrigatoria</span>
+      <span class="eyebrow">Senha obrigatória</span>
       <h2>${actionLabel}</h2>
       <label>Senha de autorização
         <input type="password" name="password" placeholder="Digite a senha" autofocus />
@@ -496,11 +501,16 @@ function wireSale() {
 
   document.querySelector("[data-scan-sale]")?.addEventListener("click", () => {
     openScanner(
-      (code) => {
-        const state = loadState();
-        const product = state.products.find((item) => item.barcode === code);
+      async (code) => {
+        const result = await findProductByBarcodeInSupabase(code);
+        if (!result.ok) {
+          toast(result.message, "danger");
+          return;
+        }
+
+        const product = result.product;
         if (!product) {
-          toast("Produto não cadastrado. Cadastre em Produtos antes de vender.", "warning");
+          toast("Produto não cadastrado. Cadastre o produto antes de vender.", "warning");
           return;
         }
         if (product.active === false) {
@@ -584,7 +594,7 @@ export function renderSale() {
             <span class="eyebrow">Venda rápida</span>
             <h2>Nova venda</h2>
           </div>
-          <button class="button soft sale-scan-action" type="button" data-scan-sale>${icon("scan", 18)} Ler código</button>
+          <button class="button soft sale-scan-action" type="button" data-scan-sale>${icon("scan", 18)} Escanear Produto</button>
         </div>
         <div class="sale-helper-strip">
           <strong>Caixa rápido</strong>
@@ -597,11 +607,11 @@ export function renderSale() {
                 .filter((item) => item.active !== false)
                 .map(
                   (item) =>
-                    `<option value="${item.id}" ${item.id === product?.id ? "selected" : ""}>${item.name} · ${money(item.price)} · ${item.stock} un.</option>`
+                    `<option value="${item.id}" ${item.id === product?.id ? "selected" : ""}>${item.name} · ${money(effectiveProductPrice(item))}${productDiscountPercent(item) ? " com desconto" : ""} · ${item.stock} un.</option>`
                 )
                 .join("")}
             </select>
-            <small class="sale-product-hint">Estoque atual: ${product?.stock || 0} ${product?.unit || "un"} - ${money(product?.price || 0)}</small>
+            <small class="sale-product-hint">Estoque atual: ${product?.stock || 0} ${product?.unit || "un"} - ${money(effectiveProductPrice(product))}${productDiscountPercent(product) ? ` (${productDiscountPercent(product)}% off por validade)` : ""}</small>
           </label>
           <label>Quantidade
             <input name="qty" type="number" min="1" max="${product?.stock || 1}" value="1" required />
@@ -628,10 +638,10 @@ export function renderSale() {
                     <div class="sale-cart-row">
                       <div>
                         <strong>${cartProduct?.name || "Produto removido"}</strong>
-                        <small>${cartItem.qty} x ${money(cartProduct?.price || 0)}</small>
+                        <small>${cartItem.qty} x ${money(effectiveProductPrice(cartProduct))}</small>
                       </div>
                       <div class="row-actions">
-                        <b>${money(Number(cartItem.qty || 0) * Number(cartProduct?.price || 0))}</b>
+                        <b>${money(Number(cartItem.qty || 0) * Number(effectiveProductPrice(cartProduct)))}</b>
                         <button class="icon-button" type="button" data-remove-sale-item="${cartItem.productId}" title="Remover item">${icon("trash", 17)}</button>
                       </div>
                     </div>

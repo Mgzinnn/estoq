@@ -138,13 +138,13 @@ export function renderFiscal() {
   return `
     <div class="page-grid">
       <section class="metrics-grid">
-        <article class="metric-card green"><span>Módulo fiscal</span><strong>Preparado</strong><small>Sem emissão real nesta fase</small></article>
+        <article class="metric-card green"><span>Módulo fiscal</span><strong>Em preparação</strong><small>Sem emissão real nesta fase</small></article>
         <article class="metric-card amber"><span>Rascunhos</span><strong>${invoices.filter((item) => item.status === "rascunho").length}</strong><small>Documentos internos</small></article>
         <article class="metric-card"><span>Integração real</span><strong>Futura</strong><small>SEFAZ ou provedor fiscal</small></article>
       </section>
 
       <section class="phase-banner">
-        <strong>Fiscal da Fase 1</strong>
+        <strong>Nota Fiscal em Breve</strong>
         <span>Esta tela guarda dados e rascunhos internos. Ela não autoriza nota fiscal, não substitui NFC-e/NF-e e não envia dados para a SEFAZ.</span>
       </section>
 
@@ -229,7 +229,7 @@ export function renderFiscal() {
             </div>
           </div>
           <div class="info-box">
-            <strong>Modulo preparado</strong>
+            <strong>Em preparação</strong>
             <p>Use apenas como rascunho interno. A emissão real depende de certificado digital e integração com SEFAZ ou provedor fiscal.</p>
           </div>
           <div class="form-grid">
