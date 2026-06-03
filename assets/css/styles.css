@@ -409,12 +409,58 @@ button {
   display: flex;
   gap: 0.25rem;
   overflow-x: auto;
+  overflow-y: hidden;
   padding: 0.45rem;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) color-mix(in srgb, var(--primary) 12%, transparent);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--surface) 98%, transparent), transparent 2.4rem) left center / 3.1rem 100% no-repeat,
+    linear-gradient(270deg, color-mix(in srgb, var(--surface) 98%, transparent), transparent 2.4rem) right center / 3.1rem 100% no-repeat,
+    color-mix(in srgb, var(--surface) 94%, transparent);
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: var(--shadow);
   backdrop-filter: blur(20px);
+  -webkit-overflow-scrolling: touch;
+}
+
+.bottom-nav::before,
+.bottom-nav::after {
+  content: "";
+  position: sticky;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  z-index: 2;
+  flex: 0 0 0.55rem;
+  width: 0.55rem;
+  pointer-events: none;
+}
+
+.bottom-nav::before {
+  left: 0;
+  margin-left: -0.45rem;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 24%, transparent), transparent);
+}
+
+.bottom-nav::after {
+  right: 0;
+  margin-right: -0.45rem;
+  background: linear-gradient(270deg, color-mix(in srgb, var(--primary) 24%, transparent), transparent);
+}
+
+.bottom-nav::-webkit-scrollbar {
+  height: 0.35rem;
+}
+
+.bottom-nav::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  border-radius: 999px;
+}
+
+.bottom-nav::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 999px;
 }
 
 .nav-link {
@@ -442,6 +488,12 @@ button {
 .nav-link:hover {
   color: var(--primary);
   background: var(--primary-soft);
+}
+
+.bottom-nav .nav-link.active {
+  color: #ffffff;
+  background: var(--primary);
+  box-shadow: 0 0.8rem 1.7rem color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .page-grid,
@@ -3577,7 +3629,8 @@ summary {
   }
 
   .bottom-nav::-webkit-scrollbar {
-    display: none;
+    display: block;
+    height: 0.28rem;
   }
 
   .bottom-nav .nav-link svg {
