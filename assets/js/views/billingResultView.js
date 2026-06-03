@@ -16,7 +16,7 @@ function wireCheckoutSync() {
 
   syncStripeCheckoutSession(sessionId).then((result) => {
     if (!result.ok) {
-      if (status) status.textContent = "Pagamento recebido. Seu plano será liberado automaticamente em instantes.";
+      if (status) status.textContent = "Pagamento recebido. Estamos finalizando a ativação do seu plano.";
       toast(result.message, "warning");
       return;
     }
@@ -34,7 +34,7 @@ export function renderCheckoutSuccess() {
       <article class="panel billing-result success">
         <span class="eyebrow">Pagamento recebido</span>
         <h2>Estamos ativando sua assinatura</h2>
-        <p data-checkout-sync-status>Pagamento confirmado. Seu plano será liberado automaticamente em instantes.</p>
+        <p data-checkout-sync-status>Pagamento confirmado. Estamos finalizando a ativação do seu plano.</p>
         <div class="form-actions">
           <button class="button primary" type="button" data-route="/dashboard">Ir para o início</button>
           <button class="button soft" type="button" data-route="/subscription">Ver assinatura</button>
@@ -50,7 +50,7 @@ export function renderCheckoutCanceled() {
       <article class="panel billing-result canceled">
         <span class="eyebrow">Pagamento cancelado</span>
         <h2>Nenhuma cobrança foi feita</h2>
-        <p>Você voltou antes de finalizar o pagamento. O plano da empresa continua como estava.</p>
+        <p>Você voltou antes de finalizar a assinatura. O plano da empresa continua como estava.</p>
         <div class="form-actions">
           <button class="button primary" type="button" data-route="/subscription">Voltar aos planos</button>
           <button class="button soft" type="button" data-route="/dashboard">Ir para o início</button>

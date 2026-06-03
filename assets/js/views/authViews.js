@@ -1,6 +1,23 @@
 import { isSupabaseConfigured, login, register, requestPasswordReset, updatePassword } from "../auth.js";
 import { navigate } from "../router.js";
-import { formData, toast } from "../utils.js";
+import { formData, planRules, toast } from "../utils.js";
+
+const planAliases = {
+  essencial: "starter",
+  starter: "starter",
+  basico: "starter",
+  básico: "starter",
+  profissional: "professional",
+  professional: "professional",
+  premium: "premium",
+};
+const PENDING_CHECKOUT_SESSION_KEY = "estoq_pending_checkout_session";
+
+function selectedPlanFromUrl() {
+  const query = window.location.hash.split("?")[1] || "";
+  const plan = new URLSearchParams(query).get("plan") || "";
+  return planAliases[plan.toLowerCase()] || "";
+}
 
 function passwordValidationMessage(password) {
   if (String(password || "").length < 8) return "A senha precisa ter no mínimo 8 caracteres.";
@@ -13,6 +30,14 @@ function passwordValidationMessage(password) {
 function authCard(mode) {
   const isLogin = mode === "/login";
   const isReset = mode === "/reset-password";
+  const selectedPlan = selectedPlanFromUrl();
+  const selectedPlanNotice = selectedPlan
+    ? `
+      <div class="auth-alert success">
+        Plano escolhido: <strong>${planRules[selectedPlan].label}</strong>. Depois de entrar, abriremos a assinatura com 15 dias grátis.
+      </div>
+    `
+    : "";
   return `
     <section class="auth-page">
       <div class="auth-visual">
@@ -88,6 +113,7 @@ function authCard(mode) {
               </div>
             `
         }
+        ${selectedPlanNotice}
         <form id="auth-form" class="form-stack">
           ${
             isReset || isLogin
@@ -199,7 +225,7 @@ export function renderAuth(path) {
         }
         submitter.disabled = true;
         submitter.textContent = "Criando...";
-        const result = await register(data);
+        const result = await register({ ...data, plan: selectedPlanFromUrl() });
         if (!result.ok) {
           toast(result.message, "danger");
           submitter.disabled = false;
@@ -208,15 +234,27 @@ export function renderAuth(path) {
         }
         if (result.needsConfirmation) {
           toast(result.message, "success");
-          navigate("/login");
+          navigate(selectedPlanFromUrl() ? `/login?plan=${selectedPlanFromUrl()}` : "/login");
           return;
         }
       }
 
-      navigate("/dashboard");
+      const selectedPlan = selectedPlanFromUrl();
+      const pendingCheckoutSession = localStorage.getItem(PENDING_CHECKOUT_SESSION_KEY);
+      if (pendingCheckoutSession) {
+        localStorage.removeItem(PENDING_CHECKOUT_SESSION_KEY);
+        navigate(`/sucesso?session_id=${pendingCheckoutSession}`);
+        return;
+      }
+
+      navigate(selectedPlan ? `/subscription?checkout=${selectedPlan}` : "/dashboard");
     });
 
-    switcher?.addEventListener("click", () => navigate(path === "/login" ? "/register" : "/login"));
+    switcher?.addEventListener("click", () => {
+      const selectedPlan = selectedPlanFromUrl();
+      const target = path === "/login" ? "/register" : "/login";
+      navigate(selectedPlan ? `${target}?plan=${selectedPlan}` : target);
+    });
     loginBack?.addEventListener("click", () => navigate("/login"));
     forgot?.addEventListener("click", async () => {
       const email = form?.querySelector('input[name="email"]')?.value?.trim();

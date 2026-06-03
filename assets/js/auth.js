@@ -67,6 +67,7 @@ function metadataProfile(authUser, fallback = {}) {
   return {
     name: fallback.name || metadata.name || authUser?.email?.split("@")[0] || "Usuário",
     company: fallback.company || metadata.company || "Minha empresa",
+    plan: fallback.plan || metadata.plan || "professional",
   };
 }
 
@@ -91,7 +92,7 @@ async function fetchMemberships(authUser) {
           pix_key,
           low_stock_default,
           theme,
-          cancellation_password,
+          trial_ends_at,
           created_at
         )
       `
@@ -133,6 +134,7 @@ async function createCompanyIfNeeded(authUser, fallback = {}) {
     company_name: profile.company,
     owner_name: profile.name,
     owner_email: authUser.email,
+    selected_plan: profile.plan,
   });
 
   if (error) {
@@ -177,6 +179,7 @@ function toCompanyOption(membership) {
     ownerName: company.owner_name || "",
     plan: company.plan || "professional",
     subscriptionStatus: company.subscription_status || "trial",
+    trialEndsAt: company.trial_ends_at || "",
     companyCreatedAt: company.created_at || new Date().toISOString(),
     role: membership.role || "cashier",
   };
@@ -229,11 +232,11 @@ function syncLocalState(authUser, membership, memberships = [], fallback = {}) {
     draft.settings.ownerName = company.owner_name || profile.name;
     draft.settings.plan = company.plan || draft.settings.plan || "professional";
     draft.settings.subscriptionStatus = company.subscription_status || draft.settings.subscriptionStatus || "trial";
+    draft.settings.trialEndsAt = company.trial_ends_at || draft.settings.trialEndsAt || "";
     draft.settings.companyCreatedAt = company.created_at || draft.settings.companyCreatedAt || new Date().toISOString();
     draft.settings.currency = company.currency || draft.settings.currency || "BRL";
     draft.settings.pixKey = company.pix_key || draft.settings.pixKey || "";
     draft.settings.theme = preferredTheme || company.theme || draft.settings.theme || "light";
-    draft.settings.cancellationPassword = company.cancellation_password || draft.settings.cancellationPassword || "1234";
     draft.settings.lowStockDefault = Number(company.low_stock_default || draft.settings.lowStockDefault || 8);
 
     if (companyChanged) {
@@ -357,6 +360,7 @@ export async function register(payload) {
       data: {
         name: payload.name,
         company,
+        plan: payload.plan || "professional",
       },
       emailRedirectTo: authRedirectUrl(),
     },

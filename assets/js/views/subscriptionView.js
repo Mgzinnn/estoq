@@ -1,6 +1,6 @@
 import { openStripeCustomerPortal, startStripeCheckout, syncCurrentSubscriptionStatus } from "../billingApi.js";
 import { loadState } from "../store.js";
-import { currentAccessPlan, currentPlan, money, planLimitText, planPrice, planRules, toast } from "../utils.js";
+import { currentAccessPlan, currentPlan, money, planLimitText, planPrice, planRules, toast, trialDaysLeft, trialEndsAt } from "../utils.js";
 
 const statusLabels = {
   trial: "Teste grátis",
@@ -18,13 +18,26 @@ const planFeatures = {
 };
 
 let syncedSubscriptionCompanyId = "";
+let autoCheckoutStarted = "";
+
+const planAliases = {
+  essencial: "starter",
+  starter: "starter",
+  basico: "starter",
+  básico: "starter",
+  profissional: "professional",
+  professional: "professional",
+  premium: "premium",
+};
+
+function checkoutPlanFromUrl() {
+  const query = window.location.hash.split("?")[1] || "";
+  const plan = new URLSearchParams(query).get("checkout") || "";
+  return planAliases[plan.toLowerCase()] || "";
+}
 
 function trialInfo(settings) {
-  const createdAt = new Date(settings.companyCreatedAt || Date.now());
-  const trialDays = 15;
-  const endsAt = new Date(createdAt.getTime() + trialDays * 24 * 60 * 60 * 1000);
-  const daysLeft = Math.max(0, Math.ceil((endsAt - new Date()) / (24 * 60 * 60 * 1000)));
-  return { endsAt, daysLeft, trialDays };
+  return { endsAt: trialEndsAt(settings), daysLeft: trialDaysLeft(settings), trialDays: 15 };
 }
 
 function statusTone(status) {
@@ -89,7 +102,7 @@ function planCard(key, activePlan, state, status) {
       <button class="button ${paidActivePlan ? "ghost" : "soft"} wide" type="button" data-select-subscription-plan="${key}" ${paidActivePlan ? "disabled" : ""}>
         ${buttonText}
       </button>
-      ${!paidActivePlan && canFit ? '<small class="muted">Inclui 15 dias grátis.</small>' : ""}
+      ${!paidActivePlan && canFit ? '<small class="muted">Inclui 15 dias grátis com acesso Premium.</small>' : ""}
       ${!canFit && !active ? '<small class="muted">Reduza produtos/usuários antes de mudar para este plano.</small>' : ""}
     </article>
   `;
@@ -138,6 +151,26 @@ function wireSubscription() {
   });
 }
 
+function autoStartCheckoutIfRequested(state, status) {
+  const plan = checkoutPlanFromUrl();
+  if (!plan || autoCheckoutStarted === plan || status === "active") return;
+  if (!planCanFitUsage(plan, state)) {
+    toast("Seu uso atual está acima do limite deste plano.", "danger");
+    history.replaceState({}, "", `${window.location.pathname}#/subscription`);
+    return;
+  }
+
+  autoCheckoutStarted = plan;
+  history.replaceState({}, "", `${window.location.pathname}#/subscription`);
+  toast(`Abrindo assinatura ${planRules[plan].label}...`);
+  startStripeCheckout(plan).then((result) => {
+    if (!result.ok) {
+      autoCheckoutStarted = "";
+      toast(result.message, "danger");
+    }
+  });
+}
+
 function syncSubscriptionInBackground(state) {
   const companyId = state.settings.companyId;
   if (!companyId || syncedSubscriptionCompanyId === companyId) return;
@@ -157,7 +190,7 @@ function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settin
   }
 
   if (status === "trial") {
-    return `Teste grátis iniciado em ${new Intl.DateTimeFormat("pt-BR").format(new Date(settings.companyCreatedAt))}. Durante os 15 dias, todos os recursos Premium ficam liberados. Depois do teste, fica valendo o plano escolhido: ${planRules[currentPlan(settings)].label}.`;
+    return `Durante os 15 dias de teste, os principais recursos Premium ficam liberados para sua empresa. Depois do teste, passa a valer automaticamente o plano escolhido: ${planRules[currentPlan(settings)].label}.`;
   }
 
   if (status === "canceled") {
@@ -172,7 +205,7 @@ function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settin
     return "O acesso está temporariamente bloqueado. Regularize a assinatura para continuar usando.";
   }
 
-  return "A assinatura da empresa está ativa e será atualizada automaticamente.";
+  return "A assinatura da empresa está ativa e seus limites são aplicados automaticamente conforme o plano contratado.";
 }
 
 export function renderSubscription() {
@@ -201,6 +234,7 @@ export function renderSubscription() {
         ? `Plano escolhido: ${planRules[activePlan].label}`
         : "Plano da empresa";
   queueMicrotask(wireSubscription);
+  queueMicrotask(() => autoStartCheckoutIfRequested(state, status));
   queueMicrotask(() => syncSubscriptionInBackground(state));
 
   return `
@@ -237,8 +271,8 @@ export function renderSubscription() {
 
         <article class="panel subscription-action">
           <span class="eyebrow">Assinatura</span>
-          <h2>${status === "active" ? "Gerenciar plano" : "Escolher plano"}</h2>
-          <p>${status === "active" ? "Veja faturas, atualize a forma de pagamento ou cancele quando precisar em uma tela segura." : "Você será direcionado para uma tela segura para finalizar o pagamento. Depois disso, o plano é ativado automaticamente."}</p>
+          <h2>${status === "active" ? "Central da assinatura" : "Escolher plano"}</h2>
+          <p>${status === "active" ? "Veja faturas, atualize a forma de pagamento, altere o plano ou cancele quando precisar." : "Você será direcionado para finalizar a assinatura com segurança. Depois da confirmação, o plano é ativado automaticamente."}</p>
           ${
             status === "active"
               ? `<button class="button primary wide" type="button" data-open-billing-portal>${displayStatus === "canceling" ? "Reativar ou gerenciar plano" : "Cancelar ou gerenciar plano"}</button>`

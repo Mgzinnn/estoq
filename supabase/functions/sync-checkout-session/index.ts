@@ -20,9 +20,10 @@ function objectId(value: unknown) {
 function subscriptionStatus(status?: string | null) {
   if (status === "active") return "active";
   if (status === "trialing") return "trial";
-  if (status === "past_due") return "past_due";
+  if (status === "past_due" || status === "unpaid" || status === "incomplete") return "past_due";
   if (status === "canceled") return "canceled";
-  return "active";
+  if (status === "incomplete_expired" || status === "paused") return "blocked";
+  return "blocked";
 }
 
 Deno.serve(async (request) => {
@@ -73,6 +74,7 @@ Deno.serve(async (request) => {
     const currentPeriodEnd = subscription?.current_period_end
       ? new Date(subscription.current_period_end * 1000).toISOString()
       : null;
+    const trialEndsAt = subscription?.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null;
     const cancelAt = subscription?.cancel_at ? new Date(subscription.cancel_at * 1000).toISOString() : null;
     const canceledAt = subscription?.canceled_at ? new Date(subscription.canceled_at * 1000).toISOString() : null;
 
@@ -97,6 +99,7 @@ Deno.serve(async (request) => {
       stripe_subscription_id: subscriptionId || null,
       stripe_price_id: priceId || null,
       stripe_checkout_session_id: checkoutSession.id,
+      trial_ends_at: trialEndsAt,
       stripe_current_period_end: currentPeriodEnd,
       stripe_cancel_at_period_end: Boolean(subscription?.cancel_at_period_end),
       stripe_cancel_at: cancelAt,

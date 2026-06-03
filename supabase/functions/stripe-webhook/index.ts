@@ -17,8 +17,9 @@ const supabaseAdmin = createClient(requiredEnv("SUPABASE_URL"), supabaseAdminKey
 function companyStatusFromStripe(status: string) {
   if (status === "active") return "active";
   if (status === "trialing") return "trial";
-  if (status === "past_due") return "past_due";
+  if (status === "past_due" || status === "unpaid" || status === "incomplete") return "past_due";
   if (status === "canceled") return "canceled";
+  if (status === "incomplete_expired" || status === "paused") return "blocked";
   return "blocked";
 }
 
@@ -60,6 +61,7 @@ async function updateCompanyFromSubscription(subscription: Stripe.Subscription, 
   const currentPeriodEnd = subscription.current_period_end
     ? new Date(subscription.current_period_end * 1000).toISOString()
     : null;
+  const trialEndsAt = subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null;
   const cancelAt = subscription.cancel_at ? new Date(subscription.cancel_at * 1000).toISOString() : null;
   const canceledAt = subscription.canceled_at ? new Date(subscription.canceled_at * 1000).toISOString() : null;
 
@@ -73,6 +75,7 @@ async function updateCompanyFromSubscription(subscription: Stripe.Subscription, 
     stripe_customer_id: objectId(subscription.customer) || null,
     stripe_subscription_id: subscription.id,
     stripe_price_id: priceId || null,
+    trial_ends_at: trialEndsAt,
     stripe_current_period_end: currentPeriodEnd,
     stripe_cancel_at_period_end: Boolean(subscription.cancel_at_period_end),
     stripe_cancel_at: cancelAt,
@@ -177,7 +180,10 @@ Deno.serve(async (request) => {
     } else if (
       event.type === "invoice.paid" ||
       event.type === "invoice.payment_succeeded" ||
-      event.type === "invoice.payment_failed"
+      event.type === "invoice.payment_failed" ||
+      event.type === "invoice.payment_action_required" ||
+      event.type === "invoice.marked_uncollectible" ||
+      event.type === "invoice.voided"
     ) {
       const invoice = event.data.object as Stripe.Invoice;
       const subscriptionId = objectId(invoice.subscription);
@@ -192,6 +198,15 @@ Deno.serve(async (request) => {
       } else {
         await tryRecordEvent(event);
       }
+    } else if (
+      event.type === "checkout.session.expired" ||
+      event.type === "charge.refunded" ||
+      event.type === "charge.dispute.created" ||
+      event.type === "charge.dispute.closed" ||
+      event.type === "refund.created" ||
+      event.type === "refund.updated"
+    ) {
+      await tryRecordEvent(event);
     } else {
       await tryRecordEvent(event);
     }

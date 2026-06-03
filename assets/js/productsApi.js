@@ -192,8 +192,8 @@ export async function saveProductToSupabase(product, productId = null) {
     if (productId) duplicateQuery = duplicateQuery.neq("id", productId);
 
     const { data: duplicate, error: duplicateError } = await duplicateQuery.maybeSingle();
-    if (duplicateError) return { ok: false, message: duplicateError.message || "NÃ£o foi possÃ­vel validar o cÃ³digo de barras." };
-    if (duplicate) return { ok: false, message: `Produto jÃ¡ cadastrado com este cÃ³digo: ${duplicate.name}.` };
+    if (duplicateError) return { ok: false, message: duplicateError.message || "Não foi possível validar o código de barras." };
+    if (duplicate) return { ok: false, message: `Produto já cadastrado com este código: ${duplicate.name}.` };
   }
 
   const request = productId
@@ -212,7 +212,7 @@ export async function saveProductToSupabase(product, productId = null) {
 
 export async function findProductByBarcodeInSupabase(code) {
   const barcode = normalizeCodeForLookup(code);
-  if (!barcode) return { ok: false, message: "Produto nÃ£o cadastrado." };
+  if (!barcode) return { ok: false, message: "Produto não cadastrado." };
 
   const companyId = companyIdFromState();
   if (!companyId) return { ok: false, message: "Empresa nÃ£o encontrada." };
@@ -232,7 +232,7 @@ export async function findProductByBarcodeInSupabase(code) {
     .eq("barcode", barcode)
     .maybeSingle();
 
-  if (error) return { ok: false, message: error.message || "NÃ£o foi possÃ­vel buscar produto pelo cÃ³digo." };
+  if (error) return { ok: false, message: error.message || "Não foi possível buscar produto pelo código." };
   if (!data) return { ok: true, product: null };
 
   const product = toAppProduct(data);

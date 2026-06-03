@@ -12,7 +12,7 @@ function currentLocalUser() {
 }
 
 const companySelectFields =
-  "id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, cancellation_password, created_at, stripe_cancel_at_period_end, stripe_cancel_at, stripe_canceled_at, stripe_current_period_end";
+  "id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, trial_ends_at, created_at, stripe_cancel_at_period_end, stripe_cancel_at, stripe_canceled_at, stripe_current_period_end";
 
 async function requireSupabaseSession() {
   const {
@@ -34,6 +34,7 @@ function syncCompanyToLocal(company) {
     state.settings.ownerName = company.owner_name || state.settings.ownerName;
     state.settings.plan = company.plan || state.settings.plan || "professional";
     state.settings.subscriptionStatus = company.subscription_status || state.settings.subscriptionStatus || "trial";
+    state.settings.trialEndsAt = company.trial_ends_at || state.settings.trialEndsAt || "";
     state.settings.subscriptionCancelAtPeriodEnd = Boolean(company.stripe_cancel_at_period_end);
     state.settings.subscriptionCancelAt = company.stripe_cancel_at || "";
     state.settings.subscriptionCanceledAt = company.stripe_canceled_at || "";
@@ -42,7 +43,6 @@ function syncCompanyToLocal(company) {
     state.settings.currency = company.currency || state.settings.currency || "BRL";
     state.settings.pixKey = company.pix_key || "";
     state.settings.theme = preferredTheme || company.theme || state.settings.theme || "light";
-    state.settings.cancellationPassword = company.cancellation_password || state.settings.cancellationPassword || "1234";
     state.settings.lowStockDefault = Number(company.low_stock_default || state.settings.lowStockDefault || 8);
   });
   applyTheme(preferredTheme || loadState().settings.theme || company.theme || "light");
@@ -69,7 +69,7 @@ export async function syncCompanySettingsFromSupabase() {
   return { ok: true };
 }
 
-export async function updateCompanySettingsInSupabase({ companyName, ownerName, currency, theme, pixKey, cancellationPassword }) {
+export async function updateCompanySettingsInSupabase({ companyName, ownerName, currency, theme, pixKey }) {
   if (!supabase) return { ok: false, message: "Supabase não configurado." };
   if (!hasPermission(currentLocalUser(), "manageCompanySettings")) return { ok: false, message: "Seu cargo não permite alterar ajustes da empresa." };
 
@@ -87,7 +87,6 @@ export async function updateCompanySettingsInSupabase({ companyName, ownerName, 
       currency,
       theme,
       pix_key: pixKey || null,
-      cancellation_password: cancellationPassword || "1234",
       updated_at: new Date().toISOString(),
     })
     .eq("id", companyId)

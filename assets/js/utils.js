@@ -210,6 +210,7 @@ export function currentPlan(stateOrSettings = currentSettings()) {
 export function trialEndsAt(stateOrSettings = currentSettings()) {
   const source = stateOrSettings || currentSettings();
   const settings = source.settings || source;
+  if (settings.trialEndsAt) return new Date(settings.trialEndsAt);
   const createdAt = new Date(settings.companyCreatedAt || Date.now());
   return new Date(createdAt.getTime() + 15 * 24 * 60 * 60 * 1000);
 }

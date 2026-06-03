@@ -3,11 +3,52 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/((?!assets/|favicon.ico|.*\\..*).*)",
+      "source": "/landing",
+      "destination": "/landing/index.html"
+    },
+    {
+      "source": "/termos",
+      "destination": "/legal/terms.html"
+    },
+    {
+      "source": "/privacidade",
+      "destination": "/legal/privacy.html"
+    },
+    {
+      "source": "/reembolso",
+      "destination": "/legal/refund.html"
+    },
+    {
+      "source": "/contato",
+      "destination": "/legal/contact.html"
+    },
+    {
+      "source": "/((?!assets/|landing/|legal/|favicon.ico|.*\\..*).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://uoagrbooqtrflefczhxj.supabase.co https://viacep.com.br https://cdn.jsdelivr.net https://unpkg.com; frame-src https://checkout.stripe.com https://billing.stripe.com; form-action 'self'"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [

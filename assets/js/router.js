@@ -45,6 +45,16 @@ const viewMap = {
 
 const authRoutes = ["/login", "/register"];
 const passwordResetRoute = "/reset-password";
+const PENDING_CHECKOUT_SESSION_KEY = "estoq_pending_checkout_session";
+const planAliases = {
+  essencial: "starter",
+  starter: "starter",
+  basico: "starter",
+  básico: "starter",
+  profissional: "professional",
+  professional: "professional",
+  premium: "premium",
+};
 
 export function navigate(path) {
   history.pushState({}, "", `${window.location.pathname}#${path}`);
@@ -55,6 +65,17 @@ function currentPath() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("mode") === "reset-password") return passwordResetRoute;
   return (location.hash.replace("#", "") || "/dashboard").split("?")[0];
+}
+
+function planFromCurrentHashParam(name) {
+  const query = window.location.hash.split("?")[1] || "";
+  const plan = new URLSearchParams(query).get(name) || "";
+  return planAliases[plan.toLowerCase()] || "";
+}
+
+function hashParam(name) {
+  const query = window.location.hash.split("?")[1] || "";
+  return new URLSearchParams(query).get(name) || "";
 }
 
 function routeLink(route, active) {
@@ -286,13 +307,27 @@ export async function renderApp() {
   const publicRoutes = [...authRoutes, passwordResetRoute];
 
   if (!user && !publicRoutes.includes(path)) {
+    const checkoutPlan = planFromCurrentHashParam("checkout");
+    if (path === "/sucesso") {
+      const sessionId = hashParam("session_id");
+      if (sessionId) localStorage.setItem(PENDING_CHECKOUT_SESSION_KEY, sessionId);
+    }
     path = "/login";
-    history.replaceState({}, "", `${window.location.pathname}#/login`);
+    history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}#/login${checkoutPlan ? `?plan=${checkoutPlan}` : hashParam("session_id") ? "?checkout=success" : ""}`
+    );
   }
 
   if (user && authRoutes.includes(path)) {
-    path = "/dashboard";
-    history.replaceState({}, "", `${window.location.pathname}#/dashboard`);
+    const selectedPlan = planFromCurrentHashParam("plan");
+    path = selectedPlan ? "/subscription" : "/dashboard";
+    history.replaceState(
+      {},
+      "",
+      selectedPlan ? `${window.location.pathname}#/subscription?checkout=${selectedPlan}` : `${window.location.pathname}#/dashboard`
+    );
   }
 
   if (user && !publicRoutes.includes(path) && !canAccess(user.role, path)) {

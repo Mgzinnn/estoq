@@ -29,7 +29,6 @@ function wireSettings() {
       currency: data.currency,
       theme: data.theme,
       pixKey: loadState().settings.pixKey || "",
-      cancellationPassword: data.cancellationPassword || "1234",
     });
 
     if (button) {
@@ -400,9 +399,6 @@ export function renderSettings() {
               <option value="light" ${state.settings.theme === "light" ? "selected" : ""}>Claro</option>
               <option value="dark" ${state.settings.theme === "dark" ? "selected" : ""}>Escuro</option>
             </select>
-          </label>
-          <label class="span-2">Senha para cancelar ou estornar venda
-            <input name="cancellationPassword" type="password" value="${state.settings.cancellationPassword || "1234"}" ${disabled} />
           </label>
         </div>
         <div class="form-actions">

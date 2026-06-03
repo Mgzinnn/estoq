@@ -20,8 +20,9 @@ function objectId(value: unknown) {
 function subscriptionStatus(status?: string | null) {
   if (status === "active") return "active";
   if (status === "trialing") return "trial";
-  if (status === "past_due") return "past_due";
+  if (status === "past_due" || status === "unpaid" || status === "incomplete") return "past_due";
   if (status === "canceled") return "canceled";
+  if (status === "incomplete_expired" || status === "paused") return "blocked";
   return "blocked";
 }
 
@@ -123,6 +124,7 @@ Deno.serve(async (request) => {
     const priceId = subscription.items?.data?.[0]?.price?.id || "";
     const plan = subscription.metadata?.plan || planForPriceId(priceId);
     const currentPeriodEnd = stripeDate(subscription.current_period_end);
+    const trialEndsAt = stripeDate(subscription.trial_end);
     const cancelAt = stripeDate(subscription.cancel_at);
     const canceledAt = stripeDate(subscription.canceled_at);
     const status = subscriptionStatus(subscription.status);
@@ -132,6 +134,7 @@ Deno.serve(async (request) => {
       stripe_customer_id: objectId(subscription.customer) || null,
       stripe_subscription_id: subscription.id,
       stripe_price_id: priceId || null,
+      trial_ends_at: trialEndsAt,
       stripe_current_period_end: currentPeriodEnd,
       stripe_cancel_at_period_end: Boolean(subscription.cancel_at_period_end),
       stripe_cancel_at: cancelAt,
@@ -148,6 +151,7 @@ Deno.serve(async (request) => {
       ok: true,
       status,
       plan,
+      trialEndsAt,
       currentPeriodEnd,
       cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
       cancelAt,

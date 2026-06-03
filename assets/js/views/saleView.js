@@ -311,19 +311,17 @@ async function refundSale(saleId, reason) {
   toast("Venda estornada, estoque devolvido e caixa ajustado.", "warning");
 }
 
-function requireSalePassword(actionLabel, onSuccess) {
+function requireSaleAuthorization(actionLabel, onSuccess) {
   const modal = document.createElement("div");
   modal.className = "payment-modal";
   modal.innerHTML = `
     <div class="payment-panel small-panel">
-      <span class="eyebrow">Senha obrigatória</span>
+      <span class="eyebrow">Autorização obrigatória</span>
       <h2>${actionLabel}</h2>
-      <label>Senha de autorização
-        <input type="password" name="password" placeholder="Digite a senha" autofocus />
-      </label>
       <label>Motivo
-        <textarea name="reason" rows="3" placeholder="Explique o motivo" required></textarea>
+        <textarea name="reason" rows="3" placeholder="Explique o motivo" required autofocus></textarea>
       </label>
+      <p class="muted">A operação será validada pelo seu cargo no sistema. Somente proprietário ou gerente autorizado consegue concluir.</p>
       <div class="form-actions">
         <button class="button ghost" type="button" data-close-password>Voltar</button>
         <button class="button primary" type="button" data-confirm-password>Confirmar</button>
@@ -332,18 +330,11 @@ function requireSalePassword(actionLabel, onSuccess) {
   `;
   document.body.appendChild(modal);
 
-  const passwordInput = modal.querySelector('[name="password"]');
   const reasonInput = modal.querySelector('[name="reason"]');
-  passwordInput.focus();
+  reasonInput.focus();
 
   modal.querySelector("[data-close-password]").addEventListener("click", () => modal.remove());
   modal.querySelector("[data-confirm-password]").addEventListener("click", () => {
-    const state = loadState();
-    const expected = state.settings.cancellationPassword || "1234";
-    if (passwordInput.value !== expected) {
-      toast("Senha incorreta.", "danger");
-      return;
-    }
     if (!reasonInput.value.trim()) {
       toast("Informe o motivo.", "danger");
       return;
@@ -385,11 +376,11 @@ function openSaleActionMenu(saleId) {
   });
   modal.querySelector("[data-action-cancel]").addEventListener("click", () => {
     modal.remove();
-    requireSalePassword("Cancelar venda", (reason) => cancelSale(saleId, reason));
+    requireSaleAuthorization("Cancelar venda", (reason) => cancelSale(saleId, reason));
   });
   modal.querySelector("[data-action-refund]")?.addEventListener("click", () => {
     modal.remove();
-    requireSalePassword("Estornar venda", (reason) => refundSale(saleId, reason));
+    requireSaleAuthorization("Estornar venda", (reason) => refundSale(saleId, reason));
   });
 }
 
