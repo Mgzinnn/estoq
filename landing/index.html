@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+    <script async src="https://js.stripe.com/v3/buy-button.js"></script>
   </head>
   <body>
     <div class="menu-overlay" data-menu-overlay></div>
@@ -30,7 +31,7 @@
           <a href="#solucao">Recursos</a>
           <a href="#publico">Para quem é</a>
           <a href="#planos">Planos</a>
-          <a class="nav-cta" href="https://estoq-oxkw.vercel.app/#/register?plan=professional">Começar teste grátis</a>
+          <a class="nav-cta" href="#planos">Começar teste grátis</a>
         </div>
       </nav>
     </header>
@@ -44,7 +45,7 @@
             Venda, acompanhe produtos, controle o caixa e organize sua loja em um sistema simples, rápido e feito para pequenos negócios.
           </p>
           <div class="hero-actions">
-            <a class="button primary" href="https://estoq-oxkw.vercel.app/#/register?plan=professional">Começar teste grátis</a>
+            <a class="button primary" href="#planos">Começar teste grátis</a>
             <a class="button secondary" href="#planos">Ver planos</a>
           </div>
           <div class="hero-proof" aria-label="Benefícios principais">
@@ -204,7 +205,11 @@
               <li>15 dias grátis</li>
             </ul>
             <div class="stripe-button-wrap">
-              <a class="button primary full" href="https://estoq-oxkw.vercel.app/#/register?plan=starter">Começar 15 dias grátis</a>
+              <stripe-buy-button
+                buy-button-id="buy_btn_1Tdi5b61omjocoJfjz5vyBXW"
+                publishable-key="pk_live_51TdFuw61omjocoJf63QDnoBXhKqsxyh49ab6rgjqGW1l5x1VaI7ttjOHDicnfcjWdLQIzu9bAM28zGnLsLRLj5BS00Gf7caLjX"
+              >
+              </stripe-buy-button>
             </div>
           </article>
 
@@ -225,7 +230,11 @@
               <li>15 dias grátis</li>
             </ul>
             <div class="stripe-button-wrap">
-              <a class="button primary full" href="https://estoq-oxkw.vercel.app/#/register?plan=professional">Começar 15 dias grátis</a>
+              <stripe-buy-button
+                buy-button-id="buy_btn_1Te0sN61omjocoJfaAesUGSb"
+                publishable-key="pk_live_51TdFuw61omjocoJf63QDnoBXhKqsxyh49ab6rgjqGW1l5x1VaI7ttjOHDicnfcjWdLQIzu9bAM28zGnLsLRLj5BS00Gf7caLjX"
+              >
+              </stripe-buy-button>
             </div>
           </article>
 
@@ -245,7 +254,11 @@
               <li>15 dias grátis</li>
             </ul>
             <div class="stripe-button-wrap">
-              <a class="button primary full" href="https://estoq-oxkw.vercel.app/#/register?plan=premium">Começar 15 dias grátis</a>
+              <stripe-buy-button
+                buy-button-id="buy_btn_1Te0uK61omjocoJfUl36o8Vq"
+                publishable-key="pk_live_51TdFuw61omjocoJf63QDnoBXhKqsxyh49ab6rgjqGW1l5x1VaI7ttjOHDicnfcjWdLQIzu9bAM28zGnLsLRLj5BS00Gf7caLjX"
+              >
+              </stripe-buy-button>
             </div>
           </article>
         </div>
@@ -269,7 +282,7 @@
           <p class="eyebrow">Comece agora</p>
           <h2>Comece hoje a organizar sua loja</h2>
           <p>Teste o ESTOQ e veja como fica mais fácil controlar estoque, vendas e caixa todos os dias.</p>
-          <a class="button primary" href="https://estoq-oxkw.vercel.app/#/register?plan=professional">Começar teste grátis</a>
+          <a class="button primary" href="#planos">Começar teste grátis</a>
         </div>
       </section>
     </main>
