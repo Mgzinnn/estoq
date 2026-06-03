@@ -3,7 +3,7 @@ import { registerStockMovementInSupabase, syncStockMovementsFromSupabase } from 
 import { openScanner } from "../scanner.js";
 import { findProductByBarcodeInSupabase } from "../productsApi.js";
 import { loadState, updateState } from "../store.js";
-import { byDateDesc, effectiveProductPrice, formData, money, normalize, productDiscountPercent, productName, productValidity, shortDate, toast } from "../utils.js";
+import { bindTouchAction, byDateDesc, effectiveProductPrice, formData, money, normalize, productDiscountPercent, productName, productValidity, shortDate, toast } from "../utils.js";
 
 let inventorySelectedProduct = "";
 let inventoryProductFilter = "";
@@ -129,7 +129,7 @@ function wireInventory() {
     window.dispatchEvent(new CustomEvent("state:changed"));
   });
 
-  document.querySelector("[data-scan-inventory]")?.addEventListener("click", () => {
+  bindTouchAction(document.querySelector("[data-scan-inventory]"), () => {
     openScanner(
       async (code) => {
         const barcode = String(code || "").trim();

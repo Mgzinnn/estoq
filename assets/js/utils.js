@@ -387,6 +387,27 @@ export function toast(message, tone = "success") {
   }, 2600);
 }
 
+export function bindTouchAction(element, handler) {
+  if (!element) return;
+
+  let lastRun = 0;
+  const run = (event) => {
+    const now = Date.now();
+    if (now - lastRun < 650) return;
+    lastRun = now;
+
+    if (event.cancelable) event.preventDefault();
+    handler(event);
+  };
+
+  element.addEventListener("click", run);
+  element.addEventListener("touchend", run, { passive: false });
+  element.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "mouse") return;
+    run(event);
+  });
+}
+
 export function formData(form) {
   return Object.fromEntries(new FormData(form).entries());
 }

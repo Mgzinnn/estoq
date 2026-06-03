@@ -3,7 +3,7 @@ import { openScanner } from "../scanner.js";
 import { findProductByBarcodeInSupabase } from "../productsApi.js";
 import { registerSaleCartInSupabase, reverseSaleInSupabase } from "../salesApi.js";
 import { loadState } from "../store.js";
-import { byDateDesc, customerName, effectiveProductPrice, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, productDiscountPercent, productName, shortDate, toast } from "../utils.js";
+import { bindTouchAction, byDateDesc, customerName, effectiveProductPrice, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, productDiscountPercent, productName, shortDate, toast } from "../utils.js";
 
 let saleSelectedProduct = "";
 let saleCart = [];
@@ -499,7 +499,7 @@ function wireSale() {
     if (saved) form.reset();
   });
 
-  document.querySelector("[data-scan-sale]")?.addEventListener("click", () => {
+  bindTouchAction(document.querySelector("[data-scan-sale]"), () => {
     openScanner(
       async (code) => {
         const result = await findProductByBarcodeInSupabase(code);

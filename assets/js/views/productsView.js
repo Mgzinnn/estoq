@@ -2,7 +2,7 @@ import { icon } from "../icons.js";
 import { deleteProductFromSupabase, findProductByBarcodeInSupabase, saveProductToSupabase, syncProductsFromSupabase } from "../productsApi.js";
 import { openScanner } from "../scanner.js";
 import { loadState, updateState } from "../store.js";
-import { addAudit, effectiveProductPrice, formData, hasPermission, hasPlanFeature, isPlanLimitReached, money, moneyInputValue, normalize, parseMoneyInput, planLimit, planLimitText, planUsageText, productDiscountPercent, productValidity, toast } from "../utils.js";
+import { addAudit, bindTouchAction, effectiveProductPrice, formData, hasPermission, hasPlanFeature, isPlanLimitReached, money, moneyInputValue, normalize, parseMoneyInput, planLimit, planLimitText, planUsageText, productDiscountPercent, productValidity, toast } from "../utils.js";
 
 let editingId = null;
 let productQuery = "";
@@ -658,7 +658,7 @@ function wireProducts() {
     window.dispatchEvent(new CustomEvent("state:changed"));
   });
 
-  document.querySelector("[data-scan-product]")?.addEventListener("click", () => {
+  bindTouchAction(document.querySelector("[data-scan-product]"), () => {
     openScanner(
       async (code) => {
         const barcode = String(code || "").trim();
