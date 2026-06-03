@@ -1,7 +1,8 @@
 import { icon } from "./icons.js";
 import { toast } from "./utils.js";
 
-const HTML5_QRCODE_SRC = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+const HTML5_QRCODE_LOCAL_SRC = "./assets/vendor/html5-qrcode.min.js";
+const HTML5_QRCODE_CDN_SRC = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
 
 let libraryPromise = null;
 let activeScanner = null;
@@ -57,23 +58,95 @@ function loadHtml5Qrcode() {
   if (window.Html5Qrcode) return Promise.resolve();
   if (libraryPromise) return libraryPromise;
 
-  libraryPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${HTML5_QRCODE_SRC}"]`);
-    if (existing) {
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => reject(new Error("Falha ao carregar leitor.")), { once: true });
-      return;
-    }
+  const loadScript = (src) =>
+    new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error("Falha ao carregar leitor.")), { once: true });
+        return;
+      }
 
-    const script = document.createElement("script");
-    script.src = HTML5_QRCODE_SRC;
-    script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Falha ao carregar leitor."));
-    document.head.appendChild(script);
-  });
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("Falha ao carregar leitor."));
+      document.head.appendChild(script);
+    });
 
+  libraryPromise = loadScript(HTML5_QRCODE_LOCAL_SRC).catch(() => loadScript(HTML5_QRCODE_CDN_SRC));
   return libraryPromise;
+}
+
+function nativeFormats() {
+  return [
+    "qr_code",
+    "code_128",
+    "code_39",
+    "code_93",
+    "codabar",
+    "data_matrix",
+    "ean_13",
+    "ean_8",
+    "itf",
+    "pdf417",
+    "upc_a",
+    "upc_e",
+    "aztec",
+  ];
+}
+
+async function createNativeBarcodeDetector() {
+  if (!("BarcodeDetector" in window)) return null;
+
+  try {
+    const supported = await window.BarcodeDetector.getSupportedFormats?.();
+    const formats = supported?.length ? nativeFormats().filter((format) => supported.includes(format)) : nativeFormats();
+    return new window.BarcodeDetector({ formats });
+  } catch {
+    return new window.BarcodeDetector();
+  }
+}
+
+async function getCameraStream() {
+  const baseVideo = {
+    facingMode: { ideal: "environment" },
+    width: { ideal: 1280 },
+    height: { ideal: 720 },
+  };
+
+  try {
+    return await navigator.mediaDevices.getUserMedia({ video: baseVideo, audio: false });
+  } catch (error) {
+    const cameras = await navigator.mediaDevices.enumerateDevices?.();
+    const videoCameras = (cameras || []).filter((device) => device.kind === "videoinput");
+    const backCamera =
+      videoCameras.find((device) => /back|rear|environment|traseira|trasera|camera 2|câmera 2/i.test(device.label || "")) ||
+      videoCameras[videoCameras.length - 1];
+
+    if (!backCamera?.deviceId) throw error;
+    return navigator.mediaDevices.getUserMedia({
+      video: {
+        deviceId: { exact: backCamera.deviceId },
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+      },
+      audio: false,
+    });
+  }
+}
+
+function clearScriptIfFailed(src) {
+  const existing = document.querySelector(`script[src="${src}"]`);
+  if (!existing || window.Html5Qrcode) return;
+  existing.remove();
+}
+
+function resetLibraryPromiseOnFailure() {
+  clearScriptIfFailed(HTML5_QRCODE_LOCAL_SRC);
+  clearScriptIfFailed(HTML5_QRCODE_CDN_SRC);
+  libraryPromise = null;
 }
 
 function defaultOptions(options = {}) {
@@ -112,6 +185,9 @@ export class BarcodeScannerModal {
     this.started = false;
     this.stopping = false;
     this.scanned = false;
+    this.nativeStream = null;
+    this.nativeFrame = null;
+    this.nativeVideo = null;
     this.listeners = [];
 
     if (open) this.open();
@@ -224,10 +300,57 @@ export class BarcodeScannerModal {
       this.started = true;
       this.setMessage("Câmera ativa. Aponte para o código e mantenha firme por alguns segundos.");
     } catch (error) {
+      resetLibraryPromiseOnFailure();
+      const nativeStarted = await this.startNativeFallback().catch(() => false);
+      if (nativeStarted) return;
+
       const message = cameraErrorMessage(error);
       this.setMessage(`${message} Você também pode digitar o código manualmente abaixo.`);
       this.onScanError(message, error);
     }
+  }
+
+  async startNativeFallback() {
+    const detector = await createNativeBarcodeDetector();
+    if (!detector || !this.modal || !document.getElementById(this.readerId)) return false;
+
+    this.setMessage("Abrindo leitor compatível com Chrome. Permita a câmera e aponte para o código.");
+    this.nativeStream = await getCameraStream();
+
+    const readerElement = document.getElementById(this.readerId);
+    if (!readerElement) return false;
+
+    const video = document.createElement("video");
+    video.setAttribute("playsinline", "");
+    video.muted = true;
+    video.autoplay = true;
+    video.srcObject = this.nativeStream;
+    readerElement.replaceChildren(video);
+    this.nativeVideo = video;
+
+    await video.play();
+    this.started = true;
+    this.setMessage("Câmera ativa. Aponte para o QR Code ou código de barras.");
+
+    const detect = async () => {
+      if (!this.started || this.scanned || !this.nativeVideo) return;
+
+      try {
+        const codes = await detector.detect(this.nativeVideo);
+        const code = codes?.[0]?.rawValue;
+        if (code) {
+          this.finish(code);
+          return;
+        }
+      } catch {
+        this.setMessage("Não foi possível ler automaticamente. Aproxime o código ou use o campo manual.");
+      }
+
+      this.nativeFrame = requestAnimationFrame(detect);
+    };
+
+    this.nativeFrame = requestAnimationFrame(detect);
+    return true;
   }
 
   async stop() {
@@ -244,6 +367,15 @@ export class BarcodeScannerModal {
     } catch {
       // A biblioteca pode lançar erro se a câmera já foi encerrada pelo navegador.
     } finally {
+      if (this.nativeFrame) {
+        cancelAnimationFrame(this.nativeFrame);
+        this.nativeFrame = null;
+      }
+      if (this.nativeStream) {
+        this.nativeStream.getTracks().forEach((track) => track.stop());
+        this.nativeStream = null;
+      }
+      this.nativeVideo = null;
       this.reader = null;
       this.started = false;
       this.stopping = false;
