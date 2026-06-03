@@ -202,7 +202,10 @@ export class BarcodeScannerModal {
   }
 
   render() {
-    this.close({ notify: false, keepInstance: true });
+    this.listeners.forEach((remove) => remove());
+    this.listeners = [];
+    this.modal?.remove();
+    this.modal = null;
 
     this.modal = document.createElement("div");
     this.modal.className = "scanner-modal";
