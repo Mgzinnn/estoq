@@ -1,0 +1,14 @@
+{
+  "name": "estoq",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ESTOQ - controle simples de estoque, vendas e caixa.",
+  "type": "module",
+  "scripts": {
+    "check": "node --check assets/js/main.js && node --check assets/js/auth.js && node --check assets/js/router.js && node --check assets/js/scanner.js && node --check assets/js/views/authViews.js && node --check assets/js/views/productsView.js && node --check assets/js/views/saleView.js && node --check assets/js/views/inventoryView.js && node --check assets/js/views/subscriptionView.js && node --check assets/js/views/billingResultView.js && node --check assets/js/billingApi.js",
+    "test": "npm run check && node tests/production-checks.mjs"
+  },
+  "dependencies": {
+    "html5-qrcode": "^2.3.8"
+  }
+}

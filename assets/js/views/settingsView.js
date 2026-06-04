@@ -1,0 +1,484 @@
+import { loadState } from "../store.js";
+import { syncAuditLogsFromSupabase } from "../auditApi.js";
+import { createCompanyInSupabase, updateCompanySettingsInSupabase } from "../companyApi.js";
+import { addEmployeeInSupabase, removeEmployeeInSupabase, setEmployeeActiveInSupabase, updateEmployeeRoleInSupabase } from "../teamApi.js";
+import { applyTheme, byDateDesc, canManageTeam, formData, hasPlanFeature, isPlanLimitReached, money, planLimitText, planUsageText, roleLabel, shortDate, subscriptionStatus, toast } from "../utils.js";
+
+let settingsEditing = false;
+
+function wireSettings() {
+  document.querySelector("[data-edit-settings]")?.addEventListener("click", () => {
+    settingsEditing = true;
+    window.dispatchEvent(new CustomEvent("state:changed"));
+  });
+
+  document.getElementById("settings-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = formData(event.currentTarget);
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    const originalText = button?.textContent || "";
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Salvando...";
+    }
+
+    const result = await updateCompanySettingsInSupabase({
+      companyName: data.companyName,
+      ownerName: data.ownerName,
+      currency: data.currency,
+      theme: data.theme,
+      pixKey: loadState().settings.pixKey || "",
+    });
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+
+    if (!result.ok) {
+      toast(result.message, "danger");
+      return;
+    }
+
+    applyTheme(data.theme);
+    settingsEditing = false;
+    toast("Ajustes salvos.");
+    window.dispatchEvent(new CustomEvent("state:changed"));
+  });
+
+  document.querySelector("[data-theme-preview]")?.addEventListener("change", (event) => {
+    applyTheme(event.target.value);
+  });
+
+  document.getElementById("new-company-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = formData(event.currentTarget);
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    const originalText = button?.textContent || "";
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Criando...";
+    }
+
+    const result = await createCompanyInSupabase({
+      companyName: data.companyName,
+      ownerName: data.ownerName,
+    });
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+
+    if (!result.ok) {
+      toast(result.message, "danger");
+      return;
+    }
+
+    toast("Empresa criada e selecionada.");
+    event.currentTarget.reset();
+    window.dispatchEvent(new CustomEvent("state:changed"));
+  });
+
+  document.getElementById("employee-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = formData(event.currentTarget);
+    const state = loadState();
+    const exists = state.users.some((item) => item.email.toLowerCase() === data.email.toLowerCase());
+    if (exists) {
+      toast("Este e-mail já está cadastrado.", "danger");
+      return;
+    }
+    if (!hasPlanFeature(state, "team")) {
+      toast("Cadastro de funcionários não está disponível no seu plano atual.", "danger");
+      return;
+    }
+    if (isPlanLimitReached(state, "maxUsers", state.users.length)) {
+      toast(`Seu plano permite até ${planLimitText(state, "maxUsers")} usuário(s).`, "danger");
+      return;
+    }
+
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    const originalText = button?.textContent || "";
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Cadastrando...";
+    }
+
+    const result = await addEmployeeInSupabase({
+      name: data.name,
+      email: data.email,
+      role: data.role,
+      commissionRate: data.commissionRate,
+    });
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+
+    if (!result.ok) {
+      toast(result.message, "danger");
+      return;
+    }
+
+    toast("Funcionário cadastrado. Agora ele cria a senha usando este e-mail.");
+    event.currentTarget.reset();
+    window.dispatchEvent(new CustomEvent("state:changed"));
+  });
+
+  document.querySelectorAll("[data-team-role]").forEach((select) => {
+    select.addEventListener("change", async () => {
+      const result = await updateEmployeeRoleInSupabase({
+        memberId: select.dataset.teamRole,
+        role: select.value,
+      });
+      if (!result.ok) {
+        toast(result.message, "danger");
+        window.dispatchEvent(new CustomEvent("state:changed"));
+        return;
+      }
+      toast("Permissão atualizada.");
+      window.dispatchEvent(new CustomEvent("state:changed"));
+    });
+  });
+
+  document.querySelectorAll("[data-toggle-user]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const result = await setEmployeeActiveInSupabase({
+        memberId: button.dataset.toggleUser,
+        active: button.dataset.nextActive === "true",
+      });
+      if (!result.ok) {
+        toast(result.message, "danger");
+        return;
+      }
+      toast("Usuário atualizado.");
+      window.dispatchEvent(new CustomEvent("state:changed"));
+    });
+  });
+
+  document.querySelectorAll("[data-delete-user]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const confirmed = window.confirm("Excluir este funcionário da empresa? Ele perderá o acesso imediatamente.");
+      if (!confirmed) return;
+
+      button.disabled = true;
+      const result = await removeEmployeeInSupabase({
+        memberId: button.dataset.deleteUser,
+      });
+      button.disabled = false;
+
+      if (!result.ok) {
+        toast(result.message, "danger");
+        return;
+      }
+
+      toast("Funcionário excluído.");
+      window.dispatchEvent(new CustomEvent("state:changed"));
+    });
+  });
+}
+
+function roleHelp() {
+  return `
+    <div class="role-summary">
+      <span><strong>Proprietário:</strong> acesso total</span>
+      <span><strong>Gerente:</strong> operação completa</span>
+      <span><strong>Caixa:</strong> venda e clientes</span>
+      <span><strong>Vendedor:</strong> venda e própria comissão</span>
+    </div>
+  `;
+}
+
+function teamPanel(state, user) {
+  if (!canManageTeam(user)) return "";
+  const teamEnabled = hasPlanFeature(state, "team");
+  const userLimitReached = isPlanLimitReached(state, "maxUsers", state.users.length);
+  const sellers = state.users.filter((member) => member.role === "seller");
+  const sellerStats = sellers.map((seller) => {
+    const sales = (state.sales || []).filter((sale) => sale.sellerId === seller.id && !["canceled", "refunded"].includes(sale.status));
+    const total = sales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
+    const commission = sales.reduce((sum, sale) => sum + Number(sale.sellerCommissionAmount || 0), 0);
+    return { seller, sales, total, commission };
+  });
+
+  return `
+    <section class="panel settings-card settings-team">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Equipe</span>
+          <h2>Funcionários e permissões</h2>
+        </div>
+      </div>
+      ${roleHelp()}
+      ${
+        teamEnabled
+          ? `${userLimitReached
+              ? `<div class="limit-alert compact-head">
+                  <strong>Limite de usuários atingido</strong>
+                  <span>Uso atual: ${planUsageText(state.users.length, state, "maxUsers")}. Altere o plano para cadastrar mais funcionários.</span>
+                </div>`
+              : ""}
+            <form id="employee-form" class="employee-form compact-head">
+              <label>Nome do funcionário
+                <input name="name" required placeholder="Ex: João do caixa" />
+              </label>
+              <label>E-mail de acesso
+                <input name="email" type="email" required placeholder="funcionario@loja.com" />
+              </label>
+              <label>Cargo
+                <select name="role">
+                  <option value="cashier">Caixa</option>
+                  <option value="seller">Vendedor</option>
+                  <option value="manager">Gerente</option>
+                </select>
+              </label>
+              <label>Comissão %
+                <input name="commissionRate" type="number" min="0" max="100" step="0.01" value="0" />
+              </label>
+              <button class="button primary wide" type="submit" ${userLimitReached ? "disabled" : ""}>Cadastrar</button>
+              <small class="muted employee-note">O funcionário cria a própria senha usando este e-mail. Limite: ${planUsageText(state.users.length, state, "maxUsers")} usuários.</small>
+            </form>`
+          : `<div class="info-box">
+              <strong>Equipe indisponível neste plano</strong>
+              <p>Escolha um plano superior para cadastrar gerente e caixa.</p>
+            </div>`
+      }
+
+      <div class="section-head compact-head">
+        <div>
+          <span class="eyebrow">Acessos</span>
+          <h2>Usuários cadastrados</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Cargo</th><th>Comissão</th><th>Status</th><th>Ação</th></tr></thead>
+          <tbody>
+            ${state.users
+              .map(
+                (member) => `
+                  <tr>
+                    <td>${member.name}</td>
+                    <td>${member.email}</td>
+                    <td>
+                      ${
+                        member.id === user.id
+                          ? roleLabel(member.role)
+                          : `<select data-team-role="${member.id}">
+                              <option value="owner" ${member.role === "owner" ? "selected" : ""}>Proprietário</option>
+                              <option value="manager" ${member.role === "manager" ? "selected" : ""}>Gerente</option>
+                              <option value="cashier" ${member.role === "cashier" || member.role === "operator" ? "selected" : ""}>Caixa</option>
+                              <option value="seller" ${member.role === "seller" ? "selected" : ""}>Vendedor</option>
+                            </select>`
+                      }
+                    </td>
+                    <td>${member.role === "seller" ? `${Number(member.commissionRate || 0).toFixed(2)}%` : "-"}</td>
+                    <td><span class="badge ${member.active === false ? "warning" : member.pending ? "warning" : "success"}">${member.active === false ? "bloqueado" : member.pending ? "pendente" : "ativo"}</span></td>
+                    <td>
+                      ${
+                        member.id === user.id
+                          ? '<span class="muted">Você</span>'
+                          : `<div class="row-actions">
+                              <button class="button ghost" type="button" data-toggle-user="${member.id}" data-next-active="${member.active === false ? "true" : "false"}">${member.active === false ? "Ativar" : "Bloquear"}</button>
+                              <button class="button ghost danger-text" type="button" data-delete-user="${member.id}">Excluir</button>
+                            </div>`
+                      }
+                    </td>
+                  </tr>
+                `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-head compact-head">
+        <div>
+          <span class="eyebrow">Vendedores</span>
+          <h2>Comissão e desempenho</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Vendedor</th><th>Vendas</th><th>Total vendido</th><th>Comissão</th><th>Última venda</th></tr></thead>
+          <tbody>
+            ${
+              sellerStats
+                .map(
+                  (row) => `
+                    <tr>
+                      <td>${row.seller.name}<br><small>${Number(row.seller.commissionRate || 0).toFixed(2)}%</small></td>
+                      <td>${row.sales.length}</td>
+                      <td>${money(row.total)}</td>
+                      <td>${money(row.commission)}</td>
+                      <td>${row.sales[0] ? shortDate(row.sales.slice().sort(byDateDesc)[0].date) : "Sem vendas"}</td>
+                    </tr>
+                  `
+                )
+                .join("") || '<tr><td colspan="5">Nenhum vendedor cadastrado.</td></tr>'
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function advancedPanel(user) {
+  if (!canManageTeam(user)) return "";
+  return `
+    <section class="panel settings-card settings-advanced">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Avançado</span>
+          <h2>Recursos extras</h2>
+        </div>
+      </div>
+      <div class="advanced-actions">
+        <button class="advanced-action" type="button" data-route="/subscription">
+          <strong>Assinatura</strong>
+          <span>Planos e limites do sistema.</span>
+        </button>
+        <button class="advanced-action" type="button" data-route="/fiscal">
+          <strong>Nota Fiscal em Breve</strong>
+          <span>Em preparação. Hoje funciona apenas como rascunho interno.</span>
+        </button>
+        <button class="advanced-action" type="button" disabled>
+          <strong>API de estoque</strong>
+          <span>Futuro recurso para integrar loja virtual e sistemas externos.</span>
+        </button>
+        <button class="advanced-action" type="button" disabled>
+          <strong>Pix e maquininha automáticos</strong>
+          <span>Futuro recurso. Hoje a confirmação é manual.</span>
+        </button>
+      </div>
+    </section>
+  `;
+}
+
+export function renderSettings() {
+  const state = loadState();
+  const disabled = settingsEditing ? "" : "disabled";
+  const user = state.users.find((item) => item.id === state.session) || state.users[0];
+  const canCreateCompany = hasPlanFeature(state, "multiCompany") && subscriptionStatus(state) === "active";
+  const companyCount = Math.max(1, state.companies?.length || 1);
+  syncAuditLogsFromSupabase({ force: true }).then((result) => {
+    if (result.ok && result.updated) window.dispatchEvent(new CustomEvent("state:changed"));
+  });
+  queueMicrotask(wireSettings);
+
+  return `
+    <div class="settings-layout">
+      <form id="settings-form" class="panel form-panel settings-card settings-account">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Dados da empresa</span>
+            <h2>Conta e preferências</h2>
+          </div>
+        </div>
+        <div class="form-grid">
+          <label class="span-2">Nome da empresa
+            <input name="companyName" required value="${state.settings.companyName}" ${disabled} />
+          </label>
+          <label class="span-2">Responsável
+            <input name="ownerName" required value="${state.settings.ownerName}" ${disabled} />
+          </label>
+          <label>Moeda
+            <select name="currency" ${disabled}>
+              <option value="BRL" ${state.settings.currency === "BRL" ? "selected" : ""}>Real brasileiro</option>
+              <option value="USD" ${state.settings.currency === "USD" ? "selected" : ""}>Dólar</option>
+              <option value="EUR" ${state.settings.currency === "EUR" ? "selected" : ""}>Euro</option>
+            </select>
+          </label>
+          <label>Modo
+            <select name="theme" data-theme-preview ${disabled}>
+              <option value="light" ${state.settings.theme === "light" ? "selected" : ""}>Claro</option>
+              <option value="dark" ${state.settings.theme === "dark" ? "selected" : ""}>Escuro</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          ${
+            settingsEditing
+              ? '<button class="button primary" type="submit">Salvar ajustes</button>'
+              : '<button class="button soft" type="button" data-edit-settings>Alterar dados</button>'
+          }
+        </div>
+      </form>
+
+      ${
+        canManageTeam(user)
+          ? `
+            <section class="panel form-panel settings-card settings-company">
+              <div class="section-head">
+                <div>
+                  <span class="eyebrow">Empresas</span>
+                  <h2>Nova empresa</h2>
+                </div>
+              </div>
+              ${
+                canCreateCompany
+                  ? `<form id="new-company-form" class="inline-form">
+                      <label>Nome da empresa
+                        <input name="companyName" placeholder="Ex: Mercado Central" required />
+                      </label>
+                      <label>Nome do dono
+                        <input name="ownerName" value="${user.name}" required />
+                      </label>
+                      <button class="button primary" type="submit">Criar empresa</button>
+                    </form>
+                    <div class="info-box">
+                      <strong>Dados separados</strong>
+                      <p>Produtos, clientes, vendas, caixa, funcionários e estoque ficam isolados por empresa. Uso: ${planUsageText(companyCount, state, "maxCompanies")} empresas.</p>
+                    </div>`
+                  : `<div class="info-box">
+                      <strong>${hasPlanFeature(state, "multiCompany") ? "Assinatura necessária" : "Disponível no Premium"}</strong>
+                      <p>${hasPlanFeature(state, "multiCompany") ? "Ative a assinatura Premium para criar várias empresas." : "Para gerenciar várias empresas no mesmo login, altere para o Premium em Minha assinatura."}</p>
+                    </div>`
+              }
+            </section>
+          `
+          : ""
+      }
+
+      ${teamPanel(state, user)}
+
+      ${advancedPanel(user)}
+
+      <section class="panel settings-card settings-audit">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Auditoria</span>
+            <h2>Atividades recentes</h2>
+          </div>
+        </div>
+        <div class="list-stack">
+          ${
+            state.auditLogs.length
+              ? state.auditLogs
+                  .slice()
+                  .sort(byDateDesc)
+                  .slice(0, 5)
+                  .map(
+                    (log) => `
+                      <div class="list-row">
+                        <div>
+                          <strong>${log.action}</strong>
+                          <small>${shortDate(log.date)} - ${log.userName} - ${log.detail}</small>
+                        </div>
+                        <span class="badge ${log.tone === "warning" ? "warning" : "success"}">${roleLabel(log.role)}</span>
+                      </div>
+                    `
+                  )
+                  .join("")
+              : '<p class="empty-state">Nenhuma atividade registrada ainda.</p>'
+          }
+        </div>
+      </section>
+    </div>
+  `;
+}

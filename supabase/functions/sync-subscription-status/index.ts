@@ -1,0 +1,164 @@
+import Stripe from "https://esm.sh/stripe@14?target=denonext";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { planForPriceId, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
+
+const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
+
+function bearerToken(request: Request) {
+  const header = request.headers.get("authorization") || "";
+  return header.toLowerCase().startsWith("bearer ") ? header.slice(7) : "";
+}
+
+function objectId(value: unknown) {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "object" && "id" in value) return String((value as { id?: string }).id || "");
+  return "";
+}
+
+function subscriptionStatus(status?: string | null) {
+  if (status === "active") return "active";
+  if (status === "trialing") return "trial";
+  if (status === "past_due" || status === "unpaid" || status === "incomplete") return "past_due";
+  if (status === "canceled") return "canceled";
+  if (status === "incomplete_expired" || status === "paused") return "blocked";
+  return "blocked";
+}
+
+function stripeDate(value?: number | null) {
+  return value ? new Date(value * 1000).toISOString() : null;
+}
+
+async function clearStaleSubscription(supabaseUser: ReturnType<typeof createClient>, companyId: string) {
+  const payload = {
+    stripe_subscription_id: null,
+    stripe_current_period_end: null,
+    stripe_cancel_at_period_end: false,
+    stripe_cancel_at: null,
+    stripe_canceled_at: null,
+    subscription_status: "canceled",
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = await supabaseUser.from("companies").update(payload).eq("id", companyId);
+  if (error) throw error;
+
+  return payload;
+}
+
+Deno.serve(async (request) => {
+  if (request.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "Método não permitido." }, 405);
+  }
+
+  try {
+    const token = bearerToken(request);
+    if (!token) return jsonResponse({ error: "Faça login para atualizar a assinatura." }, 401);
+
+    const supabaseUser = createClient(requiredEnv("SUPABASE_URL"), supabasePublishableKey(), {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+      global: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    });
+
+    const {
+      data: { user },
+      error: userError,
+    } = await supabaseUser.auth.getUser(token);
+
+    if (userError || !user) {
+      return jsonResponse({ error: "Sessão inválida. Entre novamente." }, 401);
+    }
+
+    const { companyId } = await request.json();
+    if (!companyId) return jsonResponse({ error: "Empresa não informada." }, 400);
+
+    const { data: membership, error: membershipError } = await supabaseUser
+      .from("company_users")
+      .select("role, active, company:company_id(id, stripe_subscription_id)")
+      .eq("company_id", companyId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    const company = Array.isArray(membership?.company) ? membership?.company[0] : membership?.company;
+
+    if (membershipError || !membership?.active || membership.role !== "owner" || !company) {
+      return jsonResponse({ error: "Somente o proprietário pode atualizar a assinatura." }, 403);
+    }
+
+    if (!company.stripe_subscription_id) {
+      return jsonResponse({ ok: true, status: "trial" });
+    }
+
+    let subscription;
+    try {
+      subscription = await stripe.subscriptions.retrieve(company.stripe_subscription_id, {
+        expand: ["items.data.price"],
+      });
+    } catch (error) {
+      if ((error as { code?: string })?.code !== "resource_missing") throw error;
+
+      await clearStaleSubscription(supabaseUser, companyId);
+
+      return jsonResponse({
+        ok: true,
+        status: "canceled",
+        plan: null,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+        cancelAt: null,
+        canceledAt: null,
+      });
+    }
+    const priceId = subscription.items?.data?.[0]?.price?.id || "";
+    const plan = subscription.metadata?.plan || planForPriceId(priceId);
+    const currentPeriodEnd = stripeDate(subscription.current_period_end);
+    const trialEndsAt = stripeDate(subscription.trial_end);
+    const cancelAt = stripeDate(subscription.cancel_at);
+    const canceledAt = stripeDate(subscription.canceled_at);
+    const status = subscriptionStatus(subscription.status);
+
+    const payload: Record<string, unknown> = {
+      subscription_status: status,
+      stripe_customer_id: objectId(subscription.customer) || null,
+      stripe_subscription_id: subscription.id,
+      stripe_price_id: priceId || null,
+      trial_ends_at: trialEndsAt,
+      stripe_current_period_end: currentPeriodEnd,
+      stripe_cancel_at_period_end: Boolean(subscription.cancel_at_period_end),
+      stripe_cancel_at: cancelAt,
+      stripe_canceled_at: canceledAt,
+      updated_at: new Date().toISOString(),
+    };
+
+    if (plan) payload.plan = plan;
+
+    const { error } = await supabaseUser.from("companies").update(payload).eq("id", companyId);
+    if (error) throw error;
+
+    return jsonResponse({
+      ok: true,
+      status,
+      plan,
+      trialEndsAt,
+      currentPeriodEnd,
+      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
+      cancelAt,
+      canceledAt,
+    });
+  } catch (error) {
+    console.error("sync-subscription-status error", error);
+    return jsonResponse({ error: error.message || "Não foi possível atualizar a assinatura." }, 500);
+  }
+});
