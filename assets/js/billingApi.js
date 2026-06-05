@@ -130,6 +130,10 @@ export async function syncCurrentSubscriptionStatus() {
     updateState((state) => {
       if (result.data.plan) state.settings.plan = result.data.plan;
       if (result.data.status) state.settings.subscriptionStatus = result.data.status;
+      state.settings.stripeSubscriptionId = result.data.subscriptionId || state.settings.stripeSubscriptionId || "";
+      state.settings.stripeCustomerId = result.data.customerId || state.settings.stripeCustomerId || "";
+      state.settings.stripePriceId = result.data.priceId || state.settings.stripePriceId || "";
+      state.settings.stripeCheckoutSessionId = result.data.checkoutSessionId || state.settings.stripeCheckoutSessionId || "";
       state.settings.subscriptionCancelAtPeriodEnd = Boolean(result.data.cancelAtPeriodEnd);
       state.settings.subscriptionCancelAt = result.data.cancelAt || "";
       state.settings.subscriptionCanceledAt = result.data.canceledAt || "";
@@ -152,6 +156,10 @@ export async function syncStripeCheckoutSession(sessionId) {
     updateState((state) => {
       if (result.data.plan) state.settings.plan = result.data.plan;
       if (result.data.status) state.settings.subscriptionStatus = result.data.status;
+      state.settings.stripeSubscriptionId = result.data.subscriptionId || state.settings.stripeSubscriptionId || "";
+      state.settings.stripeCustomerId = result.data.customerId || state.settings.stripeCustomerId || "";
+      state.settings.stripePriceId = result.data.priceId || state.settings.stripePriceId || "";
+      state.settings.stripeCheckoutSessionId = result.data.checkoutSessionId || state.settings.stripeCheckoutSessionId || "";
       state.settings.subscriptionCancelAtPeriodEnd = Boolean(result.data.cancelAtPeriodEnd);
       state.settings.subscriptionCancelAt = result.data.cancelAt || "";
       state.settings.subscriptionCanceledAt = result.data.canceledAt || "";

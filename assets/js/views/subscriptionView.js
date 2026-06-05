@@ -83,12 +83,36 @@ function planCanFitUsage(plan, state) {
   );
 }
 
-function planCard(key, activePlan, state, status) {
+function hasStripeSubscription(settings = {}) {
+  return Boolean(
+    settings.stripeSubscriptionId ||
+      settings.stripeCustomerId ||
+      settings.stripeCheckoutSessionId ||
+      settings.stripePriceId
+  );
+}
+
+function canManageBilling(settings, displayStatus) {
+  return hasStripeSubscription(settings) && ["trial", "active", "past_due", "canceling"].includes(displayStatus);
+}
+
+function planCard(key, activePlan, state, status, billingLinked) {
   const plan = planRules[key];
   const active = key === activePlan;
   const canFit = planCanFitUsage(key, state);
   const paidActivePlan = active && status === "active";
-  const buttonText = paidActivePlan ? "Plano atual" : canFit ? `Assinar ${plan.label}` : "Uso acima do limite";
+  const lockedByBilling = billingLinked && ["trial", "active", "past_due"].includes(status);
+  const buttonText = lockedByBilling
+    ? active
+      ? status === "trial"
+        ? "Plano escolhido"
+        : "Plano atual"
+      : "Use a central"
+    : paidActivePlan
+      ? "Plano atual"
+      : canFit
+        ? `Assinar ${plan.label}`
+        : "Uso acima do limite";
   return `
     <article class="subscription-plan ${active ? "active-plan" : ""}">
       <div>
@@ -99,10 +123,11 @@ function planCard(key, activePlan, state, status) {
       <ul>
         ${planFeatures[key].map((feature) => `<li>${feature}</li>`).join("")}
       </ul>
-      <button class="button ${paidActivePlan ? "ghost" : "soft"} wide" type="button" data-select-subscription-plan="${key}" ${paidActivePlan ? "disabled" : ""}>
+      <button class="button ${paidActivePlan || lockedByBilling ? "ghost" : "soft"} wide" type="button" data-select-subscription-plan="${key}" ${paidActivePlan || lockedByBilling ? "disabled" : ""}>
         ${buttonText}
       </button>
-      ${!paidActivePlan && canFit ? '<small class="muted">Inclui 15 dias grátis com acesso Premium.</small>' : ""}
+      ${lockedByBilling && !active ? '<small class="muted">Altere o plano pela central da assinatura.</small>' : ""}
+      ${!paidActivePlan && !lockedByBilling && canFit ? '<small class="muted">Inclui 15 dias grátis com acesso Premium.</small>' : ""}
       ${!canFit && !active ? '<small class="muted">Reduza produtos/usuários antes de mudar para este plano.</small>' : ""}
     </article>
   `;
@@ -151,9 +176,9 @@ function wireSubscription() {
   });
 }
 
-function autoStartCheckoutIfRequested(state, status) {
+function autoStartCheckoutIfRequested(state, status, displayStatus) {
   const plan = checkoutPlanFromUrl();
-  if (!plan || autoCheckoutStarted === plan || status === "active") return;
+  if (!plan || autoCheckoutStarted === plan || canManageBilling(state.settings, displayStatus) || status === "active") return;
   if (!planCanFitUsage(plan, state)) {
     toast("Seu uso atual está acima do limite deste plano.", "danger");
     history.replaceState({}, "", `${window.location.pathname}#/subscription`);
@@ -225,16 +250,18 @@ export function renderSubscription() {
   const userPercent = userLimit === "ilimitado" ? 8 : (state.users.length / Number(userLimit || 1)) * 100;
   const companyPercent = companyLimit === "ilimitado" ? 8 : (companyCount / Number(companyLimit || 1)) * 100;
   const trialActive = displayStatus === "trial";
+  const billingLinked = hasStripeSubscription(settings);
+  const billingManageable = canManageBilling(settings, displayStatus);
   const statusTitle = trialActive ? "Premium em teste" : planRules[accessPlan].label;
   const statusSubtitle = displayStatus === "canceling"
     ? `Ativo até ${dateOnly(cancelDate)}`
     : trialActive
-      ? `${trial.daysLeft} dia(s) restantes. Depois: ${planRules[activePlan].label}`
+      ? `${trial.daysLeft} dia(s) restantes. Plano contratado: ${planRules[activePlan].label}`
       : displayStatus === "trial_expired"
         ? `Plano escolhido: ${planRules[activePlan].label}`
         : "Plano da empresa";
   queueMicrotask(wireSubscription);
-  queueMicrotask(() => autoStartCheckoutIfRequested(state, status));
+  queueMicrotask(() => autoStartCheckoutIfRequested(state, status, displayStatus));
   queueMicrotask(() => syncSubscriptionInBackground(state));
 
   return `
@@ -271,10 +298,10 @@ export function renderSubscription() {
 
         <article class="panel subscription-action">
           <span class="eyebrow">Assinatura</span>
-          <h2>${status === "active" ? "Central da assinatura" : "Escolher plano"}</h2>
-          <p>${status === "active" ? "Veja faturas, atualize a forma de pagamento, altere o plano ou cancele quando precisar." : "Você será direcionado para finalizar a assinatura com segurança. Depois da confirmação, o plano é ativado automaticamente."}</p>
+          <h2>${billingManageable ? "Central da assinatura" : "Escolher plano"}</h2>
+          <p>${billingManageable ? "Veja faturas, atualize a forma de pagamento, altere o plano ou cancele quando precisar." : "Você será direcionado para finalizar a assinatura com segurança. Depois da confirmação, o plano é ativado automaticamente."}</p>
           ${
-            status === "active"
+            billingManageable
               ? `<button class="button primary wide" type="button" data-open-billing-portal>${displayStatus === "canceling" ? "Reativar ou gerenciar plano" : "Cancelar ou gerenciar plano"}</button>`
               : `<button class="button primary wide" type="button" data-select-subscription-plan="${activePlan}">Assinar ${planRules[activePlan].label}</button>`
           }
@@ -282,7 +309,7 @@ export function renderSubscription() {
       </section>
 
       <section class="subscription-plans">
-        ${Object.keys(planRules).map((key) => planCard(key, activePlan, state, status)).join("")}
+        ${Object.keys(planRules).map((key) => planCard(key, activePlan, state, status, billingLinked)).join("")}
       </section>
     </div>
   `;

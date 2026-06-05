@@ -16,6 +16,10 @@ function migrateState(state) {
   state.settings.subscriptionCancelAt = state.settings.subscriptionCancelAt || "";
   state.settings.subscriptionCanceledAt = state.settings.subscriptionCanceledAt || "";
   state.settings.stripeCurrentPeriodEnd = state.settings.stripeCurrentPeriodEnd || "";
+  state.settings.stripeCustomerId = state.settings.stripeCustomerId || "";
+  state.settings.stripeSubscriptionId = state.settings.stripeSubscriptionId || "";
+  state.settings.stripePriceId = state.settings.stripePriceId || "";
+  state.settings.stripeCheckoutSessionId = state.settings.stripeCheckoutSessionId || "";
   state.settings.companyCreatedAt = state.settings.companyCreatedAt || new Date().toISOString();
   state.settings.onboardingDismissed = Boolean(state.settings.onboardingDismissed);
   state.companies = state.companies || [];

@@ -392,6 +392,7 @@ export function bindTouchAction(element, handler) {
   if (!element) return;
 
   let lastRun = 0;
+  let handledTouch = false;
   const run = (event) => {
     const now = Date.now();
     if (now - lastRun < 650) return;
@@ -401,10 +402,19 @@ export function bindTouchAction(element, handler) {
     handler(event);
   };
 
-  element.addEventListener("click", run);
-  element.addEventListener("touchend", run, { passive: false });
+  element.addEventListener("click", (event) => {
+    if (handledTouch) return;
+    run(event);
+  });
+  element.addEventListener("touchend", (event) => {
+    handledTouch = true;
+    run(event);
+    setTimeout(() => {
+      handledTouch = false;
+    }, 700);
+  }, { passive: false });
   element.addEventListener("pointerup", (event) => {
-    if (event.pointerType === "mouse") return;
+    if (event.pointerType === "mouse" || handledTouch) return;
     run(event);
   });
 }

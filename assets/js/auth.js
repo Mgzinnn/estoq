@@ -133,7 +133,15 @@ async function fetchMemberships(authUser) {
           low_stock_default,
           theme,
           trial_ends_at,
-          created_at
+          created_at,
+          stripe_customer_id,
+          stripe_subscription_id,
+          stripe_price_id,
+          stripe_checkout_session_id,
+          stripe_cancel_at_period_end,
+          stripe_cancel_at,
+          stripe_canceled_at,
+          stripe_current_period_end
         )
       `
     )
@@ -236,6 +244,14 @@ function toCompanyOption(membership) {
     plan: company.plan || "professional",
     subscriptionStatus: company.subscription_status || "trial",
     trialEndsAt: company.trial_ends_at || "",
+    stripeCustomerId: company.stripe_customer_id || "",
+    stripeSubscriptionId: company.stripe_subscription_id || "",
+    stripePriceId: company.stripe_price_id || "",
+    stripeCheckoutSessionId: company.stripe_checkout_session_id || "",
+    subscriptionCancelAtPeriodEnd: Boolean(company.stripe_cancel_at_period_end),
+    subscriptionCancelAt: company.stripe_cancel_at || "",
+    subscriptionCanceledAt: company.stripe_canceled_at || "",
+    stripeCurrentPeriodEnd: company.stripe_current_period_end || "",
     companyCreatedAt: company.created_at || new Date().toISOString(),
     role: membership.role || "cashier",
   };
@@ -289,6 +305,14 @@ function syncLocalState(authUser, membership, memberships = [], fallback = {}) {
     draft.settings.plan = company.plan || draft.settings.plan || "professional";
     draft.settings.subscriptionStatus = company.subscription_status || draft.settings.subscriptionStatus || "trial";
     draft.settings.trialEndsAt = company.trial_ends_at || draft.settings.trialEndsAt || "";
+    draft.settings.stripeCustomerId = company.stripe_customer_id || "";
+    draft.settings.stripeSubscriptionId = company.stripe_subscription_id || "";
+    draft.settings.stripePriceId = company.stripe_price_id || "";
+    draft.settings.stripeCheckoutSessionId = company.stripe_checkout_session_id || "";
+    draft.settings.subscriptionCancelAtPeriodEnd = Boolean(company.stripe_cancel_at_period_end);
+    draft.settings.subscriptionCancelAt = company.stripe_cancel_at || "";
+    draft.settings.subscriptionCanceledAt = company.stripe_canceled_at || "";
+    draft.settings.stripeCurrentPeriodEnd = company.stripe_current_period_end || "";
     draft.settings.companyCreatedAt = company.created_at || draft.settings.companyCreatedAt || new Date().toISOString();
     draft.settings.currency = company.currency || draft.settings.currency || "BRL";
     draft.settings.pixKey = company.pix_key || draft.settings.pixKey || "";

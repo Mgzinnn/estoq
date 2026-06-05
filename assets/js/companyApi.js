@@ -12,7 +12,7 @@ function currentLocalUser() {
 }
 
 const companySelectFields =
-  "id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, trial_ends_at, created_at, stripe_cancel_at_period_end, stripe_cancel_at, stripe_canceled_at, stripe_current_period_end";
+  "id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, trial_ends_at, created_at, stripe_customer_id, stripe_subscription_id, stripe_price_id, stripe_checkout_session_id, stripe_cancel_at_period_end, stripe_cancel_at, stripe_canceled_at, stripe_current_period_end";
 
 async function requireSupabaseSession() {
   const {
@@ -35,6 +35,10 @@ function syncCompanyToLocal(company) {
     state.settings.plan = company.plan || state.settings.plan || "professional";
     state.settings.subscriptionStatus = company.subscription_status || state.settings.subscriptionStatus || "trial";
     state.settings.trialEndsAt = company.trial_ends_at || state.settings.trialEndsAt || "";
+    state.settings.stripeCustomerId = company.stripe_customer_id || "";
+    state.settings.stripeSubscriptionId = company.stripe_subscription_id || "";
+    state.settings.stripePriceId = company.stripe_price_id || "";
+    state.settings.stripeCheckoutSessionId = company.stripe_checkout_session_id || "";
     state.settings.subscriptionCancelAtPeriodEnd = Boolean(company.stripe_cancel_at_period_end);
     state.settings.subscriptionCancelAt = company.stripe_cancel_at || "";
     state.settings.subscriptionCanceledAt = company.stripe_canceled_at || "";

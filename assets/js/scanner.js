@@ -264,6 +264,7 @@ export class BarcodeScannerModal {
     if (!this.modal || this.started || this.stopping) return;
 
     try {
+      this.setMessage("Solicitando permissão da câmera...");
       if (!isSecureCameraContext()) {
         throw new Error("Ambiente inseguro");
       }
@@ -407,6 +408,7 @@ export class BarcodeScannerModal {
 }
 
 export function openScanner(onDetect, options = {}) {
+  toast("Abrindo leitor de código...", "success");
   const scanner = new BarcodeScannerModal({
     ...options,
     open: true,
