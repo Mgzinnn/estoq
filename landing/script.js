@@ -56,6 +56,43 @@ if (menuButton && navLinks) {
 
 menuOverlay?.addEventListener("click", closeMenu);
 
+document.querySelectorAll(".faq-item button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const item = button.closest(".faq-item");
+    const isOpen = item?.classList.contains("is-open");
+
+    document.querySelectorAll(".faq-item").forEach((faqItem) => {
+      faqItem.classList.remove("is-open");
+      faqItem.querySelector("button")?.setAttribute("aria-expanded", "false");
+    });
+
+    if (!isOpen && item) {
+      item.classList.add("is-open");
+      button.setAttribute("aria-expanded", "true");
+    }
+  });
+});
+
+const revealItems = document.querySelectorAll(".reveal");
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.14 }
+  );
+
+  revealItems.forEach((item) => revealObserver.observe(item));
+} else {
+  revealItems.forEach((item) => item.classList.add("is-visible"));
+}
+
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeMenu();
