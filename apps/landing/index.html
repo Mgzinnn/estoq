@@ -3,14 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ESTOQ | Controle de estoque sem complicação</title>
+    <title>ESTOQ | Controle de estoque para pequenos comércios</title>
     <meta
       name="description"
-      content="Controle estoque, vendas, caixa, clientes e fornecedores em um sistema simples para pequenos comércios brasileiros."
+      content="Controle estoque, vendas, caixa, clientes e fornecedores em um sistema simples para mercados, mercearias, agropecuárias e lojas de bairro."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/landing/styles.css" />
     <script async src="https://js.stripe.com/v3/buy-button.js"></script>
   </head>
@@ -28,6 +31,7 @@
           <span></span>
         </button>
         <div class="nav-links" data-nav-links>
+          <a href="#dores">Dores</a>
           <a href="#solucao">Recursos</a>
           <a href="#publico">Para quem é</a>
           <a href="#planos">Planos</a>
@@ -37,179 +41,195 @@
     </header>
 
     <main id="top">
-      <section class="hero section-shell">
-        <div class="hero-copy">
-          <p class="eyebrow">Controle profissional para comércios que vendem todos os dias</p>
-          <h1>Pare de perder vendas por falta de controle no estoque.</h1>
-          <p class="hero-subtitle">
-            O ESTOQ mostra o que está acabando, o que entrou, o que saiu, quanto vendeu e como está o caixa, tudo em uma tela simples para sua loja vender melhor.
-          </p>
-          <div class="pain-list" aria-label="Problemas que o ESTOQ resolve">
-            <span>Produto acaba sem aviso</span>
-            <span>Venda perdida por estoque errado</span>
-            <span>Caixa sem conferência clara</span>
-            <span>Entrada e saída sem histórico</span>
-          </div>
-          <div class="hero-actions">
-            <a class="button primary" href="#planos">Começar teste grátis</a>
-            <a class="button secondary" href="#solucao">Ver como funciona</a>
-          </div>
-          <div class="hero-proof" aria-label="Benefícios principais">
-            <span>15 dias grátis</span>
-            <span>Sem instalação complicada</span>
-            <span>Pronto para vender melhor</span>
-          </div>
-          <div class="hero-stats" aria-label="Indicadores do ESTOQ">
-            <article>
-              <strong>Venda</strong>
-              <span>registre no balcão sem planilha</span>
-            </article>
-            <article>
-              <strong>Estoque</strong>
-              <span>alertas antes do produto acabar</span>
-            </article>
-            <article>
-              <strong>Caixa</strong>
-              <span>entradas e saídas organizadas</span>
-            </article>
-          </div>
-        </div>
+      <section class="hero">
+        <div class="hero-inner section-shell">
+          <div class="hero-copy">
+            <p class="eyebrow">Sistema simples para vender melhor</p>
+            <h1>Estoque, vendas e caixa sob controle em uma única tela.</h1>
+            <p class="hero-subtitle">
+              O ESTOQ ajuda mercados, mercearias, agropecuárias e lojas de bairro a parar de perder venda por estoque errado,
+              caixa confuso e falta de informação no dia a dia.
+            </p>
 
-        <div class="dashboard-wrap" aria-label="Mockup de dashboard do ESTOQ">
-          <div class="dashboard-card">
-            <div class="mockup-sidebar" aria-hidden="true">
-              <span class="brand-mark">E</span>
-              <i></i>
-              <i></i>
-              <i></i>
-              <i></i>
+            <div class="pain-strip" aria-label="Problemas resolvidos pelo ESTOQ">
+              <span>Produto acabando sem aviso</span>
+              <span>Venda perdida por falta de controle</span>
+              <span>Entradas e saídas sem histórico</span>
             </div>
-            <div class="dashboard-top">
-              <div>
-                <span class="dash-label">Visão geral</span>
-                <strong>Loja Centro</strong>
-              </div>
-              <span class="status-pill">Aberto</span>
+
+            <div class="hero-actions">
+              <a class="button primary" href="#planos">Começar teste grátis</a>
+              <a class="button secondary" href="#solucao">Ver recursos</a>
             </div>
-            <div class="metric-grid">
-              <article>
-                <span>Vendas hoje</span>
-                <strong>R$ 2.846</strong>
-                <small>+18% esta semana</small>
-              </article>
-              <article>
-                <span>Produtos</span>
-                <strong>248</strong>
-                <small>12 em alerta</small>
-              </article>
-              <article>
-                <span>Caixa</span>
-                <strong>R$ 7.320</strong>
-                <small>Conferido</small>
-              </article>
-            </div>
-            <div class="panel-row">
-              <div class="chart-panel">
-                <div class="panel-title">
-                  <span>Movimento</span>
-                  <strong>7 dias</strong>
-                </div>
-                <div class="bars" aria-hidden="true">
-                  <span style="height: 42%"></span>
-                  <span style="height: 66%"></span>
-                  <span style="height: 50%"></span>
-                  <span style="height: 78%"></span>
-                  <span style="height: 58%"></span>
-                  <span style="height: 88%"></span>
-                  <span style="height: 72%"></span>
-                </div>
-              </div>
-              <div class="stock-panel">
-                <div class="panel-title">
-                  <span>Estoque baixo</span>
-                  <strong>12 itens</strong>
-                </div>
-                <ul>
-                  <li><span>Arroz 5kg</span><b>8 un.</b></li>
-                  <li><span>Ração 10kg</span><b>5 un.</b></li>
-                  <li><span>Café 500g</span><b>9 un.</b></li>
-                </ul>
-              </div>
-            </div>
-            <div class="sales-table">
-              <div><span>Produto</span><span>Qtd.</span><span>Total</span></div>
-              <div><strong>Feijão carioca</strong><span>6</span><span>R$ 54</span></div>
-              <div><strong>Leite integral</strong><span>12</span><span>R$ 82</span></div>
-              <div><strong>Fertilizante</strong><span>2</span><span>R$ 118</span></div>
+
+            <div class="hero-proof">
+              <span>15 dias grátis</span>
+              <span>Funciona no celular</span>
+              <span>Sem instalação complicada</span>
             </div>
           </div>
-          <div class="floating-proof">
-            <strong>Estoque sob controle</strong>
-            <span>Alertas, vendas e caixa no mesmo painel.</span>
+
+          <div class="hero-product" aria-label="Prévia do painel ESTOQ">
+            <div class="product-frame">
+              <div class="product-topbar">
+                <div>
+                  <span>Visão geral</span>
+                  <strong>Mercado Central</strong>
+                </div>
+                <b>Aberto</b>
+              </div>
+
+              <div class="metric-grid">
+                <article>
+                  <span>Vendas hoje</span>
+                  <strong>R$ 2.846</strong>
+                  <small>+18% esta semana</small>
+                </article>
+                <article>
+                  <span>Produtos</span>
+                  <strong>248</strong>
+                  <small>12 em alerta</small>
+                </article>
+                <article>
+                  <span>Caixa</span>
+                  <strong>R$ 7.320</strong>
+                  <small>Conferido</small>
+                </article>
+              </div>
+
+              <div class="product-panels">
+                <article class="chart-card">
+                  <div class="panel-title">
+                    <span>Movimento</span>
+                    <strong>7 dias</strong>
+                  </div>
+                  <div class="bars" aria-hidden="true">
+                    <i style="height: 42%"></i>
+                    <i style="height: 68%"></i>
+                    <i style="height: 52%"></i>
+                    <i style="height: 76%"></i>
+                    <i style="height: 58%"></i>
+                    <i style="height: 88%"></i>
+                    <i style="height: 72%"></i>
+                  </div>
+                </article>
+
+                <article class="alert-card">
+                  <div class="panel-title">
+                    <span>Estoque baixo</span>
+                    <strong>12 itens</strong>
+                  </div>
+                  <ul>
+                    <li><span>Arroz 5kg</span><b>8 un.</b></li>
+                    <li><span>Ração 10kg</span><b>5 un.</b></li>
+                    <li><span>Café 500g</span><b>9 un.</b></li>
+                  </ul>
+                </article>
+              </div>
+
+              <div class="sale-table">
+                <div><span>Produto</span><span>Qtd.</span><span>Total</span></div>
+                <div><strong>Feijão carioca</strong><span>6</span><span>R$ 54</span></div>
+                <div><strong>Leite integral</strong><span>12</span><span>R$ 82</span></div>
+                <div><strong>Fertilizante</strong><span>2</span><span>R$ 118</span></div>
+              </div>
+            </div>
+
+            <div class="floating-card stock">
+              <strong>Estoque crítico</strong>
+              <span>12 produtos pedindo reposição</span>
+            </div>
+            <div class="floating-card cash">
+              <strong>Caixa do dia</strong>
+              <span>Entradas e saídas conferidas</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="section-shell quick-benefits" aria-label="Benefícios em destaque">
-        <article>
-          <strong>Venda mais rápido</strong>
-          <span>Fluxo simples para balcão, caixa e atendimento.</span>
-        </article>
-        <article>
-          <strong>Evite perdas</strong>
-          <span>Estoque baixo, validade e movimentações sempre visíveis.</span>
-        </article>
-        <article>
-          <strong>Decida melhor</strong>
-          <span>Dashboard claro para acompanhar o dia da loja.</span>
-        </article>
+      <section class="trust-bar">
+        <div class="section-shell trust-bar-grid">
+          <article><strong>Venda rápida</strong><span>Registre no balcão sem travar atendimento.</span></article>
+          <article><strong>Estoque real</strong><span>Veja quantidade, alerta e movimentações.</span></article>
+          <article><strong>Caixa claro</strong><span>Acompanhe entradas, saídas e saldo diário.</span></article>
+          <article><strong>Gestão simples</strong><span>Feito para quem não quer sistema complicado.</span></article>
+        </div>
       </section>
 
-      <section class="section-shell problems">
+      <section class="pain-section section-shell" id="dores">
         <div class="section-heading">
           <p class="eyebrow">O problema</p>
-          <h2>Quando a loja cresce, o controle no papel começa a pesar</h2>
+          <h2>Sua loja vende todos os dias, mas o controle ainda fica espalhado?</h2>
+          <p>
+            Quando estoque, vendas e caixa não conversam entre si, o dono perde tempo conferindo tudo manualmente e só percebe o problema depois que a venda já foi perdida.
+          </p>
         </div>
-        <div class="problem-grid">
-          <article>Estoque perdido</article>
-          <article>Venda anotada em papel</article>
-          <article>Caixa desorganizado</article>
-          <article>Falta de controle dos produtos</article>
-          <article>Dificuldade para saber lucro e movimentações</article>
+        <div class="pain-grid">
+          <article>
+            <span>01</span>
+            <h3>Produto acaba sem aviso</h3>
+            <p>Você descobre que faltou mercadoria quando o cliente já está pedindo.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Venda não baixa estoque</h3>
+            <p>A quantidade fica errada e a equipe perde confiança nos números.</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Caixa difícil de conferir</h3>
+            <p>Entradas, saídas, fiado e formas de pagamento ficam sem clareza.</p>
+          </article>
         </div>
       </section>
 
       <section class="solution" id="solucao">
-        <div class="section-shell">
-          <div class="section-heading compact">
+        <div class="section-shell solution-grid">
+          <div class="solution-copy">
             <p class="eyebrow">A solução</p>
-            <h2>Tudo que sua loja precisa em um só lugar</h2>
+            <h2>O ESTOQ organiza a rotina da loja sem complicar a operação.</h2>
+            <p>
+              O sistema foi pensado para pequenos comércios brasileiros: rápido no celular, direto no computador e simples para proprietário, gerente, caixa e vendedor.
+            </p>
+            <a class="button primary" href="#planos">Testar agora</a>
           </div>
-          <div class="feature-grid">
-            <article><span>01</span><h3>Controle de estoque</h3><p>Acompanhe produtos, quantidades e alertas com clareza.</p></article>
-            <article><span>02</span><h3>Vendas rápidas</h3><p>Registre vendas do balcão sem travar a rotina da loja.</p></article>
-            <article><span>03</span><h3>Fluxo de caixa</h3><p>Veja entradas, saídas e fechamento do dia com segurança.</p></article>
-            <article><span>04</span><h3>Clientes</h3><p>Organize dados, compras e fiados em poucos cliques.</p></article>
-            <article><span>05</span><h3>Fornecedores</h3><p>Tenha contatos e compras sempre fáceis de consultar.</p></article>
-            <article><span>06</span><h3>Relatórios</h3><p>Entenda vendas, estoque e movimento sem planilhas confusas.</p></article>
-            <article><span>07</span><h3>Leitor de código de barras</h3><p>Agilize o atendimento e reduza erros no lançamento.</p></article>
+          <div class="solution-cards">
+            <article><b>Controle de estoque</b><span>Entrada, saída, ajuste, validade e histórico.</span></article>
+            <article><b>Venda rápida</b><span>Carrinho, cliente, vendedor e baixa automática.</span></article>
+            <article><b>Fluxo de caixa</b><span>Entradas, despesas, saldo e filtro por data.</span></article>
+            <article><b>Clientes e fornecedores</b><span>Cadastros organizados para consulta rápida.</span></article>
+            <article><b>Relatórios</b><span>Indicadores para decidir com mais segurança.</span></article>
+            <article><b>Leitor de código</b><span>QR Code e código de barras para agilizar a rotina.</span></article>
           </div>
         </div>
       </section>
 
-      <section class="section-shell benefits">
-        <div class="benefit-copy">
-          <p class="eyebrow">Benefícios</p>
-          <h2>Mais controle para vender com tranquilidade</h2>
-          <p>O ESTOQ mostra o que está acontecendo na loja de um jeito simples, para você decidir melhor todos os dias.</p>
+      <section class="workflow section-shell">
+        <div class="section-heading compact">
+          <p class="eyebrow">Como funciona</p>
+          <h2>Da entrada do produto até o fechamento do caixa.</h2>
         </div>
-        <div class="benefit-list">
-          <span>Saiba o que tem no estoque</span>
-          <span>Evite vender produto sem quantidade</span>
-          <span>Veja entradas e saídas</span>
-          <span>Controle vendas do dia</span>
-          <span>Organize clientes e fiados</span>
-          <span>Tenha mais segurança no caixa</span>
+        <div class="workflow-grid">
+          <article>
+            <span>1</span>
+            <h3>Cadastre ou importe produtos</h3>
+            <p>Organize preço, custo, estoque mínimo, validade e código de barras.</p>
+          </article>
+          <article>
+            <span>2</span>
+            <h3>Venda no balcão</h3>
+            <p>Escolha produto, pagamento, cliente e vendedor em poucos cliques.</p>
+          </article>
+          <article>
+            <span>3</span>
+            <h3>O estoque atualiza sozinho</h3>
+            <p>Cada venda reduz o estoque e cria histórico de movimentação.</p>
+          </article>
+          <article>
+            <span>4</span>
+            <h3>Acompanhe o caixa</h3>
+            <p>Veja saldo, entradas, despesas e relatórios para gerir melhor.</p>
+          </article>
         </div>
       </section>
 
@@ -217,15 +237,15 @@
         <div class="section-shell">
           <div class="section-heading compact">
             <p class="eyebrow">Para quem é</p>
-            <h2>Feito para o comércio brasileiro de verdade</h2>
+            <h2>Feito para comércios que precisam de controle, não de complexidade.</h2>
           </div>
           <div class="audience-grid">
             <article>Mercados</article>
+            <article>Mercearias</article>
             <article>Agropecuárias</article>
-            <article>Lojas pequenas</article>
             <article>Distribuidoras</article>
-            <article>Comércios locais</article>
-            <article>Varejo em geral</article>
+            <article>Adegas</article>
+            <article>Lojas de bairro</article>
           </div>
         </div>
       </section>
@@ -310,24 +330,11 @@
         </div>
       </section>
 
-      <section class="trust">
-        <div class="section-shell trust-inner">
-          <h2>Feito para quem quer vender melhor sem complicar a rotina.</h2>
-          <div class="trust-points">
-            <span>Fácil de usar</span>
-            <span>Rápido no celular</span>
-            <span>Seguro</span>
-            <span>Sem instalação complicada</span>
-            <span>Ideal para equipe pequena</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="final-cta" id="cta">
+      <section class="final-cta">
         <div class="section-shell final-cta-inner">
-          <p class="eyebrow">Comece agora</p>
-          <h2>Comece hoje a organizar sua loja</h2>
-          <p>Teste o ESTOQ e veja como fica mais fácil controlar estoque, vendas e caixa todos os dias.</p>
+          <p class="eyebrow">Comece hoje</p>
+          <h2>Transforme controle em crescimento para sua loja.</h2>
+          <p>Teste o ESTOQ por 15 dias e veja sua operação com mais clareza desde o primeiro atendimento.</p>
           <a class="button primary" href="#planos">Começar teste grátis</a>
         </div>
       </section>
