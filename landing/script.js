@@ -6,6 +6,21 @@ const navItems = document.querySelectorAll(".nav-links a[href^='#']");
 const sections = [...navItems]
   .map((item) => document.querySelector(item.getAttribute("href")))
   .filter(Boolean);
+const pricingSection = document.querySelector("#planos");
+
+let stripeBuyButtonLoading = false;
+
+const loadStripeBuyButton = () => {
+  if (stripeBuyButtonLoading || window.customElements?.get("stripe-buy-button")) {
+    return;
+  }
+
+  stripeBuyButtonLoading = true;
+  const script = document.createElement("script");
+  script.src = "https://js.stripe.com/v3/buy-button.js";
+  script.async = true;
+  document.head.appendChild(script);
+};
 
 const closeMenu = () => {
   document.body.classList.remove("menu-open");
@@ -22,6 +37,10 @@ const openMenu = () => {
   menuOverlay?.classList.add("is-open");
   menuButton?.setAttribute("aria-expanded", "true");
 };
+
+document.querySelectorAll("a[href='#planos']").forEach((link) => {
+  link.addEventListener("click", loadStripeBuyButton);
+});
 
 const setScrolledHeader = () => {
   siteHeader?.classList.toggle("is-scrolled", window.scrollY > 12);
@@ -50,7 +69,13 @@ if (menuButton && navLinks) {
   });
 
   navLinks.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", closeMenu);
+    link.addEventListener("click", () => {
+      if (link.getAttribute("href") === "#planos") {
+        loadStripeBuyButton();
+      }
+
+      closeMenu();
+    });
   });
 }
 
@@ -89,8 +114,27 @@ if ("IntersectionObserver" in window) {
   );
 
   revealItems.forEach((item) => revealObserver.observe(item));
+
+  if (pricingSection) {
+    const billingObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadStripeBuyButton();
+          billingObserver.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+
+    billingObserver.observe(pricingSection);
+  }
 } else {
   revealItems.forEach((item) => item.classList.add("is-visible"));
+  loadStripeBuyButton();
+}
+
+if (window.location.hash === "#planos") {
+  loadStripeBuyButton();
 }
 
 window.addEventListener("keydown", (event) => {
@@ -99,10 +143,24 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
-window.addEventListener("scroll", () => {
-  setScrolledHeader();
-  setActiveLink();
-});
+let scrollTicking = false;
+
+window.addEventListener(
+  "scroll",
+  () => {
+    if (scrollTicking) {
+      return;
+    }
+
+    scrollTicking = true;
+    window.requestAnimationFrame(() => {
+      setScrolledHeader();
+      setActiveLink();
+      scrollTicking = false;
+    });
+  },
+  { passive: true }
+);
 
 setScrolledHeader();
 setActiveLink();

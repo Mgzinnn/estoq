@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --green: #1a6b3a;
   --green-950: #04170e;
   --green-900: #092718;
@@ -17,6 +17,8 @@
   --radius: 8px;
   --shadow: 0 24px 70px rgba(8, 28, 17, 0.12);
   --shadow-strong: 0 44px 130px rgba(8, 28, 17, 0.22);
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 * {
@@ -33,7 +35,7 @@ body {
   overflow-x: hidden;
   color: var(--ink);
   background: #ffffff;
-  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
 }
@@ -66,7 +68,7 @@ p {
 h1,
 h2,
 h3 {
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   letter-spacing: -0.045em;
 }
 
@@ -122,7 +124,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-size: 21px;
   font-weight: 900;
   letter-spacing: -0.03em;
@@ -607,7 +609,7 @@ h3 {
 }
 
 .floating-card strong {
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-size: 26px;
   line-height: 1;
 }
@@ -655,7 +657,7 @@ h3 {
 .proof-grid strong {
   display: block;
   color: var(--green-800);
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-size: 34px;
   line-height: 1;
 }
@@ -764,12 +766,12 @@ h3 {
 
 .problem-card li::before {
   background: var(--danger);
-  content: "×";
+  content: "Ã—";
 }
 
 .solution-card li::before {
   background: var(--green);
-  content: "✓";
+  content: "âœ“";
 }
 
 .switch-pill {
@@ -780,7 +782,7 @@ h3 {
   border-radius: 999px;
   color: var(--green);
   background: var(--green-100);
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-weight: 900;
   letter-spacing: 0.08em;
 }
@@ -921,7 +923,7 @@ h3 {
 
 .demo-sidebar b {
   margin-bottom: 20px;
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-size: 20px;
 }
 
@@ -964,7 +966,7 @@ h3 {
   display: block;
   max-width: 620px;
   margin-top: 8px;
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(30px, 4vw, 52px);
   line-height: 1;
 }
@@ -1017,7 +1019,7 @@ h3 {
   color: var(--green-800);
   background: #fff;
   box-shadow: 0 16px 42px rgba(8, 28, 17, 0.06);
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-size: 24px;
   font-weight: 900;
   text-align: center;
@@ -1081,7 +1083,7 @@ h3 {
 .price {
   margin: 8px 0 22px;
   color: var(--green-800);
-  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-family: var(--font-display);
   font-size: 42px;
   font-weight: 900;
   letter-spacing: -0.04em;
@@ -1089,7 +1091,7 @@ h3 {
 
 .price span {
   color: var(--muted);
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-sans);
   font-size: 15px;
   letter-spacing: 0;
 }
@@ -1118,7 +1120,7 @@ h3 {
   border-radius: 999px;
   color: #fff;
   background: var(--green);
-  content: "✓";
+  content: "âœ“";
   font-size: 12px;
 }
 
@@ -1373,6 +1375,81 @@ h3 {
   width: 100%;
 }
 
+.price-card {
+  align-items: center;
+  text-align: center;
+}
+
+.price-card > *:not(.choice) {
+  width: 100%;
+}
+
+.choice {
+  position: static;
+  align-self: center;
+  width: fit-content;
+}
+
+.plan-header,
+.featured .plan-header {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-right: 0;
+  text-align: center;
+}
+
+.trial-pill {
+  align-self: center;
+}
+
+.plan-summary {
+  max-width: 34ch;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.price {
+  text-align: center;
+}
+
+.plan-limits {
+  justify-content: center;
+}
+
+.plan-includes {
+  max-width: 390px;
+  margin-right: auto;
+  margin-left: auto;
+  text-align: left;
+}
+
+.plan-includes strong {
+  text-align: center;
+}
+
+.plan-list {
+  width: fit-content;
+  max-width: 100%;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.checkout-panel {
+  width: min(100%, 390px);
+  justify-items: center;
+  margin-right: auto;
+  margin-left: auto;
+  text-align: center;
+}
+
+.checkout-panel stripe-buy-button {
+  width: min(100%, 310px);
+  max-width: 310px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
 .faq-section {
   background: var(--soft);
 }
@@ -1580,6 +1657,13 @@ h3 {
   transform: translateY(0);
 }
 
+@supports (content-visibility: auto) {
+  main > section:not(.hero) {
+    content-visibility: auto;
+    contain-intrinsic-size: 900px;
+  }
+}
+
 @keyframes floatCard {
   0%,
   100% {
@@ -1759,6 +1843,19 @@ h3 {
 
   .floating-card {
     display: none;
+  }
+
+  .hero-orb {
+    filter: none;
+    opacity: 0.28;
+  }
+
+  .dashboard-device,
+  .price-card,
+  .feature-card,
+  .problem-card,
+  .solution-card {
+    backdrop-filter: none;
   }
 
   .movement-table div {
