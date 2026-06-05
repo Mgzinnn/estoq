@@ -1135,6 +1135,244 @@ h3 {
   width: 100%;
 }
 
+.pricing-section {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(82px, 8vw, 132px);
+  background:
+    radial-gradient(circle at 18% 10%, rgba(41, 179, 96, 0.2), transparent 360px),
+    radial-gradient(circle at 84% 8%, rgba(72, 135, 188, 0.22), transparent 420px),
+    linear-gradient(135deg, #07170f 0%, #0d2b1b 48%, #07120d 100%);
+  color: #fff;
+}
+
+.pricing-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.84), transparent 86%);
+}
+
+.pricing-heading {
+  position: relative;
+}
+
+.pricing-heading h2 {
+  color: #fff;
+}
+
+.pricing-heading p:not(.eyebrow) {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.pricing-grid {
+  position: relative;
+  gap: 22px;
+}
+
+.price-card {
+  min-height: 100%;
+  gap: 18px;
+  padding: clamp(24px, 2.3vw, 34px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 26px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(244, 250, 246, 0.9)),
+    rgba(255, 255, 255, 0.84);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.22);
+  color: var(--ink);
+  backdrop-filter: blur(18px);
+}
+
+.price-card:hover {
+  border-color: rgba(91, 215, 138, 0.58);
+  box-shadow: 0 34px 105px rgba(0, 0, 0, 0.28);
+  transform: translateY(-8px);
+}
+
+.price-card.featured {
+  border-color: rgba(116, 239, 160, 0.82);
+  background:
+    radial-gradient(circle at 85% 8%, rgba(26, 107, 58, 0.18), transparent 210px),
+    linear-gradient(180deg, #ffffff 0%, #eaf8ef 100%);
+  box-shadow:
+    0 38px 120px rgba(17, 124, 65, 0.34),
+    0 0 0 1px rgba(116, 239, 160, 0.2);
+}
+
+.choice {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  align-self: auto;
+  margin-bottom: 0;
+  padding: 8px 13px;
+  border-radius: 999px;
+  color: #06210f;
+  background: linear-gradient(135deg, #c9ffd8, #6cf29c);
+  box-shadow: 0 12px 30px rgba(31, 185, 87, 0.28);
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.plan-header {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.featured .plan-header {
+  padding-right: 112px;
+}
+
+.plan-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.price-card h3 {
+  margin: 0;
+  color: #06130b;
+  font-size: clamp(28px, 2.1vw, 36px);
+  letter-spacing: -0.02em;
+}
+
+.trial-pill {
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  border: 1px solid rgba(26, 107, 58, 0.14);
+  border-radius: 999px;
+  color: var(--green-800);
+  background: #eaf8ef;
+  font-size: 12px;
+  font-weight: 950;
+  white-space: nowrap;
+}
+
+.price-card p {
+  min-height: auto;
+}
+
+.plan-summary {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.price {
+  margin: 0;
+  color: var(--green-800);
+  font-size: clamp(40px, 3.1vw, 52px);
+  font-weight: 950;
+}
+
+.price span {
+  margin-left: 4px;
+}
+
+.plan-limits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plan-limits span {
+  padding: 9px 11px;
+  border: 1px solid rgba(26, 107, 58, 0.12);
+  border-radius: 999px;
+  color: #173927;
+  background: rgba(26, 107, 58, 0.08);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.plan-includes {
+  padding: 16px;
+  border: 1px solid rgba(26, 107, 58, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.plan-includes-featured {
+  border-color: rgba(26, 107, 58, 0.22);
+  background: rgba(232, 249, 238, 0.88);
+}
+
+.plan-includes strong {
+  display: block;
+  margin-bottom: 12px;
+  color: #092213;
+  font-size: 14px;
+  font-weight: 950;
+}
+
+.price-card ul {
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.price-card li {
+  padding-left: 30px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.price-card li::before {
+  top: 0;
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, var(--green), #31c76d);
+  content: "";
+}
+
+.price-card li::after {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  width: 5px;
+  height: 9px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  content: "";
+  transform: rotate(42deg);
+}
+
+.checkout-panel {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  margin-top: auto;
+  padding: 13px;
+  border: 1px solid rgba(26, 107, 58, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.checkout-panel > span {
+  color: var(--green-800);
+  font-size: 13px;
+  font-weight: 950;
+  text-align: center;
+}
+
+.checkout-panel stripe-buy-button {
+  display: block;
+  width: 100%;
+}
+
 .faq-section {
   background: var(--soft);
 }
@@ -1536,6 +1774,23 @@ h3 {
   .demo-sidebar {
     display: none;
   }
+
+  .featured .plan-header {
+    padding-right: 0;
+  }
+
+  .choice {
+    position: static;
+    width: fit-content;
+  }
+
+  .plan-header {
+    flex-direction: column;
+  }
+
+  .trial-pill {
+    width: fit-content;
+  }
 }
 
 @media (max-width: 430px) {
@@ -1575,6 +1830,11 @@ h3 {
   .problem-card,
   .solution-card {
     padding: 22px;
+  }
+
+  .plan-limits span {
+    width: 100%;
+    text-align: center;
   }
 }
 

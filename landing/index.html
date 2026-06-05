@@ -334,29 +334,42 @@
       </section>
 
       <section class="pricing-section" id="planos">
+        <div class="pricing-backdrop"></div>
         <div class="section-shell">
-          <div class="section-heading centered reveal">
+          <div class="section-heading centered pricing-heading reveal">
             <p class="eyebrow">Planos</p>
-            <h2>Escolha o controle ideal para sua loja</h2>
-            <p>Todos os planos começam com 15 dias grátis para você testar o ESTOQ na prática.</p>
+            <h2>Planos simples, crescimento sem travar sua loja.</h2>
+            <p>Todos começam com 15 dias grátis. Os planos são cumulativos: cada opção adiciona mais controle ao plano anterior.</p>
           </div>
 
           <div class="pricing-grid">
-            <article class="price-card reveal">
-              <h3>Essencial</h3>
-              <p>Para começar com controle simples e organizado.</p>
+            <article class="price-card price-card-basic reveal">
+              <div class="plan-header">
+                <div>
+                  <span class="plan-kicker">Base para começar</span>
+                  <h3>Essencial</h3>
+                </div>
+                <span class="trial-pill">15 dias grátis</span>
+              </div>
+              <p class="plan-summary">Para lojas que querem sair da bagunça e controlar o básico com clareza.</p>
               <div class="price">R$ 99,90<span>/mês</span></div>
-              <ul>
-                <li>Até 150 produtos</li>
-                <li>Até 2 usuários</li>
-                <li>1 empresa</li>
-                <li>Controle de estoque</li>
-                <li>Vendas e caixa</li>
-                <li>Clientes</li>
-                <li>Leitor de código</li>
-                <li>15 dias grátis</li>
-              </ul>
-              <div class="stripe-button-wrap">
+              <div class="plan-limits">
+                <span>150 produtos</span>
+                <span>2 usuários</span>
+                <span>1 empresa</span>
+              </div>
+              <div class="plan-includes">
+                <strong>Contém</strong>
+                <ul class="plan-list">
+                  <li>Controle de estoque</li>
+                  <li>Vendas rápidas</li>
+                  <li>Caixa do dia</li>
+                  <li>Cadastro de clientes</li>
+                  <li>Leitor de código</li>
+                </ul>
+              </div>
+              <div class="checkout-panel">
+                <span>Comece sem compromisso</span>
                 <stripe-buy-button
                   buy-button-id="buy_btn_1Tdi5b61omjocoJfjz5vyBXW"
                   publishable-key="pk_live_51TdFuw61omjocoJf63QDnoBXhKqsxyh49ab6rgjqGW1l5x1VaI7ttjOHDicnfcjWdLQIzu9bAM28zGnLsLRLj5BS00Gf7caLjX"
@@ -367,21 +380,32 @@
 
             <article class="price-card featured reveal">
               <div class="choice">Mais escolhido</div>
-              <h3>Profissional</h3>
-              <p>Para lojas que vendem mais e precisam de mais controle.</p>
+              <div class="plan-header">
+                <div>
+                  <span class="plan-kicker">Mais controle para vender</span>
+                  <h3>Profissional</h3>
+                </div>
+                <span class="trial-pill">15 dias grátis</span>
+              </div>
+              <p class="plan-summary">Para lojas que vendem mais e precisam acompanhar clientes, fornecedores e relatórios.</p>
               <div class="price">R$ 129,90<span>/mês</span></div>
-              <ul>
-                <li>Até 300 produtos</li>
-                <li>Até 5 usuários</li>
-                <li>1 empresa</li>
-                <li>Vendas e estoque</li>
-                <li>Fiado e contas a receber</li>
-                <li>Clientes e fornecedores</li>
-                <li>Relatórios</li>
-                <li>Nota Fiscal em breve</li>
-                <li>15 dias grátis</li>
-              </ul>
-              <div class="stripe-button-wrap">
+              <div class="plan-limits">
+                <span>300 produtos</span>
+                <span>5 usuários</span>
+                <span>1 empresa</span>
+              </div>
+              <div class="plan-includes plan-includes-featured">
+                <strong>Tudo do Essencial +</strong>
+                <ul class="plan-list">
+                  <li>Fiado e contas a receber</li>
+                  <li>Fornecedores</li>
+                  <li>Relatórios gerenciais</li>
+                  <li>Mais produtos e usuários</li>
+                  <li>Nota Fiscal em breve</li>
+                </ul>
+              </div>
+              <div class="checkout-panel">
+                <span>Melhor custo-benefício</span>
                 <stripe-buy-button
                   buy-button-id="buy_btn_1Te0sN61omjocoJfaAesUGSb"
                   publishable-key="pk_live_51TdFuw61omjocoJf63QDnoBXhKqsxyh49ab6rgjqGW1l5x1VaI7ttjOHDicnfcjWdLQIzu9bAM28zGnLsLRLj5BS00Gf7caLjX"
@@ -390,22 +414,33 @@
               </div>
             </article>
 
-            <article class="price-card reveal">
-              <h3>Premium</h3>
-              <p>Para empresas que querem controle completo e crescimento.</p>
+            <article class="price-card price-card-premium reveal">
+              <div class="plan-header">
+                <div>
+                  <span class="plan-kicker">Controle completo</span>
+                  <h3>Premium</h3>
+                </div>
+                <span class="trial-pill">15 dias grátis</span>
+              </div>
+              <p class="plan-summary">Para operações que querem crescer com múltiplas empresas, auditoria e recursos completos.</p>
               <div class="price">R$ 159,90<span>/mês</span></div>
-              <ul>
-                <li>Produtos ilimitados</li>
-                <li>Usuários ilimitados</li>
-                <li>Várias empresas</li>
-                <li>Vendas, estoque e caixa</li>
-                <li>Clientes e fornecedores</li>
-                <li>Relatórios avançados</li>
-                <li>Auditoria</li>
-                <li>Suporte prioritário</li>
-                <li>15 dias grátis</li>
-              </ul>
-              <div class="stripe-button-wrap">
+              <div class="plan-limits">
+                <span>Ilimitado</span>
+                <span>Múltiplas empresas</span>
+                <span>Suporte prioritário</span>
+              </div>
+              <div class="plan-includes">
+                <strong>Tudo do Profissional +</strong>
+                <ul class="plan-list">
+                  <li>Produtos ilimitados</li>
+                  <li>Usuários ilimitados</li>
+                  <li>Múltiplas empresas</li>
+                  <li>Auditoria e relatórios avançados</li>
+                  <li>Recursos futuros incluídos</li>
+                </ul>
+              </div>
+              <div class="checkout-panel">
+                <span>Para crescer sem limite</span>
                 <stripe-buy-button
                   buy-button-id="buy_btn_1Te0uK61omjocoJfUl36o8Vq"
                   publishable-key="pk_live_51TdFuw61omjocoJf63QDnoBXhKqsxyh49ab6rgjqGW1l5x1VaI7ttjOHDicnfcjWdLQIzu9bAM28zGnLsLRLj5BS00Gf7caLjX"
