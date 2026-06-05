@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent
 
 
 ROUTE_FILES = {
-    "/landing": ROOT / "apps" / "landing" / "index.html",
+    "/landing": ROOT / "landing" / "index.html",
     "/termos": ROOT / "legal" / "terms.html",
     "/privacidade": ROOT / "legal" / "privacy.html",
     "/reembolso": ROOT / "legal" / "refund.html",
@@ -24,9 +24,9 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
 
         if parsed_path.startswith("/landing/"):
             relative = parsed_path.removeprefix("/landing/")
-            return str(ROOT / "apps" / "landing" / relative)
+            return str(ROOT / "landing" / relative)
 
-        if "." not in Path(parsed_path).name and not parsed_path.startswith(("/assets/", "/legal/", "/apps/")):
+        if "." not in Path(parsed_path).name and not parsed_path.startswith(("/assets/", "/legal/", "/landing/")):
             return str(ROOT / "index.html")
 
         return super().translate_path(path)

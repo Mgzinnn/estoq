@@ -14,12 +14,12 @@ SaaS para pequenos comércios controlarem estoque, vendas, caixa, clientes, forn
 ## Organização
 
 ```text
-apps/landing/      Página pública de vendas
-assets/            Aplicação principal do SaaS
-supabase/          Migrations e Edge Functions
-legal/             Páginas legais
-tests/             Validações do projeto
-docs/              Documentação e auditorias
+landing/          Página pública de vendas
+assets/           Aplicação principal do SaaS
+supabase/         Migrations e Edge Functions
+legal/            Páginas legais
+tests/            Validações do projeto
+docs/             Documentação e auditorias
 ```
 
 ## Desenvolvimento local

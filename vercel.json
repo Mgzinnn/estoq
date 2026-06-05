@@ -4,11 +4,7 @@
   "rewrites": [
     {
       "source": "/landing",
-      "destination": "/apps/landing/index.html"
-    },
-    {
-      "source": "/landing/(.*)",
-      "destination": "/apps/landing/$1"
+      "destination": "/landing/index.html"
     },
     {
       "source": "/termos",
@@ -27,7 +23,7 @@
       "destination": "/legal/contact.html"
     },
     {
-      "source": "/((?!assets/|apps/|landing/|legal/|favicon.ico|.*\\..*).*)",
+      "source": "/((?!assets/|landing/|legal/|favicon.ico|.*\\..*).*)",
       "destination": "/index.html"
     }
   ],
