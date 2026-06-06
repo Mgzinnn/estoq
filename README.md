@@ -4,8 +4,8 @@ SaaS para pequenos comércios controlarem estoque, vendas, caixa, clientes, forn
 
 ## Links principais
 
+- Landing Page: `/landing`
 - App: `/`
-- Landing page: `/landing`
 - Termos: `/termos`
 - Privacidade: `/privacidade`
 - Reembolso: `/reembolso`
@@ -14,7 +14,7 @@ SaaS para pequenos comércios controlarem estoque, vendas, caixa, clientes, forn
 ## Organização
 
 ```text
-landing/          Página pública de vendas
+landing/          Landing Page comercial
 assets/           Aplicação principal do SaaS
 supabase/         Migrations e Edge Functions
 legal/            Páginas legais

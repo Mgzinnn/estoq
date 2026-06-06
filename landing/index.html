@@ -1,449 +1,357 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ESTOQ | Controle de estoque, vendas e caixa para comércios</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b2d1b" />
     <meta
       name="description"
-      content="Controle estoque, vendas, caixa, clientes e fornecedores em um sistema moderno para mercados, mercearias, agropecuárias, distribuidoras e lojas de bairro."
+      content="ESTOQ: controle estoque, vendas, caixa, clientes e fornecedores em um sistema simples para mercados, mercearias, agropecuárias e pequenos comércios."
     />
-    <meta name="theme-color" content="#07140d" />
+    <title>ESTOQ | Controle de estoque simples para pequenos negócios</title>
     <link rel="preload" href="/assets/img/estoq-mark.svg" as="image" />
     <link rel="stylesheet" href="/landing/styles.css" />
   </head>
   <body>
-    <div class="menu-overlay" data-menu-overlay></div>
-
-    <header class="site-header">
-      <nav class="nav" aria-label="Navegação principal">
-        <a class="brand" href="#top" aria-label="ESTOQ">
-          <img class="brand-logo" src="/assets/img/estoq-mark.svg" width="52" height="52" alt="ESTOQ" />
-          <span>ESTOQ</span>
-        </a>
-
-        <button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-
-        <div class="nav-links" data-nav-links>
-          <a href="#dores">Dores</a>
-          <a href="#recursos">Recursos</a>
-          <a href="#demonstracao">Demonstração</a>
-          <a href="#planos">Planos</a>
-          <a class="nav-cta" href="#planos">Começar teste grátis</a>
-        </div>
+    <header class="site-header" data-header>
+      <a class="brand" href="#topo" aria-label="Ir para o início">
+        <img src="/assets/img/estoq-mark.svg" alt="" />
+        <span>ESTOQ</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Menu principal">
+        <a href="#dores">Dores</a>
+        <a href="#solucao">Solução</a>
+        <a href="#demo">Demonstração</a>
+        <a href="#planos">Planos</a>
+        <a href="#faq">FAQ</a>
       </nav>
+      <a class="header-cta" href="/#/register?plan=profissional">Começar teste grátis</a>
     </header>
 
-    <main id="top">
-      <section class="hero-section">
-        <div class="hero-bg" aria-hidden="true"></div>
-        <div class="shell hero-shell">
-          <div class="hero-copy reveal is-visible">
-            <p class="hero-kicker">Sistema de gestão para pequenos comércios</p>
-            <h1>Controle estoque, vendas e caixa sem perder dinheiro no caminho.</h1>
-            <p class="hero-lead">
-              O ESTOQ organiza sua loja em um painel rápido, bonito e fácil de usar. Veja produtos em alerta,
-              registre vendas, acompanhe o caixa e tome decisões com clareza.
+    <main id="topo">
+      <section class="hero section-dark">
+        <div class="hero-bg"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy reveal">
+            <span class="eyebrow">Sistema simples para pequenos comércios</span>
+            <h1>Pare de perder dinheiro por falta de controle.</h1>
+            <p class="hero-subtitle">
+              Controle estoque, vendas, caixa, clientes e fornecedores em um sistema simples, rápido e feito para pequenos negócios.
             </p>
-
             <div class="hero-actions">
-              <a class="button button-primary" href="#planos">Começar teste grátis</a>
-              <a class="button button-secondary" href="#demonstracao">Ver demonstração</a>
+              <a class="button primary" href="/#/register?plan=profissional">Começar teste grátis</a>
+              <a class="button secondary" href="#planos">Ver planos</a>
             </div>
-
-            <div class="trust-strip" aria-label="Benefícios principais">
+            <div class="trust-row" aria-label="Diferenciais">
               <span>15 dias grátis</span>
               <span>Sem instalação complicada</span>
-              <span>Funciona no celular</span>
+              <span>Feito para vender melhor</span>
+            </div>
+            <div class="pain-strip">
+              <span>Produto acaba sem aviso</span>
+              <span>Venda perdida por falta de estoque</span>
+              <span>Caixa sem clareza</span>
             </div>
           </div>
 
-          <div class="hero-showcase reveal is-visible" aria-label="Prévia do painel ESTOQ">
-            <div class="showcase-window">
-              <div class="showcase-top">
+          <div class="hero-visual reveal" aria-label="Prévia do dashboard ESTOQ">
+            <div class="floating-card stock-alert">
+              <strong>Estoque crítico</strong>
+              <span>12 produtos pedindo reposição</span>
+            </div>
+            <div class="floating-card cash-alert">
+              <strong>Caixa conferido</strong>
+              <span>Entradas e saídas organizadas</span>
+            </div>
+            <div class="dashboard-mockup">
+              <div class="mockup-header">
                 <div>
-                  <span>Visão geral</span>
+                  <small>Visão geral</small>
                   <strong>Mercado Central</strong>
                 </div>
-                <b>Aberto</b>
+                <span>Aberto</span>
               </div>
-
-              <div class="showcase-kpis">
+              <div class="metric-grid">
                 <article>
-                  <span>Vendas hoje</span>
+                  <small>Vendas hoje</small>
                   <strong>R$ 2.846</strong>
-                  <small>+18% esta semana</small>
+                  <em>+18% esta semana</em>
                 </article>
                 <article>
-                  <span>Produtos</span>
+                  <small>Produtos</small>
                   <strong>248</strong>
-                  <small>12 em alerta</small>
+                  <em>12 em alerta</em>
                 </article>
                 <article>
-                  <span>Caixa</span>
+                  <small>Caixa</small>
                   <strong>R$ 7.320</strong>
-                  <small>Conferido</small>
+                  <em>Conferido</em>
                 </article>
               </div>
-
-              <div class="showcase-main">
-                <article class="chart-panel">
-                  <div class="panel-head">
-                    <span>Movimento</span>
-                    <strong>7 dias</strong>
-                  </div>
-                  <div class="bars" aria-hidden="true">
-                    <i style="height: 45%"></i>
-                    <i style="height: 64%"></i>
-                    <i style="height: 52%"></i>
-                    <i style="height: 72%"></i>
-                    <i style="height: 57%"></i>
-                    <i style="height: 86%"></i>
+              <div class="mockup-body">
+                <section class="chart-card">
+                  <div class="card-title"><span>Movimento</span><strong>7 dias</strong></div>
+                  <div class="bars">
+                    <i style="height: 38%"></i>
+                    <i style="height: 58%"></i>
+                    <i style="height: 46%"></i>
                     <i style="height: 68%"></i>
+                    <i style="height: 52%"></i>
+                    <i style="height: 82%"></i>
+                    <i style="height: 64%"></i>
                   </div>
-                </article>
-
-                <article class="stock-panel">
-                  <div class="panel-head">
-                    <span>Estoque baixo</span>
-                    <strong>12 itens</strong>
-                  </div>
-                  <ul>
-                    <li><span>Arroz 5kg</span><b>8 un.</b></li>
-                    <li><span>Ração 10kg</span><b>5 un.</b></li>
-                    <li><span>Café 500g</span><b>9 un.</b></li>
-                  </ul>
-                </article>
+                </section>
+                <section class="stock-list">
+                  <div class="card-title"><span>Estoque baixo</span><strong>12 itens</strong></div>
+                  <p><span>Arroz 5kg</span><b>8 un.</b></p>
+                  <p><span>Ração 10kg</span><b>5 un.</b></p>
+                  <p><span>Café 500g</span><b>9 un.</b></p>
+                </section>
               </div>
-
-              <div class="showcase-table">
+              <div class="mockup-table">
                 <div><span>Produto</span><span>Qtd.</span><span>Total</span></div>
-                <div><strong>Feijão carioca</strong><span>6</span><span>R$ 54</span></div>
-                <div><strong>Leite integral</strong><span>12</span><span>R$ 82</span></div>
-                <div><strong>Fertilizante</strong><span>2</span><span>R$ 118</span></div>
+                <div><span>Feijão carioca</span><span>6</span><span>R$ 54</span></div>
+                <div><span>Leite integral</span><span>12</span><span>R$ 82</span></div>
+                <div><span>Fertilizante</span><span>2</span><span>R$ 118</span></div>
               </div>
             </div>
-
-            <div class="signal-card signal-stock">
-              <span>Estoque crítico</span>
-              <strong>12 produtos</strong>
-              <small>pedindo reposição</small>
-            </div>
-            <div class="signal-card signal-cash">
-              <span>Caixa do dia</span>
-              <strong>R$ 7.320</strong>
-              <small>entradas conferidas</small>
-            </div>
           </div>
         </div>
       </section>
 
-      <section class="proof-section">
-        <div class="shell proof-grid reveal">
-          <article><strong>+18 mil</strong><span>produtos controlados em demonstrações</span></article>
-          <article><strong>+4.200</strong><span>vendas registradas no fluxo do sistema</span></article>
-          <article><strong>24h</strong><span>estoque e caixa disponíveis para consulta</span></article>
-          <article><strong>15 dias</strong><span>para testar recursos Premium</span></article>
-        </div>
-      </section>
-
-      <section class="pain-section" id="dores">
-        <div class="shell">
-          <div class="section-heading reveal">
-            <p class="eyebrow">O problema</p>
-            <h2>Sua loja cresce, mas o controle não pode continuar no improviso.</h2>
+      <section id="dores" class="section pain-section">
+        <div class="container split">
+          <div class="section-copy reveal">
+            <span class="eyebrow">O problema</span>
+            <h2>Quando a loja cresce, o controle no improviso começa a custar caro.</h2>
             <p>
-              Quando estoque, vendas e caixa ficam espalhados, o prejuízo aparece em produto parado,
-              venda perdida, reposição atrasada e falta de informação para decidir.
+              Caderno, planilha e memória ajudam no começo. Depois, eles escondem estoque parado, produto acabando e dinheiro que não fecha no caixa.
             </p>
           </div>
+          <div class="pain-grid reveal">
+            <article><b>01</b><strong>Estoque errado</strong><span>Você só descobre que acabou quando o cliente pede.</span></article>
+            <article><b>02</b><strong>Venda anotada fora do sistema</strong><span>O caixa fecha sem clareza e o histórico se perde.</span></article>
+            <article><b>03</b><strong>Sem relatório simples</strong><span>Fica difícil saber o que vende, o que dá lucro e o que precisa repor.</span></article>
+            <article><b>04</b><strong>Dinheiro parado</strong><span>Produto esquecido na prateleira vira capital preso.</span></article>
+          </div>
+        </div>
+      </section>
 
-          <div class="pain-grid">
-            <article class="pain-card reveal">
-              <b>01</b>
-              <h3>Produto acaba sem aviso</h3>
-              <p>Sem alerta de estoque baixo, a venda para bem na hora em que o cliente quer comprar.</p>
+      <section id="solucao" class="section before-after">
+        <div class="container">
+          <div class="section-center reveal">
+            <span class="eyebrow">Antes e depois</span>
+            <h2>Saia do controle confuso para uma operação clara.</h2>
+          </div>
+          <div class="compare-grid">
+            <article class="compare-card before reveal">
+              <h3>Antes do ESTOQ</h3>
+              <p>Produto acabando, vendas soltas, caixa incerto e decisões no escuro.</p>
+              <ul>
+                <li>Estoque anotado em planilha</li>
+                <li>Falta de alerta de reposição</li>
+                <li>Fiado sem acompanhamento</li>
+                <li>Relatório difícil de entender</li>
+              </ul>
             </article>
-            <article class="pain-card reveal">
-              <b>02</b>
-              <h3>Caixa difícil de conferir</h3>
-              <p>Entradas e saídas sem histórico deixam o dono sem clareza do dinheiro real do dia.</p>
-            </article>
-            <article class="pain-card reveal">
-              <b>03</b>
-              <h3>Planilha trava a rotina</h3>
-              <p>A equipe perde tempo procurando informação e o controle fica dependente de uma pessoa.</p>
+            <article class="compare-card after reveal">
+              <h3>Com o ESTOQ</h3>
+              <p>Venda, estoque, caixa, clientes e fornecedores em uma rotina simples.</p>
+              <ul>
+                <li>Estoque atualizado a cada venda</li>
+                <li>Alertas de estoque baixo</li>
+                <li>Caixa e contas a receber</li>
+                <li>Indicadores para decidir melhor</li>
+              </ul>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="solution-section" id="recursos">
-        <div class="shell">
-          <div class="section-heading centered reveal">
-            <p class="eyebrow">A solução</p>
-            <h2>Um painel simples para controlar o que faz sua loja vender melhor.</h2>
-            <p>O ESTOQ foi desenhado para ser rápido no balcão e claro para a gestão.</p>
+      <section class="section benefits">
+        <div class="container">
+          <div class="section-center reveal">
+            <span class="eyebrow">Tudo em um só lugar</span>
+            <h2>O essencial para vender melhor sem complicar a rotina.</h2>
           </div>
-
-          <div class="features-grid">
-            <article class="feature-card reveal">
-              <span>01</span>
-              <h3>Estoque inteligente</h3>
-              <p>Entradas, saídas, ajustes, estoque mínimo, validade e histórico por produto.</p>
-            </article>
-            <article class="feature-card reveal">
-              <span>02</span>
-              <h3>Venda rápida</h3>
-              <p>Venda com carrinho, cliente, vendedor, forma de pagamento e baixa automática.</p>
-            </article>
-            <article class="feature-card reveal">
-              <span>03</span>
-              <h3>Fluxo de caixa</h3>
-              <p>Entradas, despesas, saldo diário e filtros para acompanhar o dinheiro da loja.</p>
-            </article>
-            <article class="feature-card reveal">
-              <span>04</span>
-              <h3>Clientes e fornecedores</h3>
-              <p>Cadastros organizados, dados de contato e histórico para consultar rápido.</p>
-            </article>
-            <article class="feature-card reveal">
-              <span>05</span>
-              <h3>Relatórios claros</h3>
-              <p>Indicadores de vendas, estoque baixo, caixa, movimentações e desempenho.</p>
-            </article>
-            <article class="feature-card reveal">
-              <span>06</span>
-              <h3>Leitor de código</h3>
-              <p>QR Code e código de barras para agilizar cadastro, venda e entrada de estoque.</p>
-            </article>
+          <div class="benefit-grid">
+            <article class="benefit-card reveal"><span>↔</span><h3>Estoque automático</h3><p>Entradas, saídas e vendas atualizam a quantidade sem retrabalho.</p></article>
+            <article class="benefit-card reveal"><span>▣</span><h3>Leitor de código</h3><p>Use QR Code ou código de barras para buscar produtos com rapidez.</p></article>
+            <article class="benefit-card reveal"><span>●</span><h3>Venda rápida</h3><p>Monte o carrinho, escolha pagamento e finalize em poucos passos.</p></article>
+            <article class="benefit-card reveal"><span>R$</span><h3>Caixa claro</h3><p>Acompanhe entradas, saídas, saldo diário e formas de pagamento.</p></article>
+            <article class="benefit-card reveal"><span>↗</span><h3>Relatórios gerenciais</h3><p>Veja produtos vendidos, ticket médio, comissão e desempenho.</p></article>
+            <article class="benefit-card reveal"><span>✓</span><h3>Simples para equipe</h3><p>Permissões por cargo para proprietário, gerente, caixa e vendedor.</p></article>
           </div>
         </div>
       </section>
 
-      <section class="demo-section" id="demonstracao">
-        <div class="shell demo-grid">
-          <div class="demo-copy reveal">
-            <p class="eyebrow">Demonstração</p>
-            <h2>O dono entende a loja em segundos. A equipe vende sem complicar.</h2>
-            <p>
-              A primeira tela mostra o essencial: vendas do dia, saldo, produtos críticos, movimentações
-              recentes e atalhos para vender, cadastrar produto, movimentar estoque e conferir caixa.
-            </p>
+      <section id="demo" class="section demo-section section-dark">
+        <div class="container demo-grid">
+          <div class="section-copy reveal">
+            <span class="eyebrow">Demonstração visual</span>
+            <h2>Um painel pensado para quem precisa agir rápido.</h2>
+            <p>O ESTOQ mostra o que importa: vendas do dia, estoque crítico, caixa, clientes, fornecedores e movimentações recentes.</p>
+            <a class="button primary" href="/#/register?plan=profissional">Testar grátis por 15 dias</a>
           </div>
-
           <div class="demo-board reveal">
-            <aside>
-              <img src="/assets/img/estoq-mark.svg" width="46" height="46" loading="lazy" alt="" />
-              <strong>ESTOQ</strong>
-              <span>Início</span>
-              <span>Vender</span>
-              <span>Produtos</span>
-              <span>Estoque</span>
-              <span>Caixa</span>
-            </aside>
-            <main>
-              <div class="demo-hero">
-                <small>Hoje</small>
-                <strong>Controle rápido para o dia render mais.</strong>
-              </div>
-              <div class="demo-cards">
-                <article><span>Vendas</span><b>R$ 1.260</b></article>
-                <article><span>Saldo</span><b>R$ 980</b></article>
-                <article><span>Alertas</span><b>8</b></article>
-              </div>
-              <div class="demo-line"><span>Venda #1482</span><b>R$ 189,00</b></div>
-              <div class="demo-line"><span>Entrada de estoque</span><b>+35 un.</b></div>
-              <div class="demo-line"><span>Produto próximo do vencimento</span><b>7 dias</b></div>
-            </main>
+            <article><small>Vendas do mês</small><strong>R$ 38.420</strong><span></span></article>
+            <article><small>Produtos em alerta</small><strong>12</strong><span></span></article>
+            <article><small>Contas a receber</small><strong>R$ 1.850</strong><span></span></article>
+            <article class="wide"><small>Produtos mais vendidos</small><p>Arroz 5kg</p><p>Café 500g</p><p>Ração 10kg</p></article>
+            <article class="wide"><small>Fluxo de caixa</small><div class="line-chart"></div></article>
           </div>
         </div>
       </section>
 
-      <section class="audience-section">
-        <div class="shell">
-          <div class="section-heading centered reveal">
-            <p class="eyebrow">Para quem é</p>
-            <h2>Feito para comércios que precisam vender, repor e conferir sem se perder.</h2>
+      <section class="section audience">
+        <div class="container">
+          <div class="section-center reveal">
+            <span class="eyebrow">Para quem é</span>
+            <h2>Feito para comércios que precisam de controle sem burocracia.</h2>
           </div>
           <div class="audience-grid reveal">
-            <article>Mercados</article>
-            <article>Mercearias</article>
-            <article>Agropecuárias</article>
-            <article>Distribuidoras</article>
-            <article>Adegas</article>
-            <article>Lojas de bairro</article>
+            <span>Mercados</span>
+            <span>Mercearias</span>
+            <span>Agropecuárias</span>
+            <span>Adegas</span>
+            <span>Distribuidoras</span>
+            <span>Lojas de bairro</span>
           </div>
         </div>
       </section>
 
-      <section class="pricing-section" id="planos">
-        <div class="shell">
-          <div class="section-heading centered pricing-heading reveal">
-            <p class="eyebrow">Planos</p>
+      <section id="planos" class="section pricing section-dark">
+        <div class="container">
+          <div class="section-center reveal">
+            <span class="eyebrow">Planos</span>
             <h2>Escolha o controle ideal para sua loja.</h2>
-            <p>Todos começam com 15 dias grátis. Os planos são cumulativos: cada opção adiciona mais recursos ao plano anterior.</p>
+            <p>Todos os planos incluem 15 dias grátis para você testar o ESTOQ com calma.</p>
           </div>
-
           <div class="pricing-grid">
             <article class="price-card reveal">
-              <div class="plan-top">
-                <span>Para começar</span>
-                <h3>Essencial</h3>
-                <p>Base simples para organizar estoque, vendas, caixa e clientes.</p>
-              </div>
+              <span class="plan-kicker">Base para começar</span>
+              <h3>Essencial</h3>
+              <p>Controle simples e organizado para a rotina da loja.</p>
               <div class="price">R$ 99,90<span>/mês</span></div>
-              <div class="limits">
-                <b>150 produtos</b>
-                <b>2 usuários</b>
-                <b>1 empresa</b>
+              <ul>
+                <li>Controle de estoque</li>
+                <li>Vendas, caixa e clientes</li>
+                <li>Leitor de código</li>
+                <li>Até 150 produtos</li>
+                <li>Até 2 usuários</li>
+                <li>1 empresa</li>
+              </ul>
+              <div class="trial-box">
+                <strong>15 dias grátis</strong>
+                <span>Depois, R$ 99,90 por mês</span>
               </div>
-              <div class="includes">
-                <strong>Contém</strong>
-                <ul>
-                  <li>Controle de estoque</li>
-                  <li>Vendas rápidas</li>
-                  <li>Caixa do dia</li>
-                  <li>Clientes</li>
-                  <li>Leitor de código</li>
-                </ul>
-              </div>
-              <div class="checkout-panel">
-                <span>15 dias grátis</span>
-                <stripe-buy-button
-                  buy-button-id="buy_btn_1Tdi5b61omjocoJfjz5vyBXW"
-                  publishable-key="pk_live_51TdFuw61omjocoJf63QDnoBXhKqsxyh49ab6rgjqGW1l5x1VaI7ttjOHDicnfcjWdLQIzu9bAM28zGnLsLRLj5BS00Gf7caLjX"
-                ></stripe-buy-button>
-              </div>
+              <a class="button plan-button" href="/#/register?plan=essencial" data-plan="essencial">Iniciar avaliação</a>
             </article>
 
             <article class="price-card featured reveal">
-              <div class="featured-badge">Mais escolhido</div>
-              <div class="plan-top">
-                <span>Melhor custo-benefício</span>
-                <h3>Profissional</h3>
-                <p>Para lojas que vendem mais e precisam acompanhar fornecedores, fiado e relatórios.</p>
-              </div>
+              <span class="badge">Mais escolhido</span>
+              <span class="plan-kicker">Tudo do Essencial +</span>
+              <h3>Profissional</h3>
+              <p>Para lojas que vendem mais e precisam de relatórios e fornecedores.</p>
               <div class="price">R$ 129,90<span>/mês</span></div>
-              <div class="limits">
-                <b>300 produtos</b>
-                <b>5 usuários</b>
-                <b>1 empresa</b>
+              <ul>
+                <li>Até 300 produtos</li>
+                <li>Até 5 usuários</li>
+                <li>Fiado e contas a receber</li>
+                <li>Fornecedores</li>
+                <li>Relatórios gerenciais</li>
+                <li>Nota Fiscal em breve</li>
+              </ul>
+              <div class="trial-box">
+                <strong>15 dias grátis</strong>
+                <span>Depois, R$ 129,90 por mês</span>
               </div>
-              <div class="includes strong">
-                <strong>Tudo do Essencial +</strong>
-                <ul>
-                  <li>Fiado e contas a receber</li>
-                  <li>Fornecedores</li>
-                  <li>Relatórios gerenciais</li>
-                  <li>Mais produtos e usuários</li>
-                  <li>Nota Fiscal em breve</li>
-                </ul>
-              </div>
-              <div class="checkout-panel">
-                <span>15 dias grátis</span>
-                <stripe-buy-button
-                  buy-button-id="buy_btn_1Te0sN61omjocoJfaAesUGSb"
-                  publishable-key="pk_live_51TdFuw61omjocoJf63QDnoBXhKqsxyh49ab6rgjqGW1l5x1VaI7ttjOHDicnfcjWdLQIzu9bAM28zGnLsLRLj5BS00Gf7caLjX"
-                ></stripe-buy-button>
-              </div>
+              <a class="button primary plan-button" href="/#/register?plan=profissional" data-plan="profissional">Iniciar avaliação</a>
             </article>
 
             <article class="price-card reveal">
-              <div class="plan-top">
-                <span>Controle completo</span>
-                <h3>Premium</h3>
-                <p>Para operações que querem crescer com múltiplas empresas e recursos avançados.</p>
-              </div>
+              <span class="plan-kicker">Tudo do Profissional +</span>
+              <h3>Premium</h3>
+              <p>Controle completo para empresas que querem crescer com mais liberdade.</p>
               <div class="price">R$ 159,90<span>/mês</span></div>
-              <div class="limits">
-                <b>Ilimitado</b>
-                <b>Múltiplas empresas</b>
-                <b>Prioritário</b>
+              <ul>
+                <li>Produtos ilimitados</li>
+                <li>Usuários ilimitados</li>
+                <li>Múltiplas empresas</li>
+                <li>Auditoria</li>
+                <li>Relatórios avançados</li>
+                <li>Suporte prioritário</li>
+                <li>Recursos futuros</li>
+              </ul>
+              <div class="trial-box">
+                <strong>15 dias grátis</strong>
+                <span>Depois, R$ 159,90 por mês</span>
               </div>
-              <div class="includes">
-                <strong>Tudo do Profissional +</strong>
-                <ul>
-                  <li>Produtos ilimitados</li>
-                  <li>Usuários ilimitados</li>
-                  <li>Múltiplas empresas</li>
-                  <li>Auditoria e relatórios avançados</li>
-                  <li>Recursos futuros incluídos</li>
-                </ul>
-              </div>
-              <div class="checkout-panel">
-                <span>15 dias grátis</span>
-                <stripe-buy-button
-                  buy-button-id="buy_btn_1Te0uK61omjocoJfUl36o8Vq"
-                  publishable-key="pk_live_51TdFuw61omjocoJf63QDnoBXhKqsxyh49ab6rgjqGW1l5x1VaI7ttjOHDicnfcjWdLQIzu9bAM28zGnLsLRLj5BS00Gf7caLjX"
-                ></stripe-buy-button>
-              </div>
+              <a class="button plan-button" href="/#/register?plan=premium" data-plan="premium">Iniciar avaliação</a>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="faq-section">
-        <div class="shell faq-grid">
-          <div class="faq-copy reveal">
-            <p class="eyebrow">Dúvidas frequentes</p>
-            <h2>Perguntas antes de começar</h2>
-            <p>Respostas diretas para testar o ESTOQ com segurança.</p>
+      <section id="faq" class="section faq">
+        <div class="container faq-grid">
+          <div class="section-copy reveal">
+            <span class="eyebrow">Perguntas frequentes</span>
+            <h2>Dúvidas comuns antes de começar.</h2>
+            <p>O ESTOQ foi pensado para ser simples desde o primeiro acesso.</p>
           </div>
-
           <div class="faq-list reveal">
-            <article class="faq-item is-open">
-              <button type="button" aria-expanded="true">O teste grátis libera quais recursos?<span></span></button>
-              <div class="faq-answer"><p>Durante o teste, você conhece os principais recursos Premium para entender todo o potencial do sistema.</p></div>
+            <article class="faq-item">
+              <button type="button">Preciso instalar alguma coisa?<span>+</span></button>
+              <p>Não. O ESTOQ funciona pelo navegador e pode ser usado no celular, tablet ou computador.</p>
             </article>
             <article class="faq-item">
-              <button type="button" aria-expanded="false">Preciso instalar alguma coisa?<span></span></button>
-              <div class="faq-answer"><p>Não. O ESTOQ funciona pelo navegador e pode ser usado no computador, tablet ou celular.</p></div>
+              <button type="button">O teste grátis tem cobrança imediata?<span>+</span></button>
+              <p>Você pode experimentar por 15 dias. Após o período, vale o plano escolhido no cadastro.</p>
             </article>
             <article class="faq-item">
-              <button type="button" aria-expanded="false">O pagamento é seguro?<span></span></button>
-              <div class="faq-answer"><p>Sim. A assinatura é processada em ambiente seguro. O ESTOQ não armazena dados completos de cartão.</p></div>
+              <button type="button">Consigo controlar mais de uma empresa?<span>+</span></button>
+              <p>Sim, no plano Premium você pode trabalhar com múltiplas empresas no mesmo sistema.</p>
             </article>
             <article class="faq-item">
-              <button type="button" aria-expanded="false">Posso cancelar depois?<span></span></button>
-              <div class="faq-answer"><p>Sim. O cancelamento pode ser feito pela área de assinatura da própria conta.</p></div>
+              <button type="button">O ESTOQ emite nota fiscal?<span>+</span></button>
+              <p>A área fiscal está em preparação. Hoje o sistema ajuda a organizar dados e vendas, mas ainda não substitui um emissor fiscal completo.</p>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="final-cta">
-        <div class="shell final-cta-inner reveal">
-          <p class="eyebrow">Comece hoje</p>
-          <h2>Venda com clareza, reponha com segurança e confira o caixa sem dor de cabeça.</h2>
-          <p>Teste o ESTOQ por 15 dias e veja sua loja com mais controle desde o primeiro atendimento.</p>
-          <a class="button button-primary" href="#planos">Começar teste grátis</a>
+      <section class="final-cta section-dark">
+        <div class="container reveal">
+          <span class="eyebrow">Comece hoje</span>
+          <h2>Deixe sua loja pronta para vender com mais controle.</h2>
+          <p>Teste o ESTOQ por 15 dias e veja, na prática, onde seu estoque, caixa e vendas precisam de atenção.</p>
+          <a class="button primary" href="/#/register?plan=profissional">Começar teste grátis</a>
         </div>
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="shell footer-inner">
+    <footer class="site-footer">
+      <div class="container footer-grid">
         <div>
-          <a class="brand footer-brand" href="#top" aria-label="ESTOQ">
-            <img class="brand-logo" src="/assets/img/estoq-mark.svg" width="52" height="52" loading="lazy" alt="ESTOQ" />
+          <a class="brand" href="#topo">
+            <img src="/assets/img/estoq-mark.svg" alt="" />
             <span>ESTOQ</span>
           </a>
-          <p>Controle simples, gestão inteligente e rotina mais organizada para pequenos negócios.</p>
+          <p>Estoque simples. Gestão inteligente.</p>
         </div>
-        <nav class="footer-links" aria-label="Links legais">
-          <a href="/landing/termos.html">Termos</a>
-          <a href="/landing/privacidade.html">Privacidade</a>
-          <a href="/landing/reembolso.html">Reembolso</a>
-          <a href="/landing/contato.html">Contato</a>
+        <nav aria-label="Links legais">
+          <a href="/termos">Termos</a>
+          <a href="/privacidade">Privacidade</a>
+          <a href="/reembolso">Reembolso</a>
+          <a href="/contato">Contato</a>
         </nav>
       </div>
     </footer>
 
-    <script src="/landing/script.js"></script>
+    <script src="/landing/script.js" defer></script>
   </body>
 </html>

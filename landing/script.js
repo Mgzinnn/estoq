@@ -1,166 +1,83 @@
-const menuButton = document.querySelector(".menu-button");
-const navLinks = document.querySelector("[data-nav-links]");
-const menuOverlay = document.querySelector("[data-menu-overlay]");
-const siteHeader = document.querySelector(".site-header");
-const navItems = document.querySelectorAll(".nav-links a[href^='#']");
-const sections = [...navItems]
-  .map((item) => document.querySelector(item.getAttribute("href")))
-  .filter(Boolean);
-const pricingSection = document.querySelector("#planos");
-
-let stripeBuyButtonLoading = false;
-
-const loadStripeBuyButton = () => {
-  if (stripeBuyButtonLoading || window.customElements?.get("stripe-buy-button")) {
-    return;
-  }
-
-  stripeBuyButtonLoading = true;
-  const script = document.createElement("script");
-  script.src = "https://js.stripe.com/v3/buy-button.js";
-  script.async = true;
-  document.head.appendChild(script);
-};
-
-const closeMenu = () => {
-  document.body.classList.remove("menu-open");
-  navLinks?.classList.remove("is-open");
-  menuButton?.classList.remove("is-open");
-  menuOverlay?.classList.remove("is-open");
-  menuButton?.setAttribute("aria-expanded", "false");
-};
-
-const openMenu = () => {
-  document.body.classList.add("menu-open");
-  navLinks?.classList.add("is-open");
-  menuButton?.classList.add("is-open");
-  menuOverlay?.classList.add("is-open");
-  menuButton?.setAttribute("aria-expanded", "true");
-};
-
-document.querySelectorAll("a[href='#planos']").forEach((link) => {
-  link.addEventListener("click", loadStripeBuyButton);
-});
-
-const setScrolledHeader = () => {
-  siteHeader?.classList.toggle("is-scrolled", window.scrollY > 12);
-};
-
-const setActiveLink = () => {
-  let currentId = sections[0]?.id;
-
-  sections.forEach((section) => {
-    const top = section.getBoundingClientRect().top;
-
-    if (top <= 130) {
-      currentId = section.id;
-    }
-  });
-
-  navItems.forEach((item) => {
-    item.classList.toggle("is-active", item.getAttribute("href") === `#${currentId}`);
-  });
-};
-
-if (menuButton && navLinks) {
-  menuButton.addEventListener("click", () => {
-    const isOpen = navLinks.classList.contains("is-open");
-    isOpen ? closeMenu() : openMenu();
-  });
-
-  navLinks.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      if (link.getAttribute("href") === "#planos") {
-        loadStripeBuyButton();
-      }
-
-      closeMenu();
-    });
-  });
-}
-
-menuOverlay?.addEventListener("click", closeMenu);
-
-document.querySelectorAll(".faq-item button").forEach((button) => {
-  button.addEventListener("click", () => {
-    const item = button.closest(".faq-item");
-    const isOpen = item?.classList.contains("is-open");
-
-    document.querySelectorAll(".faq-item").forEach((faqItem) => {
-      faqItem.classList.remove("is-open");
-      faqItem.querySelector("button")?.setAttribute("aria-expanded", "false");
-    });
-
-    if (!isOpen && item) {
-      item.classList.add("is-open");
-      button.setAttribute("aria-expanded", "true");
-    }
-  });
-});
-
+const header = document.querySelector("[data-header]");
+const menuButton = document.querySelector(".menu-toggle");
+const nav = document.querySelector(".site-nav");
+const navLinks = document.querySelectorAll(".site-nav a");
 const revealItems = document.querySelectorAll(".reveal");
+const faqItems = document.querySelectorAll(".faq-item");
 
-if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
+function closeMenu() {
+  document.body.classList.remove("menu-open");
+  nav?.classList.remove("open");
+  menuButton?.setAttribute("aria-expanded", "false");
+}
+
+menuButton?.addEventListener("click", () => {
+  const isOpen = nav?.classList.toggle("open");
+  document.body.classList.toggle("menu-open", Boolean(isOpen));
+  menuButton.setAttribute("aria-expanded", String(Boolean(isOpen)));
+});
+
+navLinks.forEach((link) => {
+  link.addEventListener("click", () => closeMenu());
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeMenu();
+});
+
+window.addEventListener("scroll", () => {
+  header?.classList.toggle("scrolled", window.scrollY > 12);
+}, { passive: true });
+
+const revealObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          revealObserver.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("visible");
+        revealObserver.unobserve(entry.target);
       });
-    },
-    { threshold: 0.14 }
-  );
+    }, { threshold: 0.14 })
+  : null;
 
-  revealItems.forEach((item) => revealObserver.observe(item));
-
-  if (pricingSection) {
-    const billingObserver = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          loadStripeBuyButton();
-          billingObserver.disconnect();
-        }
-      },
-      { rootMargin: "600px 0px" }
-    );
-
-    billingObserver.observe(pricingSection);
-  }
-} else {
-  revealItems.forEach((item) => item.classList.add("is-visible"));
-  loadStripeBuyButton();
-}
-
-if (window.location.hash === "#planos") {
-  loadStripeBuyButton();
-}
-
-window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    closeMenu();
+revealItems.forEach((item) => {
+  if (revealObserver) {
+    revealObserver.observe(item);
+  } else {
+    item.classList.add("visible");
   }
 });
 
-let scrollTicking = false;
+faqItems.forEach((item, index) => {
+  const button = item.querySelector("button");
+  if (index === 0) item.classList.add("open");
 
-window.addEventListener(
-  "scroll",
-  () => {
-    if (scrollTicking) {
-      return;
+  button?.addEventListener("click", () => {
+    const isOpen = item.classList.contains("open");
+    faqItems.forEach((faq) => faq.classList.remove("open"));
+    if (!isOpen) item.classList.add("open");
+  });
+});
+
+document.querySelectorAll("[data-plan]").forEach((button) => {
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem("estoq_landing_selected_plan", button.dataset.plan || "");
+    } catch {
+      // O cadastro tambem recebe o plano pela URL; o armazenamento local e apenas apoio.
     }
+  });
+});
 
-    scrollTicking = true;
-    window.requestAnimationFrame(() => {
-      setScrolledHeader();
-      setActiveLink();
-      scrollTicking = false;
-    });
-  },
-  { passive: true }
-);
+const sections = [...document.querySelectorAll("main section[id]")];
+const activeObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach((link) => {
+          link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
+        });
+      });
+    }, { rootMargin: "-42% 0px -52% 0px" })
+  : null;
 
-setScrolledHeader();
-setActiveLink();
+sections.forEach((section) => activeObserver?.observe(section));

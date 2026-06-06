@@ -23,10 +23,9 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
             return str(ROUTE_FILES[parsed_path])
 
         if parsed_path.startswith("/landing/"):
-            relative = parsed_path.removeprefix("/landing/")
-            return str(ROOT / "landing" / relative)
+            return str(ROOT / parsed_path.lstrip("/"))
 
-        if "." not in Path(parsed_path).name and not parsed_path.startswith(("/assets/", "/legal/", "/landing/")):
+        if "." not in Path(parsed_path).name and not parsed_path.startswith(("/assets/", "/landing/", "/legal/")):
             return str(ROOT / "index.html")
 
         return super().translate_path(path)

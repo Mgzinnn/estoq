@@ -3,10 +3,6 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/landing",
-      "destination": "/landing/index.html"
-    },
-    {
       "source": "/termos",
       "destination": "/legal/terms.html"
     },
@@ -21,6 +17,10 @@
     {
       "source": "/contato",
       "destination": "/legal/contact.html"
+    },
+    {
+      "source": "/landing",
+      "destination": "/landing/index.html"
     },
     {
       "source": "/((?!assets/|landing/|legal/|favicon.ico|.*\\..*).*)",
