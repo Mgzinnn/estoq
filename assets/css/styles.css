@@ -4171,3 +4171,442 @@ summary {
     box-shadow: none;
   }
 }
+/* =========================================================
+   ESTOQ - AJUSTE PREMIUM DE ESCALA DO SAAS
+   Cole este bloco no FINAL do CSS principal do SaaS
+   ========================================================= */
+
+/* BASE GERAL */
+body {
+  font-size: 17px;
+}
+
+/* ÁREA PRINCIPAL MAIS AMPLA */
+.content {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 clamp(1.5rem, 2.4vw, 3.5rem) 2rem !important;
+}
+
+/* DESKTOP */
+@media (min-width: 960px) {
+  .app-shell {
+    grid-template-columns: 18.5rem minmax(0, 1fr) !important;
+  }
+
+  .sidebar {
+    width: 18.5rem !important;
+  }
+
+  .main-area {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .content {
+    padding-inline: clamp(2rem, 2.8vw, 4rem) !important;
+  }
+}
+
+/* TELAS GRANDES */
+@media (min-width: 1440px) {
+  body {
+    font-size: 18px !important;
+  }
+
+  .app-shell {
+    grid-template-columns: 19.5rem minmax(0, 1fr) !important;
+  }
+
+  .content {
+    width: 100% !important;
+    max-width: none !important;
+    padding-inline: clamp(2.8rem, 3vw, 5rem) !important;
+  }
+}
+
+/* TELAS MUITO GRANDES */
+@media (min-width: 1800px) {
+  body {
+    font-size: 19px !important;
+  }
+
+  .app-shell {
+    grid-template-columns: 20rem minmax(0, 1fr) !important;
+  }
+
+  .content {
+    padding-inline: clamp(3.5rem, 3.2vw, 6rem) !important;
+  }
+}
+
+/* TOPBAR MAIS PROFISSIONAL */
+.topbar {
+  min-height: 5.2rem !important;
+  padding: 1.15rem clamp(1.5rem, 2vw, 2.5rem) !important;
+}
+
+.topbar h1 {
+  font-size: clamp(1.6rem, 1.5vw, 2.15rem) !important;
+}
+
+.eyebrow {
+  font-size: 0.82rem !important;
+}
+
+/* SIDEBAR */
+.sidebar {
+  padding: 1.25rem !important;
+}
+
+.brand strong {
+  font-size: 1.05rem !important;
+}
+
+.brand span {
+  font-size: 0.9rem !important;
+}
+
+.nav-link {
+  min-height: 3.35rem !important;
+  padding: 0.85rem 1rem !important;
+  font-size: 0.92rem !important;
+  border-radius: 12px !important;
+}
+
+/* HERO DO DASHBOARD */
+.hero-band {
+  min-height: clamp(20rem, 24vw, 28rem) !important;
+  padding: clamp(2.4rem, 3.2vw, 4.5rem) !important;
+  border-radius: 18px !important;
+}
+
+.hero-band h2 {
+  max-width: 18ch !important;
+  font-size: clamp(4rem, 5.4vw, 7rem) !important;
+  line-height: 0.96 !important;
+  letter-spacing: -0.04em !important;
+}
+
+.hero-band p {
+  max-width: 60rem !important;
+  font-size: clamp(1.05rem, 1.15vw, 1.35rem) !important;
+}
+
+.message-ticker {
+  width: min(100%, 82rem) !important;
+  min-height: 4.4rem !important;
+  padding: 1.15rem 1.35rem !important;
+  font-size: 1rem !important;
+}
+
+/* PAINÉIS E CARDS */
+.panel,
+.chart-card,
+.form-panel,
+.metric-card {
+  border-radius: 16px !important;
+  box-shadow: 0 18px 50px rgba(17, 35, 22, 0.08) !important;
+}
+
+.panel,
+.chart-card,
+.form-panel {
+  padding: clamp(1.4rem, 1.6vw, 2.2rem) !important;
+}
+
+.section-head h2,
+.panel h2 {
+  font-size: clamp(1.35rem, 1.4vw, 1.9rem) !important;
+}
+
+.section-head {
+  margin-bottom: 1.25rem !important;
+}
+
+/* MÉTRICAS DO DASHBOARD */
+.metrics-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: clamp(1rem, 1.25vw, 1.5rem) !important;
+}
+
+.metric-card {
+  min-height: clamp(12rem, 12vw, 15rem) !important;
+  padding: clamp(1.4rem, 1.7vw, 2.2rem) !important;
+}
+
+.metric-card span,
+.metric-card small {
+  font-size: 0.95rem !important;
+}
+
+.metric-card strong {
+  margin-top: 1.15rem !important;
+  font-size: clamp(2.3rem, 2.8vw, 3.8rem) !important;
+}
+
+/* AÇÕES RÁPIDAS */
+.quick-actions-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: clamp(1rem, 1.25vw, 1.5rem) !important;
+}
+
+.quick-action {
+  min-height: 6.6rem !important;
+  padding: 1.25rem !important;
+  border-radius: 16px !important;
+}
+
+.quick-action > .icon {
+  width: 3rem !important;
+  height: 3rem !important;
+}
+
+.quick-action strong {
+  font-size: 1.05rem !important;
+}
+
+/* DASHBOARD COLUNAS */
+.dashboard-columns {
+  grid-template-columns: minmax(0, 1.8fr) minmax(24rem, 0.8fr) !important;
+  gap: clamp(1rem, 1.4vw, 1.75rem) !important;
+}
+
+/* ONBOARDING / GUIA */
+.onboarding-panel {
+  padding: clamp(1.25rem, 1.6vw, 2rem) !important;
+  border-radius: 16px !important;
+}
+
+.setup-step {
+  padding: 1rem 1.15rem !important;
+  border-radius: 14px !important;
+}
+
+.setup-step strong {
+  font-size: 1rem !important;
+}
+
+/* TABELAS */
+.table-wrap {
+  border-radius: 14px !important;
+}
+
+table {
+  font-size: 0.95rem !important;
+}
+
+th,
+td {
+  padding: 1rem 1.1rem !important;
+}
+
+/* FORMULÁRIOS */
+input,
+select,
+textarea,
+.search-input {
+  min-height: 3.25rem !important;
+  padding: 0.85rem 1rem !important;
+  font-size: 1rem !important;
+  border-radius: 12px !important;
+}
+
+label {
+  font-size: 0.92rem !important;
+}
+
+/* BOTÕES */
+.button {
+  min-height: 3.25rem !important;
+  padding: 0.85rem 1.15rem !important;
+  font-size: 0.98rem !important;
+  border-radius: 12px !important;
+}
+
+.icon-button {
+  width: 3rem !important;
+  height: 3rem !important;
+  border-radius: 12px !important;
+}
+
+/* PRODUTOS / CLIENTES / CARDS */
+.cards-grid,
+.product-grid {
+  gap: 1rem !important;
+}
+
+.product-card,
+.customer-card,
+.mini-card,
+.list-row {
+  padding: 1.25rem !important;
+  border-radius: 14px !important;
+}
+
+.product-card h3,
+.customer-card h3 {
+  font-size: 1.15rem !important;
+}
+
+.product-meta strong {
+  font-size: 1.45rem !important;
+}
+
+/* VENDAS */
+.sale-layout {
+  grid-template-columns: minmax(0, 1.2fr) minmax(26rem, 0.8fr) !important;
+  gap: clamp(1.2rem, 1.6vw, 2rem) !important;
+}
+
+.sale-total {
+  padding: 1.35rem !important;
+  border-radius: 16px !important;
+}
+
+.sale-total strong {
+  font-size: clamp(2rem, 2vw, 2.8rem) !important;
+}
+
+/* CAIXA */
+.cash-layout {
+  grid-template-columns: minmax(0, 1.35fr) minmax(26rem, 0.75fr) !important;
+  gap: clamp(1.2rem, 1.6vw, 2rem) !important;
+}
+
+/* ASSINATURA */
+.subscription-page {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.subscription-hero {
+  padding: clamp(1.5rem, 2vw, 2.4rem) !important;
+  border-radius: 16px !important;
+}
+
+.subscription-hero h2 {
+  font-size: clamp(2rem, 2.6vw, 3.4rem) !important;
+}
+
+.subscription-grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(26rem, 0.65fr) !important;
+}
+
+.subscription-plans {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 1.25rem !important;
+}
+
+.subscription-plan {
+  padding: 1.35rem !important;
+  border-radius: 16px !important;
+}
+
+.subscription-plan h3 {
+  font-size: 1.35rem !important;
+}
+
+.subscription-plan strong {
+  font-size: 1.8rem !important;
+}
+
+/* RELATÓRIOS */
+.report-grid,
+.reports-grid {
+  gap: 1.25rem !important;
+}
+
+.chart-card {
+  min-height: 18rem !important;
+}
+
+.bar-chart {
+  height: 18rem !important;
+}
+
+/* CONFIGURAÇÕES */
+.settings-layout {
+  width: 100% !important;
+  max-width: none !important;
+  gap: 1.25rem !important;
+}
+
+.settings-card.panel,
+.settings-card.form-panel {
+  padding: 1.35rem !important;
+}
+
+/* MOBILE E TABLET: NÃO QUEBRAR */
+@media (max-width: 959px) {
+  body {
+    font-size: 16px !important;
+  }
+
+  .content {
+    width: 100% !important;
+    padding: 0 1rem 6.5rem !important;
+  }
+
+  .topbar {
+    min-height: 4.5rem !important;
+    padding: 0.9rem 1rem !important;
+  }
+
+  .hero-band {
+    min-height: auto !important;
+    padding: 1.4rem !important;
+  }
+
+  .hero-band h2 {
+    font-size: clamp(2.2rem, 10vw, 3.6rem) !important;
+  }
+
+  .metrics-grid,
+  .quick-actions-grid,
+  .dashboard-columns,
+  .sale-layout,
+  .cash-layout,
+  .subscription-grid,
+  .subscription-plans {
+    grid-template-columns: 1fr !important;
+  }
+
+  .metric-card {
+    min-height: 9rem !important;
+  }
+
+  .metric-card strong {
+    font-size: 2.2rem !important;
+  }
+
+  .panel,
+  .chart-card,
+  .form-panel {
+    padding: 1rem !important;
+  }
+
+  table {
+    min-width: 42rem;
+  }
+}
+
+/* CELULAR PEQUENO */
+@media (max-width: 430px) {
+  .content {
+    padding-inline: 0.85rem !important;
+  }
+
+  .hero-band h2 {
+    font-size: 2.35rem !important;
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  .topbar h1 {
+    font-size: 1.25rem !important;
+  }
+}
