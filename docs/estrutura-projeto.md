@@ -1,22 +1,22 @@
 # Estrutura do projeto ESTOQ
 
-Este repositório mantém o SaaS principal, a estrutura Supabase, páginas legais, testes e documentação em um único projeto.
+Este repositório mantém o SaaS principal, a landing comercial, a estrutura Supabase, páginas legais, testes e documentação técnica em um único projeto.
 
 ## Estrutura atual
 
 ```text
 estoq/
-  landing/               # Landing Page comercial do ESTOQ
   assets/                # Aplicação principal do SaaS
     css/
     img/
     js/
     vendor/
 
+  landing/               # Landing Page comercial do ESTOQ
   legal/                 # Páginas legais usadas por rotas curtas
   supabase/              # Banco, migrations e Edge Functions
   tests/                 # Testes e validações de produção
-  docs/                  # Documentação técnica e auditorias
+  docs/                  # Documentação técnica
 
   index.html             # Entrada do app principal
   manifest.webmanifest   # PWA do app
@@ -35,24 +35,17 @@ estoq/
 /contato           -> Página de contato
 ```
 
-## Por que manter um único repositório
+## O que deve permanecer junto
 
-Neste momento, um único repositório é a melhor opção porque:
+Por enquanto, um único repositório ainda é a opção mais simples e segura para o ESTOQ porque mantém app, landing, Supabase, Stripe, páginas legais e testes no mesmo histórico.
 
-- simplifica o controle de versão;
-- facilita o deploy na Vercel;
-- mantém frontend, Supabase e documentação juntos;
-- reduz risco de perder arquivos importantes;
-- é mais simples para uma equipe pequena.
-
-## Próxima evolução recomendada
-
-Quando o app crescer, a estrutura ideal será:
+Quando o produto crescer e tiver mais pessoas trabalhando nele, a próxima evolução recomendada será separar em uma estrutura parecida com:
 
 ```text
 estoq/
   apps/
     web/                 # App principal
+    landing/             # Site comercial
 
   packages/
     shared/              # Planos, permissões, formatadores e constantes
@@ -62,5 +55,3 @@ estoq/
   docs/
   tools/
 ```
-
-Novas páginas públicas podem ser criadas em etapa própria, com domínio, deploy e fluxo de compra bem definidos.
