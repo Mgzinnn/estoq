@@ -3,27 +3,7 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/termos",
-      "destination": "/legal/terms.html"
-    },
-    {
-      "source": "/privacidade",
-      "destination": "/legal/privacy.html"
-    },
-    {
-      "source": "/reembolso",
-      "destination": "/legal/refund.html"
-    },
-    {
-      "source": "/contato",
-      "destination": "/legal/contact.html"
-    },
-    {
-      "source": "/landing",
-      "destination": "/landing/index.html"
-    },
-    {
-      "source": "/((?!assets/|landing/|legal/|favicon.ico|.*\\..*).*)",
+      "source": "/((?!assets/|favicon.ico|manifest.webmanifest|.*\\..*).*)",
       "destination": "/index.html"
     }
   ],

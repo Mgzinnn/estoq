@@ -1,11 +1,11 @@
-# Dependencias e caches
+# Dependências e caches
 .git/
 .git-store/
 node_modules/
 __pycache__/
 *.pyc
 
-# Perfis temporarios de navegador usados em testes locais
+# Perfis temporários de navegador usados em testes locais
 .chrome-test-profile/
 .chrome-test-profile2/
 
