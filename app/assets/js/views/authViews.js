@@ -109,7 +109,7 @@ function authCard(mode) {
             ? ""
             : `
               <div class="auth-alert">
-                Informe a URL e a chave pública do Supabase em assets/js/supabaseConfig.js.
+                Informe a URL e a chave pública do Supabase em app/assets/js/supabaseConfig.js.
               </div>
             `
         }

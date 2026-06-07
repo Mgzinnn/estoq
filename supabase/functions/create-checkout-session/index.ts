@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14?target=denonext";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { priceIdForPlan, requiredEnv, siteUrl, supabasePublishableKey } from "../_shared/env.ts";
+import { appUrl, priceIdForPlan, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 const TRIAL_DAYS = Number(Deno.env.get("STRIPE_TRIAL_DAYS") || 15);
@@ -177,13 +177,13 @@ Deno.serve(async (request) => {
     if (company.stripe_subscription_id && ["active", "trial", "past_due"].includes(company.subscription_status || "")) {
       const portalSession = await stripe.billingPortal.sessions.create({
         customer: customerId,
-        return_url: `${siteUrl(request)}/#/subscription`,
+        return_url: `${appUrl(request)}/#/subscription`,
       });
 
       return jsonResponse({ url: portalSession.url, portal: true });
     }
 
-    const baseUrl = siteUrl(request);
+    const baseUrl = appUrl(request);
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer: customerId,

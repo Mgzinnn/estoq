@@ -55,6 +55,11 @@ export function siteUrl(request: Request) {
   return (configured || origin || "https://estoq-oxkw.vercel.app").replace(/\/$/, "");
 }
 
+export function appUrl(request: Request) {
+  const baseUrl = siteUrl(request);
+  return baseUrl.endsWith("/app") ? baseUrl : `${baseUrl}/app`;
+}
+
 export function priceIdForPlan(plan: string) {
   const priceEnv = planPriceEnv[plan];
   return priceEnv ? Deno.env.get(priceEnv) || "" : "";

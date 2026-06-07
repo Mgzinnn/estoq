@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14?target=denonext";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { requiredEnv, siteUrl, supabasePublishableKey } from "../_shared/env.ts";
+import { appUrl, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 
@@ -64,7 +64,7 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: "Esta empresa ainda não possui assinatura ativa para gerenciar." }, 400);
     }
 
-    const baseUrl = siteUrl(request);
+    const baseUrl = appUrl(request);
     let portalSession;
     try {
       portalSession = await stripe.billingPortal.sessions.create({
