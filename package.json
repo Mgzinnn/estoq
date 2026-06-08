@@ -8,7 +8,5 @@
     "check": "node --check app/assets/js/main.js && node --check app/assets/js/auth.js && node --check app/assets/js/router.js && node --check app/assets/js/scanner.js && node --check app/assets/js/views/authViews.js && node --check app/assets/js/views/productsView.js && node --check app/assets/js/views/saleView.js && node --check app/assets/js/views/inventoryView.js && node --check app/assets/js/views/subscriptionView.js && node --check app/assets/js/views/billingResultView.js && node --check app/assets/js/billingApi.js && node --check landing/script.js",
     "test": "npm run check"
   },
-  "dependencies": {
-    "html5-qrcode": "^2.3.8"
-  }
+  "dependencies": {}
 }

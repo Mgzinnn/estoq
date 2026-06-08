@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14?target=denonext";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { planForPriceId, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
+import { normalizePlan, planForPriceId, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 
@@ -93,7 +93,7 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: "Somente o proprietário pode sincronizar a assinatura." }, 403);
     }
 
-    const plan = checkoutSession.metadata?.plan || planForPriceId(priceId);
+    const plan = normalizePlan(planForPriceId(priceId) || checkoutSession.metadata?.selected_plan || checkoutSession.metadata?.plan);
     const payload: Record<string, unknown> = {
       stripe_customer_id: objectId(checkoutSession.customer) || null,
       stripe_subscription_id: subscriptionId || null,

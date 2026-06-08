@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14?target=denonext";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { appUrl, priceIdForPlan, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
+import { appUrl, normalizePlan, priceIdForPlan, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 const TRIAL_DAYS = Number(Deno.env.get("STRIPE_TRIAL_DAYS") || 15);
@@ -18,6 +18,7 @@ async function createStripeCustomer({ user, company, companyId }: { user: { id: 
     metadata: {
       company_id: companyId,
       owner_user_id: user.id,
+      owner_email: user.email || "",
     },
   });
 }
@@ -85,7 +86,8 @@ Deno.serve(async (request) => {
     }
 
     const { plan, companyId: requestedCompanyId } = await request.json();
-    const priceId = priceIdForPlan(plan);
+    const selectedPlan = normalizePlan(plan);
+    const priceId = priceIdForPlan(selectedPlan);
 
     if (!priceId) {
       return jsonResponse({ error: "Plano ou empresa inválidos para assinatura." }, 400);
@@ -195,13 +197,19 @@ Deno.serve(async (request) => {
       locale: "pt-BR",
       metadata: {
         company_id: companyId,
-        plan,
+        owner_user_id: user.id,
+        owner_email: user.email || "",
+        plan: selectedPlan,
+        selected_plan: selectedPlan,
       },
       subscription_data: {
         trial_period_days: TRIAL_DAYS,
         metadata: {
           company_id: companyId,
-          plan,
+          owner_user_id: user.id,
+          owner_email: user.email || "",
+          plan: selectedPlan,
+          selected_plan: selectedPlan,
         },
       },
     });
@@ -209,6 +217,7 @@ Deno.serve(async (request) => {
     await supabaseUser
       .from("companies")
       .update({
+        plan: selectedPlan,
         stripe_checkout_session_id: session.id,
         stripe_price_id: priceId,
         updated_at: new Date().toISOString(),

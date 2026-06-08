@@ -27,3 +27,6 @@ Thumbs.db
 # Builds locais
 dist/
 build/
+
+# Estado local da CLI do Supabase
+supabase/.temp/

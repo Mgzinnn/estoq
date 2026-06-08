@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14?target=denonext";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { jsonResponse } from "../_shared/cors.ts";
-import { env, planForPriceId, requiredEnv, supabaseAdminKey } from "../_shared/env.ts";
+import { env, normalizePlan, planForPriceId, requiredEnv, supabaseAdminKey } from "../_shared/env.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 
@@ -133,10 +133,6 @@ async function upsertPendingSubscription(params: {
   if (error) throw error;
 }
 
-function safePlan(value?: string | null) {
-  return value === "starter" || value === "professional" || value === "premium" ? value : "professional";
-}
-
 function ownerNameFromStripe(name?: string | null, email?: string | null) {
   const trimmedName = String(name || "").trim();
   if (trimmedName) return trimmedName;
@@ -221,7 +217,7 @@ async function ensureCompanyFromStripePurchase(params: {
   if (claimedCompanyId) return claimedCompanyId;
 
   const ownerName = ownerNameFromStripe(params.customerName, customerEmail);
-  const plan = safePlan(params.plan || planForPriceId(params.stripePriceId || ""));
+  const plan = normalizePlan(planForPriceId(params.stripePriceId || "") || params.plan);
   const subscriptionStatus = params.subscriptionStatus || "active";
   const companyPayload: Record<string, unknown> = {
     owner_name: ownerName,
@@ -295,7 +291,7 @@ async function ensureCompanyFromStripePurchase(params: {
 async function savePendingFromSubscription(subscription: Stripe.Subscription, eventPayload: unknown, checkoutSessionId = "") {
   const priceId = subscription.items?.data?.[0]?.price?.id || "";
   const customer = await customerSnapshot(subscription.customer);
-  const plan = subscription.metadata?.plan || planForPriceId(priceId);
+  const plan = normalizePlan(planForPriceId(priceId) || subscription.metadata?.selected_plan || subscription.metadata?.plan);
   const subscriptionStatus = companyStatusFromStripe(subscription.status);
   const trialEndsAt = timestampFromStripe(subscription.trial_end);
   const currentPeriodEnd = timestampFromStripe(subscription.current_period_end);
@@ -348,7 +344,7 @@ async function savePendingFromCheckoutSession(
     stripeCustomerId: customer.id || objectId(session.customer),
     stripeSubscriptionId: objectId(session.subscription),
     stripeCheckoutSessionId: session.id,
-    plan: session.metadata?.plan || "",
+    plan: normalizePlan(session.metadata?.selected_plan || session.metadata?.plan),
     subscriptionStatus: "active",
     payload: eventPayload,
   });
@@ -359,7 +355,7 @@ async function savePendingFromCheckoutSession(
     stripeCustomerId: customer.id || objectId(session.customer),
     stripeSubscriptionId: objectId(session.subscription),
     stripeCheckoutSessionId: session.id,
-    plan: session.metadata?.plan || "",
+    plan: normalizePlan(session.metadata?.selected_plan || session.metadata?.plan),
     subscriptionStatus: "active",
   });
 }
@@ -390,7 +386,7 @@ async function findCompanyId(subscription: Stripe.Subscription) {
 
 async function updateCompanyFromSubscription(subscription: Stripe.Subscription, fallbackCompanyId = "") {
   const priceId = subscription.items?.data?.[0]?.price?.id || "";
-  const plan = subscription.metadata?.plan || planForPriceId(priceId);
+  const plan = normalizePlan(planForPriceId(priceId) || subscription.metadata?.selected_plan || subscription.metadata?.plan);
   const companyId = fallbackCompanyId || (await findCompanyId(subscription));
   const currentPeriodEnd = subscription.current_period_end
     ? new Date(subscription.current_period_end * 1000).toISOString()

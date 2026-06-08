@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14?target=denonext";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { planForPriceId, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
+import { normalizePlan, planForPriceId, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 
@@ -125,7 +125,7 @@ Deno.serve(async (request) => {
       });
     }
     const priceId = subscription.items?.data?.[0]?.price?.id || "";
-    const plan = subscription.metadata?.plan || planForPriceId(priceId);
+    const plan = normalizePlan(planForPriceId(priceId) || subscription.metadata?.selected_plan || subscription.metadata?.plan);
     const currentPeriodEnd = stripeDate(subscription.current_period_end);
     const trialEndsAt = stripeDate(subscription.trial_end);
     const cancelAt = stripeDate(subscription.cancel_at);

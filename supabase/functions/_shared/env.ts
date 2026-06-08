@@ -4,6 +4,16 @@ export const planPriceEnv: Record<string, string> = {
   premium: "STRIPE_PRICE_PREMIUM",
 };
 
+export type BillingPlan = "starter" | "professional" | "premium";
+
+export function normalizePlan(plan?: string | null): BillingPlan {
+  const value = String(plan || "").trim().toLowerCase();
+  if (value === "starter" || value === "essencial" || value === "basico" || value === "básico") return "starter";
+  if (value === "premium") return "premium";
+  if (value === "professional" || value === "profissional") return "professional";
+  return "professional";
+}
+
 export function env(name: string, fallbackNames: string[] = []) {
   const names = [name, ...fallbackNames];
   for (const key of names) {
@@ -61,7 +71,7 @@ export function appUrl(request: Request) {
 }
 
 export function priceIdForPlan(plan: string) {
-  const priceEnv = planPriceEnv[plan];
+  const priceEnv = planPriceEnv[normalizePlan(plan)];
   return priceEnv ? Deno.env.get(priceEnv) || "" : "";
 }
 
