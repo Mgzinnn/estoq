@@ -1,6 +1,6 @@
 import { isSupabaseConfigured, login, register, requestPasswordReset, updatePassword } from "../auth.js";
 import { navigate } from "../router.js";
-import { formData, planRules, toast } from "../utils.js";
+import { formData, formatCnpj, formatCpf, onlyDigits, planRules, toast } from "../utils.js";
 
 const planAliases = {
   essencial: "starter",
@@ -125,6 +125,17 @@ function authCard(mode) {
                 <label>Empresa
                   <input name="company" placeholder="Dono: nome da loja. Funcionário: deixe em branco." />
                 </label>
+                <div class="auth-document-grid">
+                  <label>Documento
+                    <select name="companyDocumentType">
+                      <option value="cnpj">CNPJ</option>
+                      <option value="cpf">CPF</option>
+                    </select>
+                  </label>
+                  <label>CPF/CNPJ
+                    <input name="companyDocument" inputmode="numeric" placeholder="00.000.000/0000-00" />
+                  </label>
+                </div>
               `
           }
           ${
@@ -175,6 +186,27 @@ export function renderAuth(path) {
     const switcher = document.querySelector("[data-auth-switch]");
     const forgot = document.querySelector(".auth-forgot");
     const loginBack = document.querySelector("[data-auth-login]");
+    const companyInput = form?.querySelector('input[name="company"]');
+    const documentType = form?.querySelector('select[name="companyDocumentType"]');
+    const documentInput = form?.querySelector('input[name="companyDocument"]');
+
+    const syncCompanyDocument = () => {
+      if (!documentInput || !documentType) return;
+      const hasCompany = Boolean(companyInput?.value?.trim());
+      documentInput.disabled = !hasCompany;
+      documentInput.placeholder = documentType.value === "cpf" ? "000.000.000-00" : "00.000.000/0000-00";
+      if (!hasCompany) documentInput.value = "";
+    };
+
+    companyInput?.addEventListener("input", syncCompanyDocument);
+    documentType?.addEventListener("change", () => {
+      if (documentInput) documentInput.value = documentType.value === "cpf" ? formatCpf(documentInput.value) : formatCnpj(documentInput.value);
+      syncCompanyDocument();
+    });
+    documentInput?.addEventListener("input", () => {
+      documentInput.value = documentType?.value === "cpf" ? formatCpf(documentInput.value) : formatCnpj(documentInput.value);
+    });
+    syncCompanyDocument();
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -221,6 +253,13 @@ export function renderAuth(path) {
         const passwordMessage = passwordValidationMessage(data.password);
         if (passwordMessage) {
           toast(passwordMessage, "danger");
+          return;
+        }
+        const company = data.company?.trim();
+        const companyDocumentDigits = onlyDigits(data.companyDocument);
+        const documentSize = data.companyDocumentType === "cpf" ? 11 : 14;
+        if (company && companyDocumentDigits && companyDocumentDigits.length !== documentSize) {
+          toast(`Informe um ${data.companyDocumentType?.toUpperCase()} valido ou deixe o documento em branco.`, "danger");
           return;
         }
         submitter.disabled = true;

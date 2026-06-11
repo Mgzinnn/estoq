@@ -20,6 +20,8 @@ function migrateState(state) {
   state.settings.stripeSubscriptionId = state.settings.stripeSubscriptionId || "";
   state.settings.stripePriceId = state.settings.stripePriceId || "";
   state.settings.stripeCheckoutSessionId = state.settings.stripeCheckoutSessionId || "";
+  state.settings.companyDocumentType = state.settings.companyDocumentType || "";
+  state.settings.companyDocument = state.settings.companyDocument || "";
   state.settings.companyCreatedAt = state.settings.companyCreatedAt || new Date().toISOString();
   state.settings.onboardingDismissed = Boolean(state.settings.onboardingDismissed);
   state.companies = state.companies || [];

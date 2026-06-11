@@ -2679,6 +2679,12 @@ summary {
   color: rgba(239, 250, 242, 0.82);
 }
 
+.auth-document-grid {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.42fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
 .auth-card input,
 .auth-card select {
   min-height: 3.35rem;
@@ -3956,6 +3962,10 @@ summary {
 
   .auth-card p {
     font-size: 0.95rem;
+  }
+
+  .auth-document-grid {
+    grid-template-columns: 1fr;
   }
 
   .auth-card input,

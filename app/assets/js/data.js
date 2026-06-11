@@ -52,6 +52,8 @@ export const seedData = {
     subscriptionStatus: "trial",
     trialEndsAt: "",
     companyCreatedAt: new Date().toISOString(),
+    companyDocumentType: "",
+    companyDocument: "",
   },
   teamInvites: [],
   fiscalSettings: {

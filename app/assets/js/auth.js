@@ -74,6 +74,8 @@ function savePendingOwnerRegistration(payload = {}) {
       email,
       name: String(payload.name || "").trim(),
       company,
+      companyDocumentType: payload.companyDocumentType || "",
+      companyDocument: String(payload.companyDocument || "").trim(),
       plan: payload.plan || "professional",
       savedAt: Date.now(),
     })
@@ -107,6 +109,8 @@ function metadataProfile(authUser, fallback = {}) {
   return {
     name: fallback.name || metadata.name || authUser?.email?.split("@")[0] || "Usuário",
     company: fallback.company || metadata.company || "Minha empresa",
+    companyDocumentType: fallback.companyDocumentType || metadata.companyDocumentType || "",
+    companyDocument: fallback.companyDocument || metadata.companyDocument || "",
     plan: fallback.plan || metadata.plan || "professional",
   };
 }
@@ -141,7 +145,9 @@ async function fetchMemberships(authUser) {
           stripe_cancel_at_period_end,
           stripe_cancel_at,
           stripe_canceled_at,
-          stripe_current_period_end
+          stripe_current_period_end,
+          document_type,
+          document
         )
       `
     )
@@ -183,6 +189,8 @@ async function createCompanyIfNeeded(authUser, fallback = {}) {
     owner_name: profile.name,
     owner_email: authUser.email,
     selected_plan: profile.plan,
+    company_document_type: profile.companyDocumentType || null,
+    company_document: profile.companyDocument || null,
   });
 
   if (error) {
@@ -252,6 +260,8 @@ function toCompanyOption(membership) {
     subscriptionCancelAt: company.stripe_cancel_at || "",
     subscriptionCanceledAt: company.stripe_canceled_at || "",
     stripeCurrentPeriodEnd: company.stripe_current_period_end || "",
+    documentType: company.document_type || "",
+    document: company.document || "",
     companyCreatedAt: company.created_at || new Date().toISOString(),
     role: membership.role || "cashier",
   };
@@ -313,6 +323,8 @@ function syncLocalState(authUser, membership, memberships = [], fallback = {}) {
     draft.settings.subscriptionCancelAt = company.stripe_cancel_at || "";
     draft.settings.subscriptionCanceledAt = company.stripe_canceled_at || "";
     draft.settings.stripeCurrentPeriodEnd = company.stripe_current_period_end || "";
+    draft.settings.companyDocumentType = company.document_type || profile.companyDocumentType || "";
+    draft.settings.companyDocument = company.document || profile.companyDocument || "";
     draft.settings.companyCreatedAt = company.created_at || draft.settings.companyCreatedAt || new Date().toISOString();
     draft.settings.currency = company.currency || draft.settings.currency || "BRL";
     draft.settings.pixKey = company.pix_key || draft.settings.pixKey || "";
@@ -440,6 +452,8 @@ export async function register(payload) {
   }
 
   const company = payload.company?.trim() || "";
+  const companyDocument = company ? payload.companyDocument?.trim() || "" : "";
+  const companyDocumentType = companyDocument ? payload.companyDocumentType || "cnpj" : "";
 
   const { data, error } = await supabase.auth.signUp({
     email: payload.email,
@@ -448,6 +462,8 @@ export async function register(payload) {
       data: {
         name: payload.name,
         company,
+        companyDocumentType,
+        companyDocument,
         plan: payload.plan || "professional",
       },
       emailRedirectTo: authRedirectUrl(),
@@ -461,6 +477,8 @@ export async function register(payload) {
         email: payload.email,
         name: payload.name,
         company,
+        companyDocumentType,
+        companyDocument,
         plan: payload.plan || "professional",
       });
 
@@ -474,6 +492,8 @@ export async function register(payload) {
         await syncAuthenticatedUser(authUser, {
           name: payload.name,
           company,
+          companyDocumentType,
+          companyDocument,
           plan: payload.plan || "professional",
         });
 
@@ -509,6 +529,8 @@ export async function register(payload) {
   await syncAuthenticatedUser(data.user, {
     name: payload.name,
     company,
+    companyDocumentType,
+    companyDocument,
     plan: payload.plan || "professional",
   });
 
