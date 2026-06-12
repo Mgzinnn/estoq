@@ -1,6 +1,17 @@
 const menuButton = document.querySelector("[data-menu-toggle]");
 const nav = document.querySelector("[data-site-nav]");
 
+function normalizeBaseUrl(value) {
+  return String(value || "").trim().replace(/\/+$/, "");
+}
+
+const appUrl = normalizeBaseUrl(window.ESTOQ_CONFIG?.APP_URL) || `${window.location.origin}/app`;
+
+document.querySelectorAll("[data-app-route]").forEach((link) => {
+  const route = String(link.dataset.appRoute || "").replace(/^#?\/?/, "");
+  link.href = `${appUrl}/#/${route}`;
+});
+
 function closeMenu() {
   nav?.classList.remove("open");
   document.body.classList.remove("menu-open");

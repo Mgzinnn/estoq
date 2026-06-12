@@ -60,14 +60,23 @@ export function supabasePublishableKey() {
 }
 
 export function siteUrl(request: Request) {
-  const configured = env("SITE_URL", ["APP_URL", "PUBLIC_SITE_URL"]);
+  const configured = env("LANDING_URL", ["SITE_URL", "PUBLIC_SITE_URL", "SUPABASE_SITE_URL"]);
   const origin = request.headers.get("origin");
-  return (configured || origin || "https://estoq-oxkw.vercel.app").replace(/\/$/, "");
+  return (configured || origin || "").replace(/\/$/, "");
 }
 
 export function appUrl(request: Request) {
-  const baseUrl = siteUrl(request);
-  return baseUrl.endsWith("/app") ? baseUrl : `${baseUrl}/app`;
+  const configured = env("APP_URL", ["SUPABASE_SITE_URL"]);
+  const origin = request.headers.get("origin");
+  return (configured || origin || siteUrl(request)).replace(/\/$/, "");
+}
+
+export function stripeSuccessUrl(request: Request) {
+  return env("STRIPE_SUCCESS_URL") || `${appUrl(request)}/#/sucesso?session_id={CHECKOUT_SESSION_ID}`;
+}
+
+export function stripeCancelUrl(request: Request) {
+  return env("STRIPE_CANCEL_URL") || `${appUrl(request)}/#/cancelado`;
 }
 
 export function priceIdForPlan(plan: string) {

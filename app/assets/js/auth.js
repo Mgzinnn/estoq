@@ -1,4 +1,5 @@
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabaseConfig.js";
+import { appResetPasswordUrl, appRouteUrl } from "./runtimeConfig.js";
 import { createId, loadState, updateState } from "./store.js";
 import { savedThemePreference } from "./utils.js";
 
@@ -56,11 +57,11 @@ const ACTIVE_COMPANY_KEY = "controle_facil_active_company";
 const PENDING_OWNER_REGISTRATION_KEY = "estoq_pending_owner_registration";
 
 function authRedirectUrl() {
-  return `${window.location.origin}${window.location.pathname}#/dashboard`;
+  return appRouteUrl("dashboard");
 }
 
 function passwordResetRedirectUrl() {
-  return `${window.location.origin}${window.location.pathname}?mode=reset-password`;
+  return appResetPasswordUrl();
 }
 
 function savePendingOwnerRegistration(payload = {}) {

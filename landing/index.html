@@ -11,13 +11,14 @@
     <title>ESTOQ - Controle de estoque, vendas e caixa para pequenos negócios</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="icon" type="image/png" href="/app/assets/img/estoq-icon-ai-192.png" />
-    <link rel="stylesheet" href="/landing/styles.css?v=20260607-premium" />
+    <link rel="icon" type="image/png" href="./assets/img/estoq-icon-ai-192.png" />
+    <link rel="stylesheet" href="./styles.css?v=20260607-premium" />
+    <script src="./config.js?v=estoq-runtime-config"></script>
   </head>
   <body>
     <header class="site-header">
       <a class="brand" href="/" aria-label="ESTOQ">
-        <img src="/app/assets/img/estoq-mark-ai.png" alt="" />
+        <img src="./assets/img/estoq-mark-ai.png" alt="" />
         <span>ESTOQ</span>
       </a>
 
@@ -33,8 +34,8 @@
         <a href="#como-funciona">Como funciona</a>
         <a href="#planos">Planos</a>
         <a href="#faq">FAQ</a>
-        <a class="nav-login" href="/app/#/login">Entrar</a>
-        <a class="nav-cta" href="/app/#/register?plan=professional">Começar teste grátis</a>
+        <a class="nav-login" href="#app-login" data-app-route="login">Entrar</a>
+        <a class="nav-cta" href="#app-register" data-app-route="register?plan=professional">Começar teste grátis</a>
       </nav>
     </header>
 
@@ -50,7 +51,7 @@
           </p>
 
           <div class="hero-actions">
-            <a class="button primary" href="/app/#/register?plan=professional">Começar teste grátis</a>
+            <a class="button primary" href="#app-register" data-app-route="register?plan=professional">Começar teste grátis</a>
             <a class="button secondary" href="#demo">Ver demonstração</a>
           </div>
 
@@ -358,7 +359,7 @@
               <strong>15 dias grátis</strong>
               <span>Depois, R$ 99,90 por mês</span>
             </div>
-            <a class="button plan-button" href="/app/#/register?plan=starter">Iniciar avaliação</a>
+            <a class="button plan-button" href="#app-register-starter" data-app-route="register?plan=starter">Iniciar avaliação</a>
           </article>
 
           <article class="plan-card featured reveal">
@@ -380,7 +381,7 @@
               <strong>15 dias grátis</strong>
               <span>Depois, R$ 129,90 por mês</span>
             </div>
-            <a class="button primary plan-button" href="/app/#/register?plan=professional">Iniciar avaliação</a>
+            <a class="button primary plan-button" href="#app-register-professional" data-app-route="register?plan=professional">Iniciar avaliação</a>
           </article>
 
           <article class="plan-card reveal">
@@ -401,7 +402,7 @@
               <strong>15 dias grátis</strong>
               <span>Depois, R$ 159,90 por mês</span>
             </div>
-            <a class="button plan-button" href="/app/#/register?plan=premium">Iniciar avaliação</a>
+            <a class="button plan-button" href="#app-register-premium" data-app-route="register?plan=premium">Iniciar avaliação</a>
           </article>
         </div>
       </section>
@@ -440,28 +441,28 @@
           <span class="eyebrow">Comece hoje</span>
           <h2>Sua loja pode vender com mais controle ainda esta semana.</h2>
           <p>Teste o ESTOQ por 15 dias e veja estoque, vendas e caixa trabalhando juntos.</p>
-          <a class="button primary" href="/app/#/register?plan=professional">Começar teste grátis</a>
+          <a class="button primary" href="#app-register" data-app-route="register?plan=professional">Começar teste grátis</a>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="footer-brand">
-        <img src="/app/assets/img/estoq-mark-ai.png" alt="" />
+        <img src="./assets/img/estoq-mark-ai.png" alt="" />
         <div>
           <strong>ESTOQ</strong>
           <span>Estoque simples. Gestão inteligente.</span>
         </div>
       </div>
       <nav>
-        <a href="/landing/terms.html">Termos</a>
-        <a href="/landing/privacidade.html">Privacidade</a>
-        <a href="/landing/reembolso.html">Reembolso</a>
-        <a href="/landing/contato.html">Contato</a>
-        <a href="/app/#/login">Entrar</a>
+        <a href="./terms.html">Termos</a>
+        <a href="./privacidade.html">Privacidade</a>
+        <a href="./reembolso.html">Reembolso</a>
+        <a href="./contato.html">Contato</a>
+        <a href="#app-login" data-app-route="login">Entrar</a>
       </nav>
     </footer>
 
-    <script src="/landing/script.js?v=20260607-premium"></script>
+    <script src="./script.js?v=20260607-premium"></script>
   </body>
 </html>

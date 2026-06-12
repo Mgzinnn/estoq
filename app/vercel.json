@@ -5,28 +5,8 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/landing/index.html"
-    },
-    {
-      "source": "/landing",
-      "destination": "/landing/index.html"
-    },
-    {
-      "source": "/landing/",
-      "destination": "/landing/index.html"
-    },
-    {
-      "source": "/app",
-      "destination": "/app/index.html"
-    },
-    {
-      "source": "/app/",
-      "destination": "/app/index.html"
-    },
-    {
-      "source": "/app/((?!assets/|manifest.webmanifest|.*\\..*).*)",
-      "destination": "/app/index.html"
+      "source": "/((?!assets/|manifest.webmanifest|config.js|.*\\..*).*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -52,7 +32,7 @@
       ]
     },
     {
-      "source": "/app/assets/(.*)",
+      "source": "/assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -61,7 +41,7 @@
       ]
     },
     {
-      "source": "/app/index.html",
+      "source": "/index.html",
       "headers": [
         {
           "key": "Cache-Control",
@@ -70,11 +50,11 @@
       ]
     },
     {
-      "source": "/landing/(.*)",
+      "source": "/config.js",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "no-store"
         }
       ]
     }
