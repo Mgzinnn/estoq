@@ -55,6 +55,20 @@ async function waitForSupabaseClient(timeoutMs = 2500) {
 
 const ACTIVE_COMPANY_KEY = "controle_facil_active_company";
 const PENDING_OWNER_REGISTRATION_KEY = "estoq_pending_owner_registration";
+const INTERNAL_EMPLOYEE_DOMAIN = "users.estoqq.com.br";
+
+function cleanInternalLogin(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9._-]+/g, "");
+}
+
+function internalEmployeeEmail(companyCode, username) {
+  return `${cleanInternalLogin(companyCode)}.${cleanInternalLogin(username)}@${INTERNAL_EMPLOYEE_DOMAIN}`;
+}
 
 function authRedirectUrl() {
   return appRouteUrl("dashboard");
@@ -125,6 +139,8 @@ async function fetchMemberships(authUser) {
         company_id,
         name,
         email,
+        username,
+        login_type,
         role,
         active,
         company:company_id (
@@ -139,6 +155,7 @@ async function fetchMemberships(authUser) {
           theme,
           trial_ends_at,
           created_at,
+          company_code,
           stripe_customer_id,
           stripe_subscription_id,
           stripe_price_id,
@@ -263,6 +280,7 @@ function toCompanyOption(membership) {
     stripeCurrentPeriodEnd: company.stripe_current_period_end || "",
     documentType: company.document_type || "",
     document: company.document || "",
+    companyCode: company.company_code || "",
     companyCreatedAt: company.created_at || new Date().toISOString(),
     role: membership.role || "cashier",
   };
@@ -289,6 +307,8 @@ function syncLocalState(authUser, membership, memberships = [], fallback = {}) {
       supabaseId: authUser.id,
       name: membership?.name || profile.name,
       email: membership?.email || authUser.email,
+      username: membership?.username || authUser.user_metadata?.username || "",
+      loginType: membership?.login_type || authUser.user_metadata?.loginType || "email",
       companyId,
       company: company.name || profile.company,
       role: membership?.role || "owner",
@@ -326,6 +346,7 @@ function syncLocalState(authUser, membership, memberships = [], fallback = {}) {
     draft.settings.stripeCurrentPeriodEnd = company.stripe_current_period_end || "";
     draft.settings.companyDocumentType = company.document_type || profile.companyDocumentType || "";
     draft.settings.companyDocument = company.document || profile.companyDocument || "";
+    draft.settings.companyCode = company.company_code || draft.settings.companyCode || "";
     draft.settings.companyCreatedAt = company.created_at || draft.settings.companyCreatedAt || new Date().toISOString();
     draft.settings.currency = company.currency || draft.settings.currency || "BRL";
     draft.settings.pixKey = company.pix_key || draft.settings.pixKey || "";
@@ -444,6 +465,16 @@ export async function login(email, password) {
   }
 
   return { ok: true };
+}
+
+export async function loginInternalEmployee(companyCode, username, password) {
+  const cleanCompanyCode = cleanInternalLogin(companyCode);
+  const cleanUsername = cleanInternalLogin(username);
+  if (!cleanCompanyCode || !cleanUsername) {
+    return { ok: false, message: "Informe o código da empresa e o usuário." };
+  }
+
+  return login(internalEmployeeEmail(cleanCompanyCode, cleanUsername), password);
 }
 
 export async function register(payload) {

@@ -320,7 +320,7 @@ export function roleLabel(role) {
 
 const routePermissions = {
   owner: ["/dashboard", "/products", "/sale", "/inventory", "/cash", "/fiscal", "/reports", "/suppliers", "/customers", "/subscription", "/sucesso", "/cancelado", "/settings"],
-  manager: ["/dashboard", "/products", "/sale", "/inventory", "/cash", "/fiscal", "/reports", "/suppliers", "/customers"],
+  manager: ["/dashboard", "/products", "/sale", "/inventory", "/cash", "/fiscal", "/reports", "/suppliers", "/customers", "/settings"],
   cashier: ["/dashboard", "/products", "/sale", "/customers"],
   seller: ["/dashboard", "/products", "/sale", "/customers"],
   operator: ["/dashboard", "/products", "/sale", "/customers"],
@@ -329,7 +329,7 @@ const routePermissions = {
 const actionPermissions = {
   viewFinancialValues: ["owner", "manager"],
   manageCompanySettings: ["owner"],
-  manageTeam: ["owner"],
+  manageTeam: ["owner", "manager"],
   manageSubscription: ["owner"],
   createCompany: ["owner"],
   manageProducts: ["owner", "manager"],

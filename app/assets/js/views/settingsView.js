@@ -86,9 +86,9 @@ function wireSettings() {
     event.preventDefault();
     const data = formData(event.currentTarget);
     const state = loadState();
-    const exists = state.users.some((item) => item.email.toLowerCase() === data.email.toLowerCase());
+    const exists = state.users.some((item) => (item.username || "").toLowerCase() === data.username.toLowerCase());
     if (exists) {
-      toast("Este e-mail já está cadastrado.", "danger");
+      toast("Este usuario ja esta cadastrado.", "danger");
       return;
     }
     if (!hasPlanFeature(state, "team")) {
@@ -109,7 +109,8 @@ function wireSettings() {
 
     const result = await addEmployeeInSupabase({
       name: data.name,
-      email: data.email,
+      username: data.username,
+      password: data.password,
       role: data.role,
       commissionRate: data.commissionRate,
     });
@@ -124,7 +125,7 @@ function wireSettings() {
       return;
     }
 
-    toast("Funcionário cadastrado. Agora ele cria a senha usando este e-mail.");
+    toast("Funcionario cadastrado. Ele ja pode entrar com usuario e senha.");
     event.currentTarget.reset();
     window.dispatchEvent(new CustomEvent("state:changed"));
   });
@@ -214,6 +215,10 @@ function teamPanel(state, user) {
         </div>
       </div>
       ${roleHelp()}
+      <div class="info-box compact-head">
+        <strong>Codigo da empresa para login: ${state.settings.companyCode || "gerado apos publicar a atualizacao do banco"}</strong>
+        <p>Funcionarios entram com este codigo, usuario interno e senha. Nao precisam usar e-mail pessoal.</p>
+      </div>
       ${
         teamEnabled
           ? `${userLimitReached
@@ -226,8 +231,11 @@ function teamPanel(state, user) {
               <label>Nome do funcionário
                 <input name="name" required placeholder="Ex: João do caixa" />
               </label>
-              <label>E-mail de acesso
-                <input name="email" type="email" required placeholder="funcionario@loja.com" />
+              <label>Usuario de acesso
+                <input name="username" required placeholder="Ex: caixa01, vendedor01, joao.silva" autocomplete="off" />
+              </label>
+              <label>Senha temporaria
+                <input name="password" type="password" required minlength="8" placeholder="Minimo 8 caracteres" autocomplete="new-password" />
               </label>
               <label>Cargo
                 <select name="role">
@@ -240,7 +248,7 @@ function teamPanel(state, user) {
                 <input name="commissionRate" type="number" min="0" max="100" step="0.01" value="0" />
               </label>
               <button class="button primary wide" type="submit" ${userLimitReached ? "disabled" : ""}>Cadastrar</button>
-              <small class="muted employee-note">O funcionário cria a própria senha usando este e-mail. Limite: ${planUsageText(state.users.length, state, "maxUsers")} usuários.</small>
+              <small class="muted employee-note">Login do funcionario: codigo da empresa + usuario + senha. Limite: ${planUsageText(state.users.length, state, "maxUsers")} usuarios.</small>
             </form>`
           : `<div class="info-box">
               <strong>Equipe indisponível neste plano</strong>
@@ -256,14 +264,14 @@ function teamPanel(state, user) {
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Nome</th><th>E-mail</th><th>Cargo</th><th>Comissão</th><th>Status</th><th>Ação</th></tr></thead>
+          <thead><tr><th>Nome</th><th>Usuario</th><th>Cargo</th><th>Comissao</th><th>Status</th><th>Acao</th></tr></thead>
           <tbody>
             ${state.users
               .map(
                 (member) => `
                   <tr>
                     <td>${member.name}</td>
-                    <td>${member.email}</td>
+                    <td>${member.loginType === "internal" ? member.username || "-" : "Proprietario"}</td>
                     <td>
                       ${
                         member.id === user.id

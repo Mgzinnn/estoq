@@ -22,6 +22,7 @@ function migrateState(state) {
   state.settings.stripeCheckoutSessionId = state.settings.stripeCheckoutSessionId || "";
   state.settings.companyDocumentType = state.settings.companyDocumentType || "";
   state.settings.companyDocument = state.settings.companyDocument || "";
+  state.settings.companyCode = state.settings.companyCode || "";
   state.settings.companyCreatedAt = state.settings.companyCreatedAt || new Date().toISOString();
   state.settings.onboardingDismissed = Boolean(state.settings.onboardingDismissed);
   state.companies = state.companies || [];
@@ -75,6 +76,8 @@ function migrateState(state) {
     ...user,
     companyId: user.companyId || state.settings.companyId,
     role: user.role === "operator" ? "cashier" : user.role || "owner",
+    username: user.username || "",
+    loginType: user.loginType || "email",
     commissionRate: Number(user.commissionRate || 0),
     active: user.active !== false,
   }));

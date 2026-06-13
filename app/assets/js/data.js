@@ -54,6 +54,7 @@ export const seedData = {
     companyCreatedAt: new Date().toISOString(),
     companyDocumentType: "",
     companyDocument: "",
+    companyCode: "",
   },
   teamInvites: [],
   fiscalSettings: {

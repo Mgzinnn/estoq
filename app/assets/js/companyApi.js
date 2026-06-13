@@ -12,7 +12,7 @@ function currentLocalUser() {
 }
 
 const companySelectFields =
-  "id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, trial_ends_at, created_at, stripe_customer_id, stripe_subscription_id, stripe_price_id, stripe_checkout_session_id, stripe_cancel_at_period_end, stripe_cancel_at, stripe_canceled_at, stripe_current_period_end, document_type, document";
+  "id, name, owner_name, plan, subscription_status, currency, pix_key, low_stock_default, theme, trial_ends_at, created_at, company_code, stripe_customer_id, stripe_subscription_id, stripe_price_id, stripe_checkout_session_id, stripe_cancel_at_period_end, stripe_cancel_at, stripe_canceled_at, stripe_current_period_end, document_type, document";
 
 async function requireSupabaseSession() {
   const {
@@ -45,6 +45,7 @@ function syncCompanyToLocal(company) {
     state.settings.stripeCurrentPeriodEnd = company.stripe_current_period_end || "";
     state.settings.companyDocumentType = company.document_type || "";
     state.settings.companyDocument = company.document || "";
+    state.settings.companyCode = company.company_code || state.settings.companyCode || "";
     state.settings.companyCreatedAt = company.created_at || state.settings.companyCreatedAt || new Date().toISOString();
     state.settings.currency = company.currency || state.settings.currency || "BRL";
     state.settings.pixKey = company.pix_key || "";

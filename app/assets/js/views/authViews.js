@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, login, register, requestPasswordReset, updatePassword } from "../auth.js";
+import { isSupabaseConfigured, login, loginInternalEmployee, register, requestPasswordReset, updatePassword } from "../auth.js";
 import { navigate } from "../router.js";
 import { runtimeConfig } from "../runtimeConfig.js";
 import { formData, formatCnpj, formatCpf, onlyDigits, planRules, toast } from "../utils.js";
@@ -28,6 +28,11 @@ function selectedPlanFromUrl() {
   return planAliases[plan.toLowerCase()] || "";
 }
 
+function loginTypeFromUrl() {
+  const query = window.location.hash.split("?")[1] || "";
+  return new URLSearchParams(query).get("type") === "employee" ? "employee" : "owner";
+}
+
 function passwordValidationMessage(password) {
   if (String(password || "").length < 8) return "A senha precisa ter no mínimo 8 caracteres.";
   if (!/[A-Za-z]/.test(password)) return "A senha precisa ter pelo menos uma letra.";
@@ -39,6 +44,7 @@ function passwordValidationMessage(password) {
 function authCard(mode) {
   const isLogin = mode === "/login";
   const isReset = mode === "/reset-password";
+  const isEmployeeLogin = isLogin && loginTypeFromUrl() === "employee";
   const selectedPlan = selectedPlanFromUrl();
   const selectedPlanNotice = selectedPlan
     ? `
@@ -49,7 +55,7 @@ function authCard(mode) {
     : !isLogin && !isReset
       ? `
         <div class="auth-alert">
-          Se você é proprietário, escolha um plano antes de criar a conta. Funcionários convidados podem continuar com o e-mail cadastrado pelo dono.
+          Se você é proprietário, escolha um plano antes de criar a conta. Funcionários entram com código da empresa, usuário e senha.
         </div>
       `
     : "";
@@ -115,8 +121,10 @@ function authCard(mode) {
             isReset
               ? "Digite uma senha forte para voltar a acessar sua conta com segurança."
               : isLogin
-                ? "Acesse seu painel para vender, controlar estoque e acompanhar o caixa."
-                : "Proprietário informa a empresa. Funcionário usa o e-mail cadastrado pelo dono e deixa Empresa em branco."
+                ? isEmployeeLogin
+                  ? "Acesse com o código da empresa, seu usuário interno e sua senha."
+                  : "Acesse com o e-mail do proprietário para gerenciar a empresa."
+                : "Proprietário informa a empresa. Funcionários são cadastrados depois pelo painel da empresa."
           }
         </p>
         ${
@@ -129,6 +137,16 @@ function authCard(mode) {
             `
         }
         ${selectedPlanNotice}
+        ${
+          isLogin
+            ? `
+              <div class="auth-mode-switch">
+                <button class="${isEmployeeLogin ? "" : "active"}" type="button" data-auth-owner-login>Proprietário</button>
+                <button class="${isEmployeeLogin ? "active" : ""}" type="button" data-auth-employee-login>Funcionário</button>
+              </div>
+            `
+            : ""
+        }
         <form id="auth-form" class="form-stack">
           ${
             isReset || isLogin
@@ -138,7 +156,7 @@ function authCard(mode) {
                   <input name="name" required placeholder="Seu nome" />
                 </label>
                 <label>Empresa
-                  <input name="company" placeholder="Dono: nome da loja. Funcionário: deixe em branco." />
+                  <input name="company" placeholder="Nome da loja ou empresa" />
                 </label>
                 <div class="auth-document-grid">
                   <label>Documento
@@ -156,7 +174,16 @@ function authCard(mode) {
           ${
             isReset
               ? ""
-              : `
+              : isEmployeeLogin
+                ? `
+                <label>Código da empresa
+                  <input name="companyCode" required placeholder="Ex: mercado123" autocomplete="organization" />
+                </label>
+                <label>Usuário
+                  <input name="username" required placeholder="Ex: caixa01" autocomplete="username" />
+                </label>
+              `
+                : `
                 <label class="auth-input">E-mail
                   <span>@</span>
                   <input name="email" type="email" required placeholder="você@loja.com" />
@@ -177,7 +204,7 @@ function authCard(mode) {
               `
               : ""
           }
-          ${isLogin ? '<button class="auth-forgot" type="button">Esqueci minha senha</button>' : ""}
+          ${isLogin && !isEmployeeLogin ? '<button class="auth-forgot" type="button">Esqueci minha senha</button>' : ""}
           <button class="button primary wide auth-submit" type="submit">${isReset ? "Salvar nova senha" : isLogin ? "Entrar" : "Criar conta"}</button>
         </form>
         ${
@@ -197,10 +224,18 @@ function authCard(mode) {
 
 export function renderAuth(path) {
   queueMicrotask(() => {
+    if (path === "/register" && !selectedPlanFromUrl()) {
+      toast("Escolha um plano antes de criar a conta da empresa.", "warning");
+      setTimeout(redirectToPlans, 500);
+      return;
+    }
+
     const form = document.getElementById("auth-form");
     const switcher = document.querySelector("[data-auth-switch]");
     const forgot = document.querySelector(".auth-forgot");
     const loginBack = document.querySelector("[data-auth-login]");
+    const ownerLogin = document.querySelector("[data-auth-owner-login]");
+    const employeeLogin = document.querySelector("[data-auth-employee-login]");
     const companyInput = form?.querySelector('input[name="company"]');
     const documentType = form?.querySelector('select[name="companyDocumentType"]');
     const documentInput = form?.querySelector('input[name="companyDocument"]');
@@ -257,7 +292,10 @@ export function renderAuth(path) {
       if (path === "/login") {
         submitter.disabled = true;
         submitter.textContent = "Entrando...";
-        const result = await login(data.email, data.password);
+        const result =
+          loginTypeFromUrl() === "employee"
+            ? await loginInternalEmployee(data.companyCode, data.username, data.password)
+            : await login(data.email, data.password);
         if (!result.ok) {
           toast(result.message, "danger");
           submitter.disabled = false;
@@ -321,6 +359,8 @@ export function renderAuth(path) {
       navigate(selectedPlan ? `${target}?plan=${selectedPlan}` : target);
     });
     loginBack?.addEventListener("click", () => navigate("/login"));
+    ownerLogin?.addEventListener("click", () => navigate("/login"));
+    employeeLogin?.addEventListener("click", () => navigate("/login?type=employee"));
     forgot?.addEventListener("click", async () => {
       const email = form?.querySelector('input[name="email"]')?.value?.trim();
       if (!email) {

@@ -1,4 +1,5 @@
 import { supabase } from "./auth.js";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabaseConfig.js";
 import { loadState, updateState } from "./store.js";
 import { canWriteBySubscription, hasPermission, isPlanLimitReached, planLimitText, subscriptionBlockedMessage } from "./utils.js";
 
@@ -33,6 +34,8 @@ function toAppUser(row) {
     supabaseId: row.user_id || "",
     name: row.name,
     email: row.email,
+    username: row.username || "",
+    loginType: row.login_type || "email",
     companyId: row.company_id,
     company: loadState().settings.companyName,
     role: row.role,
@@ -68,7 +71,7 @@ export async function syncTeamFromSupabase({ force = false } = {}) {
 
     const { data, error } = await supabase
       .from("company_users")
-      .select("id, company_id, user_id, name, email, role, active, commission_rate, created_at")
+      .select("id, company_id, user_id, name, email, username, login_type, role, active, commission_rate, created_at")
       .eq("company_id", companyId)
       .order("created_at", { ascending: true });
 
@@ -94,42 +97,48 @@ export async function syncTeamFromSupabase({ force = false } = {}) {
   return teamLoadingPromise;
 }
 
-export async function addEmployeeInSupabase({ name, email, role, commissionRate = 0 }) {
-  if (!supabase) return { ok: false, message: "Supabase n√£o configurado." };
-  if (!hasPermission(currentLocalUser(), "manageTeam")) return { ok: false, message: "Seu cargo n√£o permite cadastrar funcion√°rios." };
+export async function addEmployeeInSupabase({ name, username, password, role, commissionRate = 0 }) {
+  if (!supabase) return { ok: false, message: "Supabase n„o configurado." };
+  if (!hasPermission(currentLocalUser(), "manageTeam")) return { ok: false, message: "Seu cargo n„o permite cadastrar funcion·rios." };
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
 
   const companyId = companyIdFromState();
-  if (!companyId) return { ok: false, message: "Empresa n√£o encontrada." };
+  if (!companyId) return { ok: false, message: "Empresa n„o encontrada." };
 
   if (isPlanLimitReached(loadState(), "maxUsers", loadState().users.length)) {
-    return { ok: false, message: `Seu plano permite at√© ${planLimitText(loadState(), "maxUsers")} usu√°rios.` };
+    return { ok: false, message: `Seu plano permite atÈ ${planLimitText(loadState(), "maxUsers")} usu·rios.` };
   }
 
-  const { error } = await supabase.rpc("add_company_employee", {
-    p_company_id: companyId,
-    p_name: name,
-    p_email: email,
-    p_role: role,
+  const {
+    data: { session: authSession },
+  } = await supabase.auth.getSession();
+
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/create-internal-employee`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${authSession?.access_token || ""}`,
+    },
+    body: JSON.stringify({
+      companyId,
+      name,
+      username,
+      password,
+      role,
+      commissionRate,
+    }),
   });
+  const payload = await response.json().catch(() => ({}));
 
-  if (error) return { ok: false, message: friendlyTeamError(error, "N√£o foi poss√≠vel cadastrar funcion√°rio.") };
-
-  const { error: commissionError } = await supabase
-    .from("company_users")
-    .update({ commission_rate: Number(commissionRate || 0) })
-    .eq("company_id", companyId)
-    .eq("email", String(email || "").toLowerCase().trim());
-
-  if (commissionError) return { ok: false, message: commissionError.message || "Funcion√°rio criado, mas n√£o foi poss√≠vel salvar a comiss√£o." };
+  if (!response.ok) return { ok: false, message: friendlyTeamError(payload, "N„o foi possÌvel cadastrar funcion·rio.") };
 
   await syncTeamFromSupabase({ force: true });
   return { ok: true };
 }
-
 export async function updateEmployeeRoleInSupabase({ memberId, role, commissionRate = null }) {
   if (!supabase) return { ok: false, message: "Supabase n√£o configurado." };
   if (!hasPermission(currentLocalUser(), "manageTeam")) return { ok: false, message: "Seu cargo n√£o permite alterar permiss√µes." };
