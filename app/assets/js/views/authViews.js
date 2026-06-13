@@ -18,6 +18,10 @@ function plansUrl() {
   return runtimeConfig.landingUrl ? `${runtimeConfig.landingUrl}/#planos` : "/#/register";
 }
 
+function redirectToPlans() {
+  window.location.href = plansUrl();
+}
+
 function selectedPlanFromUrl() {
   const query = window.location.hash.split("?")[1] || "";
   const plan = new URLSearchParams(query).get("plan") || "";
@@ -273,9 +277,16 @@ export function renderAuth(path) {
           toast(`Informe um ${data.companyDocumentType?.toUpperCase()} valido ou deixe o documento em branco.`, "danger");
           return;
         }
+        const selectedPlan = selectedPlanFromUrl();
+        if (company && !selectedPlan) {
+          toast("Escolha um plano antes de criar a conta da empresa.", "warning");
+          setTimeout(redirectToPlans, 900);
+          return;
+        }
+
         submitter.disabled = true;
         submitter.textContent = "Criando...";
-        const result = await register({ ...data, plan: selectedPlanFromUrl() });
+        const result = await register({ ...data, plan: selectedPlan });
         if (!result.ok) {
           toast(result.message, "danger");
           submitter.disabled = false;
@@ -284,7 +295,7 @@ export function renderAuth(path) {
         }
         if (result.needsConfirmation) {
           toast(result.message, "success");
-          navigate(selectedPlanFromUrl() ? `/login?plan=${selectedPlanFromUrl()}` : "/login");
+          navigate(selectedPlan ? `/login?plan=${selectedPlan}` : "/login");
           return;
         }
       }
@@ -303,7 +314,7 @@ export function renderAuth(path) {
     switcher?.addEventListener("click", () => {
       const selectedPlan = selectedPlanFromUrl();
       if (path === "/login" && !selectedPlan) {
-        window.location.href = plansUrl();
+        redirectToPlans();
         return;
       }
       const target = path === "/login" ? "/register" : "/login";

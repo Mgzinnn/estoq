@@ -455,6 +455,11 @@ export async function register(payload) {
   const company = payload.company?.trim() || "";
   const companyDocument = company ? payload.companyDocument?.trim() || "" : "";
   const companyDocumentType = companyDocument ? payload.companyDocumentType || "cnpj" : "";
+  const selectedPlan = payload.plan || "";
+
+  if (company && !selectedPlan) {
+    return { ok: false, message: "Escolha um plano antes de criar a conta da empresa." };
+  }
 
   const { data, error } = await supabase.auth.signUp({
     email: payload.email,
@@ -465,7 +470,7 @@ export async function register(payload) {
         company,
         companyDocumentType,
         companyDocument,
-        plan: payload.plan || "professional",
+        plan: selectedPlan || "professional",
       },
       emailRedirectTo: authRedirectUrl(),
     },
@@ -480,7 +485,7 @@ export async function register(payload) {
         company,
         companyDocumentType,
         companyDocument,
-        plan: payload.plan || "professional",
+        plan: selectedPlan || "professional",
       });
 
       const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
@@ -495,7 +500,7 @@ export async function register(payload) {
           company,
           companyDocumentType,
           companyDocument,
-          plan: payload.plan || "professional",
+          plan: selectedPlan || "professional",
         });
 
         const linkedUser = currentLocalUserFor(authUser);
@@ -532,7 +537,7 @@ export async function register(payload) {
     company,
     companyDocumentType,
     companyDocument,
-    plan: payload.plan || "professional",
+    plan: selectedPlan || "professional",
   });
 
   const linkedUser = currentLocalUserFor(data.user);
