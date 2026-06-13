@@ -1,5 +1,6 @@
 import { isSupabaseConfigured, login, register, requestPasswordReset, updatePassword } from "../auth.js";
 import { navigate } from "../router.js";
+import { runtimeConfig } from "../runtimeConfig.js";
 import { formData, formatCnpj, formatCpf, onlyDigits, planRules, toast } from "../utils.js";
 
 const planAliases = {
@@ -12,6 +13,10 @@ const planAliases = {
   premium: "premium",
 };
 const PENDING_CHECKOUT_SESSION_KEY = "estoq_pending_checkout_session";
+
+function plansUrl() {
+  return runtimeConfig.landingUrl ? `${runtimeConfig.landingUrl}/#planos` : "/#/register";
+}
 
 function selectedPlanFromUrl() {
   const query = window.location.hash.split("?")[1] || "";
@@ -37,6 +42,12 @@ function authCard(mode) {
         Plano escolhido: <strong>${planRules[selectedPlan].label}</strong>. Depois de entrar, abriremos a assinatura com 15 dias grátis.
       </div>
     `
+    : !isLogin && !isReset
+      ? `
+        <div class="auth-alert">
+          Se você é proprietário, escolha um plano antes de criar a conta. Funcionários convidados podem continuar com o e-mail cadastrado pelo dono.
+        </div>
+      `
     : "";
   return `
     <section class="auth-page">
@@ -170,7 +181,7 @@ function authCard(mode) {
             ? '<button class="text-button" data-auth-login>Voltar para o login</button>'
             : `
               <button class="text-button" data-auth-switch>
-                ${isLogin ? "Ainda não tenho conta" : "Já tenho conta"}
+                ${isLogin ? "Criar conta" : "Já tenho conta"}
               </button>
             `
         }
@@ -291,6 +302,10 @@ export function renderAuth(path) {
 
     switcher?.addEventListener("click", () => {
       const selectedPlan = selectedPlanFromUrl();
+      if (path === "/login" && !selectedPlan) {
+        window.location.href = plansUrl();
+        return;
+      }
       const target = path === "/login" ? "/register" : "/login";
       navigate(selectedPlan ? `${target}?plan=${selectedPlan}` : target);
     });

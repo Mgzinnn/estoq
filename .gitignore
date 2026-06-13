@@ -32,3 +32,4 @@ build/
 supabase/.temp/
 
 .vercel
+.env*
