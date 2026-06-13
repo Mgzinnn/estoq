@@ -30,3 +30,5 @@ build/
 
 # Estado local da CLI do Supabase
 supabase/.temp/
+
+.vercel
