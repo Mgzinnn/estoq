@@ -1,6 +1,6 @@
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabaseConfig.js";
 import { appResetPasswordUrl, appRouteUrl } from "./runtimeConfig.js";
-import { createId, loadState, updateState } from "./store.js";
+import { clearSensitiveState, createId, loadState, updateState } from "./store.js";
 import { savedThemePreference } from "./utils.js";
 
 const configuredUrl = SUPABASE_URL && !SUPABASE_URL.includes("YOUR-PROJECT-REF");
@@ -83,7 +83,7 @@ function savePendingOwnerRegistration(payload = {}) {
   const company = String(payload.company || "").trim();
   if (!email || !company) return;
 
-  localStorage.setItem(
+  sessionStorage.setItem(
     PENDING_OWNER_REGISTRATION_KEY,
     JSON.stringify({
       email,
@@ -99,24 +99,24 @@ function savePendingOwnerRegistration(payload = {}) {
 
 function loadPendingOwnerRegistration(email) {
   try {
-    const pending = JSON.parse(localStorage.getItem(PENDING_OWNER_REGISTRATION_KEY) || "null");
+    const pending = JSON.parse(sessionStorage.getItem(PENDING_OWNER_REGISTRATION_KEY) || "null");
     if (!pending?.email || pending.email !== String(email || "").trim().toLowerCase()) return null;
 
     const maxAgeMs = 1000 * 60 * 60 * 24;
     if (Date.now() - Number(pending.savedAt || 0) > maxAgeMs) {
-      localStorage.removeItem(PENDING_OWNER_REGISTRATION_KEY);
+      sessionStorage.removeItem(PENDING_OWNER_REGISTRATION_KEY);
       return null;
     }
 
     return pending;
   } catch {
-    localStorage.removeItem(PENDING_OWNER_REGISTRATION_KEY);
+    sessionStorage.removeItem(PENDING_OWNER_REGISTRATION_KEY);
     return null;
   }
 }
 
 function clearPendingOwnerRegistration() {
-  localStorage.removeItem(PENDING_OWNER_REGISTRATION_KEY);
+  sessionStorage.removeItem(PENDING_OWNER_REGISTRATION_KEY);
 }
 
 function metadataProfile(authUser, fallback = {}) {
@@ -419,6 +419,12 @@ function clearLocalSession() {
   });
 }
 
+function clearBrowserPrivateData() {
+  localStorage.removeItem(ACTIVE_COMPANY_KEY);
+  sessionStorage.removeItem(PENDING_OWNER_REGISTRATION_KEY);
+  clearSensitiveState();
+}
+
 export async function currentUser() {
   await waitForSupabaseClient();
   if (!supabase) return null;
@@ -429,7 +435,7 @@ export async function currentUser() {
   } = await supabase.auth.getSession();
 
   if (error || !session?.user) {
-    clearLocalSession();
+    clearBrowserPrivateData();
     return null;
   }
 
@@ -457,7 +463,7 @@ export async function login(email, password) {
   const syncedUser = await syncAuthenticatedUser(data.user || data.session?.user);
   if (!syncedUser) {
     await supabase.auth.signOut();
-    clearLocalSession();
+    clearBrowserPrivateData();
     return {
       ok: false,
       message: "Este e-mail ainda não está vinculado a nenhuma empresa. Peça ao proprietário para cadastrar você como funcionário.",
@@ -574,7 +580,7 @@ export async function register(payload) {
   const linkedUser = currentLocalUserFor(data.user);
   if (!linkedUser) {
     await supabase.auth.signOut();
-    clearLocalSession();
+    clearBrowserPrivateData();
     return {
       ok: false,
       message: company
@@ -632,7 +638,7 @@ export async function logout() {
   if (supabase) {
     await supabase.auth.signOut();
   }
-  clearLocalSession();
+  clearBrowserPrivateData();
 }
 
 export async function switchActiveCompany(companyId) {
@@ -669,7 +675,7 @@ export function listenToAuthChanges() {
           window.dispatchEvent(new CustomEvent("auth:changed"));
         });
       } else {
-        clearLocalSession();
+        clearBrowserPrivateData();
         window.dispatchEvent(new CustomEvent("auth:changed"));
       }
     });

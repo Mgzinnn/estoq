@@ -1,8 +1,55 @@
 import { seedData } from "./data.js";
 
 const KEY = "controle_facil_state";
+const SAFE_SETTINGS_KEYS = [
+  "companyId",
+  "plan",
+  "subscriptionStatus",
+  "trialEndsAt",
+  "currency",
+  "theme",
+  "companyCreatedAt",
+  "onboardingDismissed",
+];
+const EMPTY_COMPANY_DATA = {
+  products: [],
+  customers: [],
+  sales: [],
+  stockMovements: [],
+  cashMovements: [],
+  suppliers: [],
+  purchases: [],
+  auditLogs: [],
+  cashClosings: [],
+  accountsReceivable: [],
+  fiscalInvoices: [],
+  reportSnapshot: null,
+  planFeedbacks: [],
+};
+
+let memoryState = null;
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
+
+function stateForStorage(state) {
+  const settings = SAFE_SETTINGS_KEYS.reduce((safeSettings, key) => {
+    if (state.settings?.[key] !== undefined) safeSettings[key] = state.settings[key];
+    return safeSettings;
+  }, {});
+
+  return migrateState({
+    ...clone(seedData),
+    settings,
+    companies: [],
+    users: [],
+    fiscalSettings: clone(seedData.fiscalSettings),
+    ...EMPTY_COMPANY_DATA,
+  });
+}
+
+function persistState(state) {
+  localStorage.setItem(KEY, JSON.stringify(stateForStorage(state)));
+}
 
 function migrateState(state) {
   state.settings = {
@@ -96,26 +143,32 @@ export const createId = (prefix) =>
   `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 
 export function loadState() {
+  if (memoryState) return clone(memoryState);
+
   const saved = localStorage.getItem(KEY);
   if (!saved) {
     const state = migrateState(clone(seedData));
-    localStorage.setItem(KEY, JSON.stringify(state));
+    memoryState = state;
+    persistState(state);
     return state;
   }
 
   try {
     const state = migrateState(JSON.parse(saved));
-    localStorage.setItem(KEY, JSON.stringify(state));
+    memoryState = state;
+    persistState(state);
     return state;
   } catch {
     const state = migrateState(clone(seedData));
-    localStorage.setItem(KEY, JSON.stringify(state));
+    memoryState = state;
+    persistState(state);
     return state;
   }
 }
 
 export function saveState(state) {
-  localStorage.setItem(KEY, JSON.stringify(state));
+  memoryState = migrateState(clone(state));
+  persistState(memoryState);
 }
 
 export function updateState(mutator) {
@@ -127,9 +180,26 @@ export function updateState(mutator) {
 }
 
 export function resetState() {
-  localStorage.setItem(KEY, JSON.stringify(migrateState(clone(seedData))));
+  memoryState = migrateState(clone(seedData));
+  persistState(memoryState);
   window.dispatchEvent(new CustomEvent("state:changed"));
   return migrateState(clone(seedData));
+}
+
+export function clearSensitiveState() {
+  const current = memoryState || migrateState(clone(seedData));
+  memoryState = migrateState({
+    ...clone(seedData),
+    settings: {
+      ...seedData.settings,
+      theme: current.settings?.theme || seedData.settings.theme,
+      currency: current.settings?.currency || seedData.settings.currency,
+    },
+    fiscalSettings: clone(seedData.fiscalSettings),
+    ...EMPTY_COMPANY_DATA,
+  });
+  persistState(memoryState);
+  return clone(memoryState);
 }
 
 export function exportState() {
