@@ -70,8 +70,9 @@ function internalEmployeeEmail(companyCode, username) {
   return `${cleanInternalLogin(companyCode)}.${cleanInternalLogin(username)}@${INTERNAL_EMPLOYEE_DOMAIN}`;
 }
 
-function authRedirectUrl() {
-  return appRouteUrl("dashboard");
+function authRedirectUrl(plan = "") {
+  const selectedPlan = String(plan || "").trim();
+  return selectedPlan ? appRouteUrl(`subscription?checkout=${selectedPlan}`) : appRouteUrl("dashboard");
 }
 
 function passwordResetRedirectUrl() {
@@ -509,7 +510,7 @@ export async function register(payload) {
         companyDocument,
         plan: selectedPlan || "professional",
       },
-      emailRedirectTo: authRedirectUrl(),
+      emailRedirectTo: authRedirectUrl(selectedPlan),
     },
   });
 
@@ -565,7 +566,9 @@ export async function register(payload) {
     return {
       ok: true,
       needsConfirmation: true,
-      message: "Conta criada. Confira seu e-mail para confirmar o acesso.",
+      message: selectedPlan
+        ? "Conta criada. Confira seu e-mail para confirmar o acesso. Depois da confirmação, vamos abrir a assinatura escolhida."
+        : "Conta criada. Confira seu e-mail para confirmar o acesso.",
     };
   }
 

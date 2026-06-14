@@ -13,6 +13,7 @@ const planAliases = {
   premium: "premium",
 };
 const PENDING_CHECKOUT_SESSION_KEY = "estoq_pending_checkout_session";
+const PENDING_CHECKOUT_PLAN_KEY = "estoq_pending_checkout_plan";
 
 function plansUrl() {
   return runtimeConfig.landingUrl ? `${runtimeConfig.landingUrl}/#planos` : "/#/register";
@@ -25,6 +26,11 @@ function redirectToPlans() {
 function selectedPlanFromUrl() {
   const query = window.location.hash.split("?")[1] || "";
   const plan = new URLSearchParams(query).get("plan") || "";
+  return planAliases[plan.toLowerCase()] || "";
+}
+
+function pendingCheckoutPlan() {
+  const plan = localStorage.getItem(PENDING_CHECKOUT_PLAN_KEY) || "";
   return planAliases[plan.toLowerCase()] || "";
 }
 
@@ -332,13 +338,15 @@ export function renderAuth(path) {
           return;
         }
         if (result.needsConfirmation) {
+          if (selectedPlan) localStorage.setItem(PENDING_CHECKOUT_PLAN_KEY, selectedPlan);
           toast(result.message, "success");
           navigate(selectedPlan ? `/login?plan=${selectedPlan}` : "/login");
           return;
         }
       }
 
-      const selectedPlan = selectedPlanFromUrl();
+      const selectedPlan = selectedPlanFromUrl() || pendingCheckoutPlan();
+      if (selectedPlan) localStorage.removeItem(PENDING_CHECKOUT_PLAN_KEY);
       const pendingCheckoutSession = localStorage.getItem(PENDING_CHECKOUT_SESSION_KEY);
       if (pendingCheckoutSession) {
         localStorage.removeItem(PENDING_CHECKOUT_SESSION_KEY);
