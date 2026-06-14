@@ -50,15 +50,16 @@ function passwordValidationMessage(password) {
 function authCard(mode) {
   const isLogin = mode === "/login";
   const isReset = mode === "/reset-password";
+  const isCheckEmail = mode === "/check-email";
   const isEmployeeLogin = isLogin && loginTypeFromUrl() === "employee";
   const selectedPlan = selectedPlanFromUrl();
   const selectedPlanNotice = selectedPlan
     ? `
       <div class="auth-alert success">
-        Plano escolhido: <strong>${planRules[selectedPlan].label}</strong>. Depois de entrar, abriremos a assinatura com 15 dias grátis.
+        Plano escolhido: <strong>${planRules[selectedPlan].label}</strong>. ${isCheckEmail ? "Depois de confirmar o e-mail, entre para finalizar a assinatura." : "Depois de entrar, abriremos a assinatura com 15 dias gratis."}
       </div>
     `
-    : !isLogin && !isReset
+    : !isLogin && !isReset && !isCheckEmail
       ? `
         <div class="auth-alert">
           Se você é proprietário, escolha um plano antes de criar a conta. Funcionários entram com código da empresa, usuário e senha.
@@ -120,11 +121,13 @@ function authCard(mode) {
         <div class="auth-mobile-logo">
           <img class="brand-logo brand-wordmark" src="./assets/img/estoq-logo-ai.png" alt="ESTOQ" />
         </div>
-        <span class="eyebrow">${isReset ? "Nova senha" : isLogin ? "Acesso seguro" : "Comece hoje"}</span>
-        <h1>${isReset ? "Criar nova senha" : isLogin ? "Entrar no ESTOQ" : "Criar conta grátis"}</h1>
+        <span class="eyebrow">${isCheckEmail ? "Quase pronto" : isReset ? "Nova senha" : isLogin ? "Acesso seguro" : "Comece hoje"}</span>
+        <h1>${isCheckEmail ? "Confirme seu e-mail" : isReset ? "Criar nova senha" : isLogin ? "Entrar no ESTOQ" : "Criar conta grátis"}</h1>
         <p class="muted">
           ${
-            isReset
+            isCheckEmail
+              ? "Enviamos um link para o e-mail informado. Confirme o acesso para proteger a conta da empresa."
+              : isReset
               ? "Digite uma senha forte para voltar a acessar sua conta com segurança."
               : isLogin
                 ? isEmployeeLogin
@@ -144,6 +147,17 @@ function authCard(mode) {
         }
         ${selectedPlanNotice}
         ${
+          isCheckEmail
+            ? `
+              <div class="auth-alert">
+                Abra sua caixa de entrada, clique no link de confirmacao e depois volte para entrar. Se nao encontrar, confira spam ou lixo eletronico.
+              </div>
+              <button class="button primary wide" type="button" data-auth-login>Ir para login</button>
+              <button class="text-button" type="button" data-auth-plans>Voltar aos planos</button>
+            `
+            : ""
+        }
+        ${
           isLogin
             ? `
               <div class="auth-mode-switch">
@@ -153,6 +167,10 @@ function authCard(mode) {
             `
             : ""
         }
+        ${
+          isCheckEmail
+            ? ""
+            : `
         <form id="auth-form" class="form-stack">
           ${
             isReset || isLogin
@@ -213,8 +231,12 @@ function authCard(mode) {
           ${isLogin && !isEmployeeLogin ? '<button class="auth-forgot" type="button">Esqueci minha senha</button>' : ""}
           <button class="button primary wide auth-submit" type="submit">${isReset ? "Salvar nova senha" : isLogin ? "Entrar" : "Criar conta"}</button>
         </form>
+            `
+        }
         ${
-          isReset
+          isCheckEmail
+            ? ""
+            : isReset
             ? '<button class="text-button" data-auth-login>Voltar para o login</button>'
             : `
               <button class="text-button" data-auth-switch>
@@ -240,6 +262,7 @@ export function renderAuth(path) {
     const switcher = document.querySelector("[data-auth-switch]");
     const forgot = document.querySelector(".auth-forgot");
     const loginBack = document.querySelector("[data-auth-login]");
+    const plansBack = document.querySelector("[data-auth-plans]");
     const ownerLogin = document.querySelector("[data-auth-owner-login]");
     const employeeLogin = document.querySelector("[data-auth-employee-login]");
     const companyInput = form?.querySelector('input[name="company"]');
@@ -340,7 +363,7 @@ export function renderAuth(path) {
         if (result.needsConfirmation) {
           if (selectedPlan) localStorage.setItem(PENDING_CHECKOUT_PLAN_KEY, selectedPlan);
           toast(result.message, "success");
-          navigate(selectedPlan ? `/login?plan=${selectedPlan}` : "/login");
+          navigate(selectedPlan ? `/check-email?plan=${selectedPlan}` : "/check-email");
           return;
         }
       }
@@ -367,6 +390,7 @@ export function renderAuth(path) {
       navigate(selectedPlan ? `${target}?plan=${selectedPlan}` : target);
     });
     loginBack?.addEventListener("click", () => navigate("/login"));
+    plansBack?.addEventListener("click", redirectToPlans);
     ownerLogin?.addEventListener("click", () => navigate("/login"));
     employeeLogin?.addEventListener("click", () => navigate("/login?type=employee"));
     forgot?.addEventListener("click", async () => {

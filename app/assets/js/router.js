@@ -43,7 +43,7 @@ const viewMap = {
   "/settings": renderSettings,
 };
 
-const authRoutes = ["/login", "/register"];
+const authRoutes = ["/login", "/register", "/check-email"];
 const passwordResetRoute = "/reset-password";
 const PENDING_CHECKOUT_SESSION_KEY = "estoq_pending_checkout_session";
 const planAliases = {
