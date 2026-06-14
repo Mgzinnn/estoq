@@ -46,7 +46,7 @@ function toAppUser(row) {
 }
 
 function friendlyTeamError(error, fallback) {
-  const message = error?.message || "";
+  const message = error?.message || error?.error || "";
   if (message.includes("Limite de usuários do plano atingido")) {
     return "Limite de usuários do plano atingido.";
   }

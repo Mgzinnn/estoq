@@ -26,6 +26,23 @@ function maxUsersForPlan(plan: string) {
   return 2147483647;
 }
 
+async function findAuthUserIdByEmail(supabaseAdmin: any, email: string) {
+  let page = 1;
+  const perPage = 1000;
+
+  while (page <= 10) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+
+    const found = data.users.find((user) => user.email?.toLowerCase() === email.toLowerCase());
+    if (found) return found.id;
+    if (data.users.length < perPage) break;
+    page += 1;
+  }
+
+  return "";
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return jsonResponse({ error: "Metodo nao permitido." }, 405);
@@ -107,8 +124,21 @@ Deno.serve(async (request) => {
         email_confirm: true,
         user_metadata: { name, companyId, companyCode: company.company_code, username: cleanUsername, loginType: "internal" },
       });
-      if (error) return jsonResponse({ error: error.message }, 400);
-      userId = created.user?.id || "";
+      if (error) {
+        if (error.message.toLowerCase().includes("already been registered") || error.message.toLowerCase().includes("already registered")) {
+          userId = await findAuthUserIdByEmail(supabaseAdmin, email);
+          if (userId) {
+            const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+              password,
+              email_confirm: true,
+              user_metadata: { name, companyId, companyCode: company.company_code, username: cleanUsername, loginType: "internal" },
+            });
+            if (updateError) return jsonResponse({ error: updateError.message }, 400);
+          }
+        }
+        if (!userId) return jsonResponse({ error: error.message }, 400);
+      }
+      if (created.user?.id) userId = created.user.id;
     }
 
     const memberPayload = {
