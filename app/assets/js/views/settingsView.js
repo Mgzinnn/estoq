@@ -184,15 +184,20 @@ function wireSettings() {
 }
 
 
-function canEditTeamMember(currentUser, member) {
-  if (currentUser?.role !== "owner") return false;
-  if (member.id === currentUser.id) return false;
-  if (member.role === "owner") return false;
-  return true;
+function assignableRoles(currentUser) {
+  return currentUser?.role === "owner" ? ["manager", "cashier", "seller"] : ["cashier", "seller"];
 }
 
-function roleOptions(member) {
-  return ["manager", "cashier", "seller"]
+function canEditTeamMember(currentUser, member) {
+  if (member.id === currentUser.id) return false;
+  if (member.role === "owner") return false;
+  if (currentUser?.role === "owner") return true;
+  if (currentUser?.role === "manager") return ["cashier", "seller", "operator"].includes(member.role);
+  return false;
+}
+
+function roleOptions(currentUser, member) {
+  return assignableRoles(currentUser)
     .map((role) => `<option value="${role}" ${member.role === role || (role === "cashier" && member.role === "operator") ? "selected" : ""}>${roleLabel(role)}</option>`)
     .join("");
 }
@@ -252,9 +257,7 @@ function teamPanel(state, user) {
               </label>
               <label>Cargo
                 <select name="role">
-                  <option value="cashier">Caixa</option>
-                  <option value="seller">Vendedor</option>
-                  <option value="manager">Gerente</option>
+                  ${assignableRoles(user).map((role) => `<option value="${role}">${roleLabel(role)}</option>`).join("")}
                 </select>
               </label>
               <label>Comissão %
@@ -288,7 +291,7 @@ function teamPanel(state, user) {
                     <td>
                       ${
                         canEditTeamMember(user, member)
-                          ? `<select data-team-role="${member.id}">${roleOptions(member)}</select>`
+                          ? `<select data-team-role="${member.id}">${roleOptions(user, member)}</select>`
                           : roleLabel(member.role)
                       }
                     </td>

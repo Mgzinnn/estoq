@@ -26,6 +26,12 @@ function maxUsersForPlan(plan: string) {
   return 2147483647;
 }
 
+function maxUsersForCompany(company: { plan?: string; subscription_status?: string; trial_ends_at?: string | null; created_at?: string | null }) {
+  const trialEnd = company.trial_ends_at || company.created_at;
+  const trialActive = company.subscription_status === "trial" && (!trialEnd || new Date(trialEnd).getTime() > Date.now());
+  return trialActive ? 2147483647 : maxUsersForPlan(company.plan || "professional");
+}
+
 async function findAuthUserIdByEmail(supabaseAdmin: any, email: string) {
   let page = 1;
   const perPage = 1000;
@@ -86,7 +92,7 @@ Deno.serve(async (request) => {
 
     const { data: company, error: companyError } = await supabaseUser
       .from("companies")
-      .select("id, name, plan, company_code")
+      .select("id, name, plan, subscription_status, trial_ends_at, created_at, company_code")
       .eq("id", companyId)
       .maybeSingle();
     if (companyError || !company) return jsonResponse({ error: "Empresa nao encontrada." }, 404);
@@ -104,7 +110,7 @@ Deno.serve(async (request) => {
       .eq("username", cleanUsername)
       .maybeSingle();
 
-    if (!existingMember && Number(count || 0) >= maxUsersForPlan(company.plan)) {
+    if (!existingMember && Number(count || 0) >= maxUsersForCompany(company)) {
       return jsonResponse({ error: "Limite de usuarios do plano atingido." }, 400);
     }
 
