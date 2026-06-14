@@ -183,6 +183,19 @@ function wireSettings() {
   });
 }
 
+
+function canEditTeamMember(currentUser, member) {
+  if (currentUser?.role !== "owner") return false;
+  if (member.id === currentUser.id) return false;
+  if (member.role === "owner") return false;
+  return true;
+}
+
+function roleOptions(member) {
+  return ["manager", "cashier", "seller"]
+    .map((role) => `<option value="${role}" ${member.role === role || (role === "cashier" && member.role === "operator") ? "selected" : ""}>${roleLabel(role)}</option>`)
+    .join("");
+}
 function roleHelp() {
   return `
     <div class="role-summary">
@@ -274,14 +287,9 @@ function teamPanel(state, user) {
                     <td>${member.loginType === "internal" ? member.username || "-" : "Proprietario"}</td>
                     <td>
                       ${
-                        member.id === user.id
-                          ? roleLabel(member.role)
-                          : `<select data-team-role="${member.id}">
-                              <option value="owner" ${member.role === "owner" ? "selected" : ""}>Proprietário</option>
-                              <option value="manager" ${member.role === "manager" ? "selected" : ""}>Gerente</option>
-                              <option value="cashier" ${member.role === "cashier" || member.role === "operator" ? "selected" : ""}>Caixa</option>
-                              <option value="seller" ${member.role === "seller" ? "selected" : ""}>Vendedor</option>
-                            </select>`
+                        canEditTeamMember(user, member)
+                          ? `<select data-team-role="${member.id}">${roleOptions(member)}</select>`
+                          : roleLabel(member.role)
                       }
                     </td>
                     <td>${member.role === "seller" ? `${Number(member.commissionRate || 0).toFixed(2)}%` : "-"}</td>
@@ -290,10 +298,12 @@ function teamPanel(state, user) {
                       ${
                         member.id === user.id
                           ? '<span class="muted">Você</span>'
-                          : `<div class="row-actions">
-                              <button class="button ghost" type="button" data-toggle-user="${member.id}" data-next-active="${member.active === false ? "true" : "false"}">${member.active === false ? "Ativar" : "Bloquear"}</button>
-                              <button class="button ghost danger-text" type="button" data-delete-user="${member.id}">Excluir</button>
-                            </div>`
+                          : canEditTeamMember(user, member)
+                            ? `<div class="row-actions">
+                                <button class="button ghost" type="button" data-toggle-user="${member.id}" data-next-active="${member.active === false ? "true" : "false"}">${member.active === false ? "Ativar" : "Bloquear"}</button>
+                                <button class="button ghost danger-text" type="button" data-delete-user="${member.id}">Excluir</button>
+                              </div>`
+                            : '<span class="muted">Protegido</span>'
                       }
                     </td>
                   </tr>
