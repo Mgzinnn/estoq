@@ -209,59 +209,41 @@
       <section class="section gallery-section">
         <div class="section-heading reveal">
           <span class="eyebrow">Galeria do sistema</span>
-          <h2>Uma operação inteira em telas simples.</h2>
-          <p>Dashboard, estoque, vendas, caixa, clientes, fornecedores e relatórios com visual limpo.</p>
+          <h2>Veja o ESTOQ por dentro.</h2>
+          <p>Escolha uma área do sistema e veja como a rotina fica mais simples, organizada e visual.</p>
         </div>
-        <div class="gallery-grid">
-          <article class="screen-card large reveal">
-            <div class="screen-card-head">
-              <span>Dashboard</span>
-              <small>Resumo do dia, caixa, estoque baixo e ações rápidas.</small>
+        <div class="screen-carousel reveal" data-screen-carousel>
+          <div class="screen-tabs" role="tablist" aria-label="Telas do ESTOQ">
+            <button class="active" type="button" role="tab" aria-selected="true" data-screen-tab="0">Dashboard</button>
+            <button type="button" role="tab" aria-selected="false" data-screen-tab="1">Produtos</button>
+            <button type="button" role="tab" aria-selected="false" data-screen-tab="2">Vendas</button>
+            <button type="button" role="tab" aria-selected="false" data-screen-tab="3">Estoque</button>
+            <button type="button" role="tab" aria-selected="false" data-screen-tab="4">Caixa</button>
+            <button type="button" role="tab" aria-selected="false" data-screen-tab="5">Clientes</button>
+            <button type="button" role="tab" aria-selected="false" data-screen-tab="6">Relatórios</button>
+          </div>
+
+          <article class="screen-stage">
+            <div class="screen-stage-copy">
+              <span data-screen-kicker>Visão geral</span>
+              <h3 data-screen-title>Dashboard</h3>
+              <p data-screen-description>Resumo do dia, caixa, estoque baixo e ações rápidas para decidir melhor.</p>
             </div>
-            <img src="./assets/screens/dashboard.png" alt="Tela de início do ESTOQ com resumo de vendas, estoque baixo, caixa e ações rápidas." loading="lazy" />
-          </article>
-          <article class="screen-card reveal">
-            <div class="screen-card-head">
-              <span>Produtos</span>
-              <small>Cadastro, preços, margem, validade e catálogo completo.</small>
+            <div class="screen-stage-frame">
+              <img
+                src="./assets/screens/dashboard.png"
+                alt="Tela de início do ESTOQ com resumo de vendas, estoque baixo, caixa e ações rápidas."
+                data-screen-image
+                loading="lazy"
+              />
             </div>
-            <img src="./assets/screens/produtos.png" alt="Tela de produtos do ESTOQ com cadastro e catálogo de itens." loading="lazy" />
           </article>
-          <article class="screen-card reveal">
-            <div class="screen-card-head">
-              <span>Vendas</span>
-              <small>Venda rápida, carrinho, pagamento e histórico.</small>
-            </div>
-            <img src="./assets/screens/vendas.png" alt="Tela de vendas do ESTOQ com venda rápida e histórico." loading="lazy" />
-          </article>
-          <article class="screen-card reveal">
-            <div class="screen-card-head">
-              <span>Caixa</span>
-              <small>Entradas, saídas, saldo e contas a receber.</small>
-            </div>
-            <img src="./assets/screens/caixa.png" alt="Tela de caixa do ESTOQ com entradas, saídas, saldo e contas a receber." loading="lazy" />
-          </article>
-          <article class="screen-card reveal">
-            <div class="screen-card-head">
-              <span>Clientes</span>
-              <small>Cadastro completo e consulta de clientes.</small>
-            </div>
-            <img src="./assets/screens/clientes.png" alt="Tela de clientes do ESTOQ com cadastro e consulta." loading="lazy" />
-          </article>
-          <article class="screen-card reveal">
-            <div class="screen-card-head">
-              <span>Estoque</span>
-              <small>Movimentações, validade, alerta e consulta por produto.</small>
-            </div>
-            <img src="./assets/screens/estoque.png" alt="Tela de estoque do ESTOQ com movimentação, validade e consulta por produto." loading="lazy" />
-          </article>
-          <article class="screen-card reveal">
-            <div class="screen-card-head">
-              <span>Relatórios</span>
-              <small>Indicadores de vendas, recebimentos, lucro e estoque.</small>
-            </div>
-            <img src="./assets/screens/relatorios.png" alt="Tela de relatórios do ESTOQ com indicadores de vendas, recebimentos e estoque." loading="lazy" />
-          </article>
+
+          <div class="screen-controls" aria-label="Controles da galeria">
+            <button type="button" data-screen-prev>Anterior</button>
+            <span><strong data-screen-current>1</strong> de 7</span>
+            <button type="button" data-screen-next>Próxima</button>
+          </div>
         </div>
       </section>
 
