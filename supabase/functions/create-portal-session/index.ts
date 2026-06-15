@@ -2,6 +2,7 @@ import Stripe from "https://esm.sh/stripe@14?target=denonext";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { appUrl, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
+import { logEvent } from "../_shared/logger.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 
@@ -94,7 +95,7 @@ Deno.serve(async (request) => {
 
     return jsonResponse({ url: portalSession.url });
   } catch (error) {
-    console.error("create-portal-session error", error);
+    logEvent("error", "create_portal_session_failed", { error });
     return jsonResponse({ error: error.message || "Não foi possível abrir o gerenciamento da assinatura." }, 500);
   }
 });

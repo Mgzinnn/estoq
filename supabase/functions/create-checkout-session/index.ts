@@ -10,6 +10,7 @@ import {
   stripeSuccessUrl,
   supabasePublishableKey,
 } from "../_shared/env.ts";
+import { logEvent } from "../_shared/logger.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 const TRIAL_DAYS = Number(Deno.env.get("STRIPE_TRIAL_DAYS") || 15);
@@ -233,7 +234,7 @@ Deno.serve(async (request) => {
 
     return jsonResponse({ url: session.url });
   } catch (error) {
-    console.error("create-checkout-session error", error);
+    logEvent("error", "create_checkout_session_failed", { error });
     return jsonResponse({ error: error.message || "Não foi possível criar o Checkout." }, 500);
   }
 });

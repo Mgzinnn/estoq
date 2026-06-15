@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { requiredEnv, supabaseAdminKey, supabasePublishableKey } from "../_shared/env.ts";
+import { logEvent } from "../_shared/logger.ts";
 
 function bearerToken(request: Request) {
   const header = request.headers.get("authorization") || "";
@@ -168,7 +169,7 @@ Deno.serve(async (request) => {
 
     return jsonResponse({ ok: true, username: cleanUsername, companyCode: company.company_code });
   } catch (error) {
-    console.error("create-internal-employee error", error);
+    logEvent("error", "create_internal_employee_failed", { error });
     return jsonResponse({ error: error.message || "Nao foi possivel cadastrar funcionario." }, 500);
   }
 });

@@ -2,6 +2,7 @@ import Stripe from "https://esm.sh/stripe@14?target=denonext";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { jsonResponse } from "../_shared/cors.ts";
 import { env, normalizePlan, planForPriceId, requiredEnv, supabaseAdminKey } from "../_shared/env.ts";
+import { logEvent } from "../_shared/logger.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 
@@ -63,7 +64,7 @@ async function customerSnapshot(customer: unknown) {
       };
     }
   } catch (error) {
-    console.warn("NÃ£o foi possÃ­vel carregar cliente Stripe para assinatura pendente.", error);
+    logEvent("warn", "stripe_pending_customer_load_failed", { error });
   }
 
   return { id: customerId, email: "", name: "" };
@@ -84,7 +85,7 @@ async function upsertPendingSubscription(params: {
 }) {
   const customerEmail = normalizedEmail(params.customerEmail);
   if (!customerEmail) {
-    console.warn("Assinatura sem empresa e sem e-mail para reivindicaÃ§Ã£o.");
+    logEvent("warn", "stripe_subscription_missing_company_and_email");
     return;
   }
 
@@ -396,7 +397,7 @@ async function updateCompanyFromSubscription(subscription: Stripe.Subscription, 
   const canceledAt = subscription.canceled_at ? new Date(subscription.canceled_at * 1000).toISOString() : null;
 
   if (!companyId) {
-    console.warn("Assinatura sem empresa vinculada.", subscription.id);
+    logEvent("warn", "stripe_subscription_missing_company", { subscriptionId: subscription.id });
     return;
   }
 
@@ -436,7 +437,7 @@ async function tryRecordEvent(event: Stripe.Event, companyId?: string) {
   try {
     return await recordEvent(event, companyId);
   } catch (error) {
-    console.warn("Não foi possível salvar o evento de cobrança.", error);
+    logEvent("warn", "billing_event_insert_failed", { error });
     return true;
   }
 }
@@ -459,7 +460,7 @@ Deno.serve(async (request) => {
   try {
     event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret, undefined, cryptoProvider);
   } catch (error) {
-    console.error("Stripe webhook signature error", error);
+    logEvent("error", "stripe_webhook_signature_failed", { error });
     return jsonResponse({ error: "Assinatura do webhook inválida." }, 400);
   }
 
@@ -483,7 +484,7 @@ Deno.serve(async (request) => {
             await updateCompanyFromSubscription(subscription, companyId);
           }
         } catch (error) {
-          console.warn("Não foi possível carregar assinatura completa.", error);
+          logEvent("warn", "stripe_subscription_retrieve_failed", { error });
         }
       }
 
@@ -560,7 +561,7 @@ Deno.serve(async (request) => {
 
     return jsonResponse({ received: true });
   } catch (error) {
-    console.error("stripe-webhook handler error", error);
+    logEvent("error", "stripe_webhook_handler_failed", { error });
     return jsonResponse({ error: error.message || "Erro ao processar webhook." }, 500);
   }
 });

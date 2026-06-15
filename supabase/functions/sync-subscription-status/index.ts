@@ -2,6 +2,7 @@ import Stripe from "https://esm.sh/stripe@14?target=denonext";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { normalizePlan, planForPriceId, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
+import { logEvent } from "../_shared/logger.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
 
@@ -164,7 +165,7 @@ Deno.serve(async (request) => {
       canceledAt,
     });
   } catch (error) {
-    console.error("sync-subscription-status error", error);
+    logEvent("error", "sync_subscription_status_failed", { error });
     return jsonResponse({ error: error.message || "Não foi possível atualizar a assinatura." }, 500);
   }
 });
