@@ -599,25 +599,155 @@ h3 {
   box-shadow: var(--shadow);
 }
 
-.demo-play {
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  background:
-    linear-gradient(90deg, transparent 36%, #fff 36% 44%, transparent 44%),
-    linear-gradient(135deg, var(--green-700), var(--green-500));
-  box-shadow: 0 22px 52px rgba(18, 108, 58, 0.28);
+.demo-flow {
+  grid-template-columns: minmax(280px, 0.8fr) minmax(520px, 1.2fr);
+  align-items: stretch;
+  overflow: hidden;
+  min-height: 420px;
+  padding: 0;
 }
 
-.demo-card strong {
+.demo-flow-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 42px;
+}
+
+.demo-card strong,
+.demo-flow-copy strong {
   display: block;
   margin-bottom: 10px;
   font-size: 1.6rem;
 }
 
+.demo-flow-copy strong {
+  color: var(--green-900);
+  font-size: clamp(2rem, 3.4vw, 3.2rem);
+  line-height: 1.05;
+}
+
+.demo-flow-copy p {
+  margin: 8px 0 24px;
+  color: var(--muted);
+  font-weight: 800;
+  line-height: 1.65;
+}
+
 .demo-card span {
   color: var(--muted);
   font-weight: 700;
+}
+
+.demo-flow-stage {
+  position: relative;
+  min-height: 420px;
+  border-left: 1px solid rgba(18, 108, 58, 0.1);
+  background:
+    radial-gradient(circle at 70% 20%, rgba(32, 166, 91, 0.16), transparent 28%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(224, 244, 232, 0.54));
+}
+
+.flow-line {
+  position: absolute;
+  inset: 50% 9% auto 9%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(18, 108, 58, 0.14);
+}
+
+.flow-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--green-500), transparent);
+  animation: flowPulse 4.2s ease-in-out infinite;
+}
+
+.flow-card {
+  position: absolute;
+  width: min(260px, 42%);
+  padding: 18px;
+  border: 1px solid rgba(18, 108, 58, 0.14);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 22px 54px rgba(8, 31, 18, 0.12);
+  animation: flowFloat 6s ease-in-out infinite;
+}
+
+.flow-card span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--green-700), var(--green-500));
+  font-weight: 900;
+}
+
+.flow-card strong {
+  margin: 0 0 6px;
+  color: var(--green-900);
+  font-size: 1.05rem;
+}
+
+.flow-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.flow-card-1 {
+  top: 40px;
+  left: 7%;
+}
+
+.flow-card-2 {
+  top: 86px;
+  right: 10%;
+  animation-delay: 0.8s;
+}
+
+.flow-card-3 {
+  bottom: 66px;
+  left: 14%;
+  animation-delay: 1.4s;
+}
+
+.flow-card-4 {
+  right: 7%;
+  bottom: 34px;
+  animation-delay: 2.1s;
+}
+
+@keyframes flowPulse {
+  0% {
+    transform: translateX(-120%);
+  }
+  50% {
+    transform: translateX(160%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes flowFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 .pain-grid,
@@ -1304,6 +1434,16 @@ h3 {
     grid-template-columns: 1fr;
   }
 
+  .demo-flow {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-flow-stage {
+    min-height: 460px;
+    border-top: 1px solid rgba(18, 108, 58, 0.1);
+    border-left: 0;
+  }
+
   .hero-product {
     max-width: 760px;
     margin: 0 auto;
@@ -1402,6 +1542,27 @@ h3 {
     grid-template-columns: 1fr;
   }
 
+  .demo-flow-copy {
+    padding: 28px;
+  }
+
+  .demo-flow-stage {
+    display: grid;
+    gap: 12px;
+    min-height: 0;
+    padding: 18px;
+  }
+
+  .flow-line {
+    display: none;
+  }
+
+  .flow-card {
+    position: static;
+    width: 100%;
+    animation: none;
+  }
+
   .screen-carousel {
     width: calc(100% + 8px);
     margin-left: -4px;
@@ -1479,7 +1640,10 @@ h3 {
   }
 
   .reveal,
-  .button {
+  .button,
+  .flow-line::after,
+  .flow-card {
+    animation: none;
     transition: none;
   }
 }
