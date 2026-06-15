@@ -650,61 +650,41 @@ h3 {
 }
 
 .screen-card {
-  min-height: 240px;
-  padding: 18px;
+  min-height: 260px;
+  padding: 14px;
   overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .screen-card.large {
   grid-row: span 2;
 }
 
+.screen-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 48px rgba(8, 31, 18, 0.12);
+}
+
 .screen-card span {
   display: block;
-  margin-bottom: 14px;
+  padding: 4px 4px 12px;
   color: var(--green-800);
   font-weight: 900;
 }
 
-.screen-visual {
-  min-height: 170px;
+.screen-card img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  object-position: left top;
+  border: 1px solid rgba(18, 108, 58, 0.14);
   border-radius: 18px;
-  background:
-    linear-gradient(90deg, rgba(18, 108, 58, 0.12) 1px, transparent 1px),
-    linear-gradient(rgba(18, 108, 58, 0.12) 1px, transparent 1px),
-    linear-gradient(135deg, #f2fbf5, #ffffff);
-  background-size: 28px 28px, 28px 28px, auto;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
-.screen-card.large .screen-visual {
-  min-height: 428px;
-}
-
-.dashboard-visual {
-  background:
-    radial-gradient(circle at 25% 22%, rgba(32, 166, 91, 0.28), transparent 18%),
-    linear-gradient(135deg, #effaf3, #fff);
-}
-
-.list-visual,
-.sale-visual,
-.cash-visual,
-.customer-visual,
-.report-visual {
-  position: relative;
-}
-
-.list-visual::before,
-.sale-visual::before,
-.cash-visual::before,
-.customer-visual::before,
-.report-visual::before {
-  content: "";
-  position: absolute;
-  inset: 24px;
-  border-radius: 16px;
-  background: repeating-linear-gradient(#fff 0 18px, #e8f4ec 18px 20px);
-  box-shadow: inset 0 0 0 1px rgba(18, 108, 58, 0.1);
+.screen-card.large img {
+  height: 470px;
 }
 
 .feature-card {
