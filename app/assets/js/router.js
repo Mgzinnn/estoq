@@ -135,6 +135,7 @@ function appShell(user, path, content) {
       `
       : "";
   const canOpenSettings = canAccess(user?.role, "/settings");
+  const canManageSubscription = hasPermission(user, "manageSubscription");
   return `
     <div class="app-shell">
       <aside class="sidebar">
@@ -176,7 +177,7 @@ function appShell(user, path, content) {
                     ? `
                       <button type="button" data-route="/settings">${icon("users", 16)} Configurações da conta</button>
                       <button type="button" data-route="/settings">${icon("settings", 16)} Preferências do sistema</button>
-                      <button type="button" data-route="/subscription">${icon("receipt", 16)} Assinatura</button>
+                      ${canManageSubscription ? `<button type="button" data-route="/subscription">${icon("receipt", 16)} Assinatura</button>` : ""}
                       <button type="button" data-route="/fiscal">${icon("receipt", 16)} Nota Fiscal em Breve</button>
                     `
                     : ""

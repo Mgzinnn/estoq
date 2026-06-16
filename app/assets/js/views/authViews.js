@@ -1,4 +1,5 @@
 import { isSupabaseConfigured, login, loginInternalEmployee, register, requestPasswordReset, updatePassword } from "../auth.js";
+import { startStripeCheckout } from "../billingApi.js";
 import { navigate } from "../router.js";
 import { runtimeConfig } from "../runtimeConfig.js";
 import { formData, formatCnpj, formatCpf, onlyDigits, planRules, toast } from "../utils.js";
@@ -377,7 +378,18 @@ export function renderAuth(path) {
         return;
       }
 
-      navigate(selectedPlan ? `/subscription?checkout=${selectedPlan}` : "/dashboard");
+      if (selectedPlan) {
+        submitter.disabled = true;
+        submitter.textContent = "Abrindo pagamento...";
+        const checkout = await startStripeCheckout(selectedPlan);
+        if (!checkout.ok) {
+          toast(checkout.message, "danger");
+          navigate(`/subscription?checkout=${selectedPlan}`);
+        }
+        return;
+      }
+
+      navigate("/dashboard");
     });
 
     switcher?.addEventListener("click", () => {

@@ -3,7 +3,7 @@ import { openScanner } from "../scanner.js";
 import { findProductByBarcodeInSupabase } from "../productsApi.js";
 import { registerSaleCartInSupabase, reverseSaleInSupabase } from "../salesApi.js";
 import { loadState } from "../store.js";
-import { bindTouchAction, byDateDesc, customerName, effectiveProductPrice, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, productDiscountPercent, productName, shortDate, toast } from "../utils.js";
+import { bindTouchAction, byDateDesc, customerName, effectiveProductPrice, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, parseMoneyInput, productDiscountPercent, productName, shortDate, toast } from "../utils.js";
 
 let saleSelectedProduct = "";
 let saleCart = [];
@@ -41,6 +41,20 @@ function cartTotal(state, items = saleCart) {
     const product = state.products.find((productItem) => productItem.id === item.productId);
     return sum + Number(effectiveProductPrice(product)) * Number(item.qty || 0);
   }, 0);
+}
+
+function saleDiscountFromData(data, subtotal) {
+  const discount = Math.max(0, parseMoneyInput(data?.discountAmount));
+  return Math.min(discount, Math.max(0, Number(subtotal || 0)));
+}
+
+function saleNetTotal(state, items, data) {
+  const subtotal = cartTotal(state, items);
+  return Math.max(0, subtotal - saleDiscountFromData(data, subtotal));
+}
+
+function productUnit(product) {
+  return product?.unit || "un";
 }
 
 function saleProductSummary(state, sale) {
@@ -141,7 +155,7 @@ function openSaleReceipt(saleId) {
                   <div class="receipt-item">
                     <div>
                       <strong>${productName(state, item.productId)}</strong>
-                      <small>${item.qty} x ${money(item.price)}</small>
+                      <small>${item.qty} ${productUnit(state.products.find((product) => product.id === item.productId))} x ${money(item.price)}</small>
                     </div>
                     <b>${money(Number(item.qty || 0) * Number(item.price || 0))}</b>
                   </div>
@@ -150,6 +164,11 @@ function openSaleReceipt(saleId) {
               .join("") || '<div class="receipt-item"><strong>Sem itens</strong></div>'
           }
         </div>
+        ${
+          Number(sale.discountAmount || 0) > 0
+            ? `<div class="receipt-lines"><div><span>Desconto</span><strong>${money(sale.discountAmount)}</strong></div></div>`
+            : ""
+        }
         <div class="receipt-total">
           <span>Total</span>
           <strong>${money(sale.total)}</strong>
@@ -207,6 +226,12 @@ async function commitSale(data) {
   }
 
   const isCreditSale = data.payment === "Fiado";
+  const subtotal = cartTotal(state, items);
+  const discountAmount = saleDiscountFromData(data, subtotal);
+  if (discountAmount >= subtotal && subtotal > 0) {
+    toast("O desconto nÃ£o pode zerar ou ultrapassar a venda.", "danger");
+    return false;
+  }
   let dueDate = null;
   if (isCreditSale) {
     const dueDays = Number(data.dueDays || 0);
@@ -225,6 +250,7 @@ async function commitSale(data) {
     dueDate,
     sellerId,
     sellerCommissionRate: ["seller", "seller_cashier"].includes(seller?.role) ? Number(seller.commissionRate || 0) : 0,
+    discountAmount,
   });
 
   if (!result.ok) {
@@ -242,7 +268,7 @@ async function commitSale(data) {
 function openPixConfirmation(data) {
   const state = loadState();
   const items = saleItemsFromCart(data);
-  const total = cartTotal(state, items);
+  const total = saleNetTotal(state, items, data);
   const itemCount = items.reduce((sum, item) => sum + Number(item.qty || 0), 0);
   pendingSale = { ...data, items };
   const modal = document.createElement("div");
@@ -392,11 +418,13 @@ function wireSale() {
   const dueDateField = document.querySelector("[data-due-date-field]");
   const optionalFields = document.querySelector(".sale-optional-fields");
   const totalPreview = document.getElementById("sale-total");
+  const discountInput = form?.querySelector('[name="discountAmount"]');
   const addButton = document.querySelector("[data-add-sale-item]");
 
   const updatePreview = () => {
     const state = loadState();
-    if (totalPreview) totalPreview.textContent = money(cartTotal(state));
+    const data = form ? formData(form) : {};
+    if (totalPreview) totalPreview.textContent = money(saleNetTotal(state, saleItemsFromCart(data), data));
   };
 
   const addCurrentItem = () => {
@@ -437,6 +465,7 @@ function wireSale() {
     if (dueDateField) dueDateField.hidden = paymentSelect.value !== "Fiado";
     if (optionalFields && paymentSelect.value === "Fiado") optionalFields.open = true;
   });
+  discountInput?.addEventListener("input", updatePreview);
   if (dueDateField && paymentSelect) dueDateField.hidden = paymentSelect.value !== "Fiado";
   updatePreview();
 
@@ -467,6 +496,10 @@ function wireSale() {
     }
     if (data.payment === "Fiado" && (!data.customerId || data.customerId === "walkin")) {
       toast("Venda fiado precisa de cliente cadastrado.", "danger");
+      return;
+    }
+    if (saleDiscountFromData(data, cartTotal(state, items)) >= cartTotal(state, items)) {
+      toast("O desconto nÃ£o pode zerar ou ultrapassar a venda.", "danger");
       return;
     }
 
@@ -550,7 +583,8 @@ function wireSale() {
 
 export function renderSale() {
   const state = loadState();
-  const product = state.products.find((item) => item.id === saleSelectedProduct) || state.products[0];
+  const activeProducts = state.products.filter((item) => item.active !== false);
+  const product = activeProducts.find((item) => item.id === saleSelectedProduct) || activeProducts[0];
   saleCart = saleCart.filter((cartItem) => {
     const cartProduct = state.products.find((item) => item.id === cartItem.productId);
     return cartProduct && cartProduct.active !== false;
@@ -573,6 +607,7 @@ export function renderSale() {
     )
     .sort(byDateDesc);
   const currentTotal = cartTotal(state);
+  const inactiveProductsCount = state.products.filter((item) => item.active === false).length;
   const cartQuantity = saleCart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
   const filteredTotal = filteredSales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
   queueMicrotask(wireSale);
@@ -598,11 +633,12 @@ export function renderSale() {
                 .filter((item) => item.active !== false)
                 .map(
                   (item) =>
-                    `<option value="${item.id}" ${item.id === product?.id ? "selected" : ""}>${item.name} · ${money(effectiveProductPrice(item))}${productDiscountPercent(item) ? " com desconto" : ""} · ${item.stock} un.</option>`
+                    `<option value="${item.id}" ${item.id === product?.id ? "selected" : ""}>${item.name} · ${money(effectiveProductPrice(item))}${productDiscountPercent(item) ? " com desconto" : ""} · ${item.stock} ${productUnit(item)}.</option>`
                 )
-                .join("")}
+                .join("") || '<option value="">Nenhum produto ativo disponivel</option>'}
             </select>
-            <small class="sale-product-hint">Estoque atual: ${product?.stock || 0} ${product?.unit || "un"} - ${money(effectiveProductPrice(product))}${productDiscountPercent(product) ? ` (${productDiscountPercent(product)}% off por validade)` : ""}</small>
+            <small class="sale-product-hint">Estoque atual: ${product?.stock || 0} ${productUnit(product)} - ${money(effectiveProductPrice(product))}${productDiscountPercent(product) ? ` (${productDiscountPercent(product)}% off por validade)` : ""}</small>
+            ${inactiveProductsCount ? `<small class="sale-product-hint">Produtos inativos nao aparecem na venda. Ative o produto no cadastro para vender.</small>` : ""}
           </label>
           <label>Quantidade
             <input name="qty" type="number" min="1" max="${product?.stock || 1}" value="1" required />
@@ -629,7 +665,7 @@ export function renderSale() {
                     <div class="sale-cart-row">
                       <div>
                         <strong>${cartProduct?.name || "Produto removido"}</strong>
-                        <small>${cartItem.qty} x ${money(effectiveProductPrice(cartProduct))}</small>
+                        <small>${cartItem.qty} ${productUnit(cartProduct)} x ${money(effectiveProductPrice(cartProduct))}</small>
                       </div>
                       <div class="row-actions">
                         <b>${money(Number(cartItem.qty || 0) * Number(effectiveProductPrice(cartProduct)))}</b>
@@ -659,6 +695,9 @@ export function renderSale() {
               <option>Boleto</option>
               ${allowReceivables ? "<option>Fiado</option>" : ""}
             </select>
+          </label>
+          <label>Desconto
+            <input name="discountAmount" inputmode="decimal" placeholder="R$ 0,00" />
           </label>
           <div class="phase-note span-2">
             Confira o pagamento fora do ESTOQ antes de finalizar. Pix, crédito e débito são manuais nesta fase.

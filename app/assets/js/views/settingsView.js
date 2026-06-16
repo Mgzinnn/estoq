@@ -352,6 +352,12 @@ function teamPanel(state, user) {
 
 function advancedPanel(user) {
   if (!canManageTeam(user)) return "";
+  const subscriptionAction = user?.role === "owner"
+    ? `<button class="advanced-action" type="button" data-route="/subscription">
+          <strong>Assinatura</strong>
+          <span>Planos e limites do sistema.</span>
+        </button>`
+    : "";
   return `
     <section class="panel settings-card settings-advanced">
       <div class="section-head">
@@ -361,10 +367,7 @@ function advancedPanel(user) {
         </div>
       </div>
       <div class="advanced-actions">
-        <button class="advanced-action" type="button" data-route="/subscription">
-          <strong>Assinatura</strong>
-          <span>Planos e limites do sistema.</span>
-        </button>
+        ${subscriptionAction}
         <button class="advanced-action" type="button" data-route="/fiscal">
           <strong>Nota Fiscal em Breve</strong>
           <span>Em preparação. Hoje funciona apenas como rascunho interno.</span>

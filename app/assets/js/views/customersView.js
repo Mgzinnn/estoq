@@ -4,11 +4,16 @@ import { byDateDesc, displayMoney, formData, formatCep, formatCnpj, formatCpf, f
 
 let customerQuery = "";
 let syncWarningShown = false;
+let editingCustomerId = "";
 
 function documentLabel(customer) {
   if (customer.documentType === "cpf") return `CPF ${customer.document || ""}`;
   if (customer.documentType === "cnpj") return `CNPJ ${customer.document || ""}`;
-  return "Não informado";
+  return "Nao informado";
+}
+
+function customerValue(customer, key, fallback = "") {
+  return customer?.[key] || fallback;
 }
 
 function wireCustomers() {
@@ -26,7 +31,7 @@ function wireCustomers() {
     const disabled = docType?.value === "nao_informado";
     if (docInput) {
       docInput.disabled = disabled;
-      docInput.placeholder = disabled ? "Não informado" : docType?.value === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00";
+      docInput.placeholder = disabled ? "Nao informado" : docType?.value === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00";
       if (disabled) docInput.value = "";
     }
   };
@@ -56,16 +61,16 @@ function wireCustomers() {
       streetInput.value = address.logradouro || streetInput.value;
       if (districtInput) districtInput.value = address.bairro || districtInput.value;
       if (cityInput) cityInput.value = [address.localidade, address.uf].filter(Boolean).join(" - ");
-      toast("Endereço preenchido pelo CEP.");
+      toast("Endereco preenchido pelo CEP.");
     } catch {
-      toast("Não foi possível buscar o CEP agora.", "warning");
+      toast("Nao foi possivel buscar o CEP agora.", "warning");
     }
   });
 
   syncCustomersFromSupabase().then((result) => {
     if (!result.ok && !syncWarningShown) {
       syncWarningShown = true;
-      toast(`Clientes ainda não sincronizaram: ${result.message}`, "warning");
+      toast(`Clientes ainda nao sincronizaram: ${result.message}`, "warning");
     }
   });
 
@@ -99,7 +104,7 @@ function wireCustomers() {
       submitButton.textContent = "Salvando...";
     }
 
-    const result = await saveCustomerToSupabase(payload);
+    const result = await saveCustomerToSupabase(payload, editingCustomerId || null);
     if (submitButton) {
       submitButton.disabled = false;
       submitButton.textContent = originalSubmitText;
@@ -111,14 +116,28 @@ function wireCustomers() {
     }
 
     await syncCustomersFromSupabase({ force: true });
-    toast("Cliente cadastrado.");
+    toast(editingCustomerId ? "Cliente atualizado." : "Cliente cadastrado.");
+    editingCustomerId = "";
     form.reset();
     syncDocument();
+    window.dispatchEvent(new CustomEvent("state:changed"));
   });
 
   search?.addEventListener("input", (event) => {
     customerQuery = event.target.value;
     window.dispatchEvent(new CustomEvent("state:changed"));
+  });
+
+  document.querySelector("[data-cancel-customer-edit]")?.addEventListener("click", () => {
+    editingCustomerId = "";
+    window.dispatchEvent(new CustomEvent("state:changed"));
+  });
+
+  document.querySelectorAll("[data-edit-customer]").forEach((button) => {
+    button.addEventListener("click", () => {
+      editingCustomerId = button.dataset.editCustomer;
+      window.dispatchEvent(new CustomEvent("state:changed"));
+    });
   });
 }
 
@@ -132,6 +151,7 @@ export function renderCustomers() {
   const showReceivables = hasPlanFeature(state, "receivables");
   const user = state.users.find((item) => item.id === state.session);
   const hideFinancialValues = !hasPermission(user, "viewFinancialValues");
+  const editingCustomer = state.customers.find((customer) => customer.id === editingCustomerId);
   queueMicrotask(wireCustomers);
 
   return `
@@ -140,52 +160,53 @@ export function renderCustomers() {
         <div class="section-head">
           <div>
             <span class="eyebrow">Relacionamento</span>
-            <h2>Novo cliente</h2>
+            <h2>${editingCustomer ? "Editar cliente" : "Novo cliente"}</h2>
           </div>
         </div>
         <div class="form-grid">
           <label class="span-2">Nome
-            <input name="name" required placeholder="Cliente ou empresa" />
+            <input name="name" required placeholder="Cliente ou empresa" value="${customerValue(editingCustomer, "name")}" />
           </label>
           <label>Telefone
-            <input name="phone" placeholder="(00) 00000-0000" />
+            <input name="phone" placeholder="(00) 00000-0000" value="${customerValue(editingCustomer, "phone")}" />
           </label>
           <label>E-mail
-            <input name="email" type="email" placeholder="cliente@email.com" />
+            <input name="email" type="email" placeholder="cliente@email.com" value="${customerValue(editingCustomer, "email")}" />
           </label>
           <label>Documento
             <select name="documentType">
-              <option value="cpf">CPF</option>
-              <option value="cnpj">CNPJ</option>
-              <option value="nao_informado">Não informado</option>
+              <option value="cpf" ${editingCustomer?.documentType === "cpf" || !editingCustomer ? "selected" : ""}>CPF</option>
+              <option value="cnpj" ${editingCustomer?.documentType === "cnpj" ? "selected" : ""}>CNPJ</option>
+              <option value="nao_informado" ${editingCustomer?.documentType === "nao_informado" ? "selected" : ""}>Nao informado</option>
             </select>
           </label>
           <label>CPF/CNPJ
-            <input name="document" placeholder="000.000.000-00" />
+            <input name="document" placeholder="000.000.000-00" value="${customerValue(editingCustomer, "document")}" />
           </label>
           <label>CEP
-            <input name="zipCode" inputmode="numeric" placeholder="00000-000" />
+            <input name="zipCode" inputmode="numeric" placeholder="00000-000" value="${customerValue(editingCustomer, "zipCode")}" />
           </label>
           <label>Cidade
-            <input name="city" placeholder="Cidade" />
+            <input name="city" placeholder="Cidade" value="${customerValue(editingCustomer, "city")}" />
           </label>
           <label>Rua
-            <input name="street" placeholder="Rua / avenida" />
+            <input name="street" placeholder="Rua / avenida" value="${customerValue(editingCustomer, "street", editingCustomer?.address || "")}" />
           </label>
-          <label>Número
-            <input name="number" placeholder="Número" />
+          <label>Numero
+            <input name="number" placeholder="Numero" value="${customerValue(editingCustomer, "number")}" />
           </label>
           <label>Bairro
-            <input name="district" placeholder="Bairro" />
+            <input name="district" placeholder="Bairro" value="${customerValue(editingCustomer, "district")}" />
           </label>
           <label>Complemento
-            <input name="complement" placeholder="Apto, sala, referência" />
+            <input name="complement" placeholder="Apto, sala, referencia" value="${customerValue(editingCustomer, "complement")}" />
           </label>
-          <label class="span-2">Observações
-            <textarea name="notes" rows="3" placeholder="Preferências, histórico, combinados..."></textarea>
+          <label class="span-2">Observacoes
+            <textarea name="notes" rows="3" placeholder="Preferencias, historico, combinados...">${customerValue(editingCustomer, "notes")}</textarea>
           </label>
         </div>
-        <button class="button primary wide" type="submit">Salvar cliente</button>
+        <button class="button primary wide" type="submit">${editingCustomer ? "Atualizar cliente" : "Salvar cliente"}</button>
+        ${editingCustomer ? '<button class="button ghost wide" type="button" data-cancel-customer-edit>Cancelar edicao</button>' : ""}
       </form>
 
       <section class="panel">
@@ -198,7 +219,7 @@ export function renderCustomers() {
         <input class="search-input table-search" id="customer-search" placeholder="Buscar por nome, CPF ou CNPJ" value="${customerQuery}" />
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Nome</th><th>Documento</th><th>Contato</th><th>Endereço</th><th>Compras</th><th>Total</th>${showReceivables ? "<th>A receber</th>" : ""}</tr></thead>
+            <thead><tr><th>Nome</th><th>Documento</th><th>Contato</th><th>Endereco</th><th>Compras</th><th>Total</th>${showReceivables ? "<th>A receber</th>" : ""}<th>Acao</th></tr></thead>
             <tbody>
               ${customers
                 .map((customer) => {
@@ -209,13 +230,14 @@ export function renderCustomers() {
                     .reduce((sum, item) => sum + Number(item.amount), 0);
                   return `
                     <tr>
-                      <td><strong>${customer.name}</strong><br><small>${customer.notes || "Sem observações"}</small></td>
+                      <td><strong>${customer.name}</strong><br><small>${customer.notes || "Sem observacoes"}</small></td>
                       <td>${documentLabel(customer)}</td>
                       <td>${customer.phone || "Sem telefone"}<br><small>${customer.email || "Sem e-mail"}</small></td>
-                      <td>${customer.city || "Não informada"}<br><small>${[customer.street || customer.address, customer.number, customer.district].filter(Boolean).join(", ") || customer.zipCode || ""}</small></td>
-                      <td>${purchases.length}${purchases[0] ? `<br><small>Última: ${shortDate(purchases[0].date)}</small>` : ""}</td>
+                      <td>${customer.city || "Nao informada"}<br><small>${[customer.street || customer.address, customer.number, customer.district].filter(Boolean).join(", ") || customer.zipCode || ""}</small></td>
+                      <td>${purchases.length}${purchases[0] ? `<br><small>Ultima: ${shortDate(purchases[0].date)}</small>` : ""}</td>
                       <td>${displayMoney(total, hideFinancialValues)}</td>
                       ${showReceivables ? `<td><span class="badge ${pending > 0 ? "warning" : "success"}">${displayMoney(pending, hideFinancialValues)}</span></td>` : ""}
+                      <td><button class="button soft" type="button" data-edit-customer="${customer.id}">Editar</button></td>
                     </tr>
                   `;
                 })

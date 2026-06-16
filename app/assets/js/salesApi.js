@@ -40,6 +40,7 @@ function toAppSale(row, itemsBySale) {
     payment: row.payment,
     status: row.status || "paid",
     total: Number(row.total || 0),
+    discountAmount: Number(row.discount_amount || 0),
     sellerId: row.seller_id || "",
     sellerCommissionRate: Number(row.seller_commission_rate || 0),
     sellerCommissionAmount: Number(row.seller_commission_amount || 0),
@@ -193,7 +194,7 @@ export async function syncSalesContext({ force = false } = {}) {
   ]);
 }
 
-export async function registerSaleCartInSupabase({ items, customerId, payment, dueDate, sellerId, sellerCommissionRate = 0 }) {
+export async function registerSaleCartInSupabase({ items, customerId, payment, dueDate, sellerId, sellerCommissionRate = 0, discountAmount = 0 }) {
   if (!supabase) return { ok: false, message: "Supabase não configurado." };
   if (!hasPermission(currentLocalUser(), "createSale")) return { ok: false, message: "Seu cargo não permite registrar vendas." };
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
@@ -222,6 +223,7 @@ export async function registerSaleCartInSupabase({ items, customerId, payment, d
       p_due_date: dueDate || null,
       p_seller_id: sellerId || null,
       p_seller_commission_rate: Number(sellerCommissionRate || 0),
+      p_discount_amount: Number(discountAmount || 0),
     })
     .single();
 
@@ -246,6 +248,7 @@ export async function registerSaleInSupabase({ productId, customerId, qty, payme
     dueDate,
     sellerId,
     sellerCommissionRate,
+    discountAmount: 0,
   });
 }
 
