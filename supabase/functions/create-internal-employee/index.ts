@@ -75,7 +75,7 @@ Deno.serve(async (request) => {
       return jsonResponse({ error: "Informe nome, usuario, senha e cargo." }, 400);
     }
     if (String(password).length < 8) return jsonResponse({ error: "A senha precisa ter no minimo 8 caracteres." }, 400);
-    if (!["manager", "cashier", "seller"].includes(role)) return jsonResponse({ error: "Cargo invalido." }, 400);
+    if (!["manager", "cashier", "seller_cashier", "seller"].includes(role)) return jsonResponse({ error: "Cargo invalido." }, 400);
 
     const { data: actor } = await supabaseUser
       .from("company_users")

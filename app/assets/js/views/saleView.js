@@ -224,7 +224,7 @@ async function commitSale(data) {
     payment: data.payment,
     dueDate,
     sellerId,
-    sellerCommissionRate: seller?.role === "seller" ? Number(seller.commissionRate || 0) : 0,
+    sellerCommissionRate: ["seller", "seller_cashier"].includes(seller?.role) ? Number(seller.commissionRate || 0) : 0,
   });
 
   if (!result.ok) {
@@ -560,7 +560,7 @@ export function renderSale() {
   const canChooseSeller = hasPermission(currentUser, "chooseSaleSeller");
   const canSeeAllSales = hasPermission(currentUser, "viewReports");
   const sellers = canChooseSeller
-    ? state.users.filter((user) => user.active !== false && ["seller", "cashier", "manager", "owner"].includes(user.role))
+    ? state.users.filter((user) => user.active !== false && ["seller", "seller_cashier", "cashier", "manager", "owner"].includes(user.role))
     : [currentUser].filter(Boolean);
   const defaultSellerId = canChooseSeller ? "" : currentUser?.id || "";
   const visibleSales = canSeeAllSales ? state.sales : state.sales.filter((sale) => sale.sellerId === currentUser?.id);
@@ -684,7 +684,7 @@ export function renderSale() {
             <select name="sellerId">
               ${canChooseSeller ? '<option value="">Não informado</option>' : ""}
               ${sellers
-                .map((seller) => `<option value="${seller.id}" ${seller.id === defaultSellerId ? "selected" : ""}>${seller.name}${seller.role === "seller" ? ` - ${Number(seller.commissionRate || 0).toFixed(2)}%` : ""}</option>`)
+                .map((seller) => `<option value="${seller.id}" ${seller.id === defaultSellerId ? "selected" : ""}>${seller.name}${["seller", "seller_cashier"].includes(seller.role) ? ` - ${Number(seller.commissionRate || 0).toFixed(2)}%` : ""}</option>`)
                 .join("")}
             </select>
           </label>

@@ -229,6 +229,7 @@ export function renderDashboard() {
   const canManageProducts = hasPermission(user, "manageProducts");
   const canManageStock = hasPermission(user, "manageStock");
   const canManageCash = hasPermission(user, "manageCash");
+  const canCreateSale = hasPermission(user, "createSale");
   const hideValues = Boolean(state.settings.hideValues || !canViewValues);
   const sales = state.sales
     .filter(validSale)
@@ -275,10 +276,10 @@ export function renderDashboard() {
       </section>
 
       <section class="quick-actions-grid" aria-label="Atalhos principais">
-        ${quickAction("/sale", "Vender", "Abrir caixa de venda", "cart", "primary")}
+        ${canCreateSale ? quickAction("/sale", "Vender", "Abrir caixa de venda", "cart", "primary") : quickAction("/customers", "Atender cliente", "Consultar e cadastrar clientes", "users", "primary")}
         ${quickAction("/products", canManageProducts ? "Produto" : "Produtos", canManageProducts ? "Cadastrar ou consultar" : "Consultar catálogo", canManageProducts ? "plus" : "box")}
         ${canManageStock ? quickAction("/inventory", "Estoque", "Entrada, saída e alertas", "swap") : quickAction("/customers", "Clientes", "Cadastro e consulta", "users")}
-        ${canManageCash ? quickAction("/cash", "Caixa", "Entradas, saídas e saldo", "cash") : quickAction("/sale", "Nova venda", "Atendimento rápido", "plus")}
+        ${canManageCash ? quickAction("/cash", "Caixa", "Entradas, saídas e saldo", "cash") : canCreateSale ? quickAction("/sale", "Nova venda", "Atendimento rápido", "plus") : quickAction("/products", "Catálogo", "Consultar produtos", "box")}
       </section>
 
       <section class="dashboard-columns">

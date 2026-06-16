@@ -185,14 +185,14 @@ function wireSettings() {
 
 
 function assignableRoles(currentUser) {
-  return currentUser?.role === "owner" ? ["manager", "cashier", "seller"] : ["cashier", "seller"];
+  return currentUser?.role === "owner" ? ["manager", "cashier", "seller_cashier", "seller"] : ["cashier", "seller_cashier", "seller"];
 }
 
 function canEditTeamMember(currentUser, member) {
   if (member.id === currentUser.id) return false;
   if (member.role === "owner") return false;
   if (currentUser?.role === "owner") return true;
-  if (currentUser?.role === "manager") return ["cashier", "seller", "operator"].includes(member.role);
+  if (currentUser?.role === "manager") return ["cashier", "seller_cashier", "seller", "operator"].includes(member.role);
   return false;
 }
 
@@ -206,8 +206,9 @@ function roleHelp() {
     <div class="role-summary">
       <span><strong>Proprietário:</strong> acesso total</span>
       <span><strong>Gerente:</strong> operação completa</span>
-      <span><strong>Caixa:</strong> venda e clientes</span>
-      <span><strong>Vendedor:</strong> venda e própria comissão</span>
+      <span><strong>Caixa:</strong> finaliza vendas e opera caixa</span>
+      <span><strong>Vendedor/Caixa:</strong> atende, vende e fecha caixa</span>
+      <span><strong>Vendedor:</strong> clientes e catálogo, sem finalizar venda</span>
     </div>
   `;
 }
@@ -216,7 +217,7 @@ function teamPanel(state, user) {
   if (!canManageTeam(user)) return "";
   const teamEnabled = hasPlanFeature(state, "team");
   const userLimitReached = isPlanLimitReached(state, "maxUsers", state.users.length);
-  const sellers = state.users.filter((member) => member.role === "seller");
+  const sellers = state.users.filter((member) => ["seller", "seller_cashier"].includes(member.role));
   const sellerStats = sellers.map((seller) => {
     const sales = (state.sales || []).filter((sale) => sale.sellerId === seller.id && !["canceled", "refunded"].includes(sale.status));
     const total = sales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
@@ -268,7 +269,7 @@ function teamPanel(state, user) {
             </form>`
           : `<div class="info-box">
               <strong>Equipe indisponível neste plano</strong>
-              <p>Escolha um plano superior para cadastrar gerente e caixa.</p>
+              <p>Escolha um plano superior para cadastrar gerente, caixa e vendedores.</p>
             </div>`
       }
 
@@ -295,7 +296,7 @@ function teamPanel(state, user) {
                           : roleLabel(member.role)
                       }
                     </td>
-                    <td>${member.role === "seller" ? `${Number(member.commissionRate || 0).toFixed(2)}%` : "-"}</td>
+                    <td>${["seller", "seller_cashier"].includes(member.role) ? `${Number(member.commissionRate || 0).toFixed(2)}%` : "-"}</td>
                     <td><span class="badge ${member.active === false ? "warning" : member.pending ? "warning" : "success"}">${member.active === false ? "bloqueado" : member.pending ? "pendente" : "ativo"}</span></td>
                     <td>
                       ${
