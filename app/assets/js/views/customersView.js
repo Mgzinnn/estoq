@@ -214,12 +214,13 @@ export function renderCustomers() {
           <div>
             <span class="eyebrow">Clientes</span>
             <h2>Consulta de clientes</h2>
+            <small class="muted">Use Editar para corrigir telefone, documento, endereco ou observacoes do cliente.</small>
           </div>
         </div>
         <input class="search-input table-search" id="customer-search" placeholder="Buscar por nome, CPF ou CNPJ" value="${customerQuery}" />
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Nome</th><th>Documento</th><th>Contato</th><th>Endereco</th><th>Compras</th><th>Total</th>${showReceivables ? "<th>A receber</th>" : ""}<th>Acao</th></tr></thead>
+            <thead><tr><th>Acao</th><th>Nome</th><th>Documento</th><th>Contato</th><th>Endereco</th><th>Compras</th><th>Total</th>${showReceivables ? "<th>A receber</th>" : ""}</tr></thead>
             <tbody>
               ${customers
                 .map((customer) => {
@@ -230,6 +231,7 @@ export function renderCustomers() {
                     .reduce((sum, item) => sum + Number(item.amount), 0);
                   return `
                     <tr>
+                      <td><button class="button soft" type="button" data-edit-customer="${customer.id}">Editar</button></td>
                       <td><strong>${customer.name}</strong><br><small>${customer.notes || "Sem observacoes"}</small></td>
                       <td>${documentLabel(customer)}</td>
                       <td>${customer.phone || "Sem telefone"}<br><small>${customer.email || "Sem e-mail"}</small></td>
@@ -237,7 +239,6 @@ export function renderCustomers() {
                       <td>${purchases.length}${purchases[0] ? `<br><small>Ultima: ${shortDate(purchases[0].date)}</small>` : ""}</td>
                       <td>${displayMoney(total, hideFinancialValues)}</td>
                       ${showReceivables ? `<td><span class="badge ${pending > 0 ? "warning" : "success"}">${displayMoney(pending, hideFinancialValues)}</span></td>` : ""}
-                      <td><button class="button soft" type="button" data-edit-customer="${customer.id}">Editar</button></td>
                     </tr>
                   `;
                 })

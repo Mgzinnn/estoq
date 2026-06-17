@@ -1,6 +1,8 @@
 import { registerPurchaseInSupabase, saveSupplierToSupabase, syncSuppliersFromSupabase } from "../suppliersApi.js";
 import { loadState } from "../store.js";
-import { byDateDesc, formData, formatCpfCnpj, formatPhone, money, moneyInputValue, parseMoneyInput, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, formData, formatCpfCnpj, formatPhone, money, moneyInputValue, normalize, parseMoneyInput, productName, shortDate, toast } from "../utils.js";
+
+let supplierQuery = "";
 
 function supplierName(state, supplierId) {
   return state.suppliers.find((supplier) => supplier.id === supplierId)?.name || "Fornecedor removido";
@@ -20,6 +22,7 @@ function wireMoneyInputs(container = document) {
 function wireSuppliers() {
   const supplierForm = document.getElementById("supplier-form");
   const purchaseForm = document.getElementById("purchase-form");
+  const supplierSearch = document.getElementById("supplier-search");
   const supplierPhone = supplierForm?.querySelector('[name="phone"]');
   const supplierDocument = supplierForm?.querySelector('[name="document"]');
 
@@ -31,6 +34,11 @@ function wireSuppliers() {
   });
   supplierDocument?.addEventListener("input", () => {
     supplierDocument.value = formatCpfCnpj(supplierDocument.value);
+  });
+
+  supplierSearch?.addEventListener("input", (event) => {
+    supplierQuery = event.target.value;
+    window.dispatchEvent(new CustomEvent("state:changed"));
   });
 
   supplierForm?.addEventListener("submit", async (event) => {
@@ -106,8 +114,8 @@ function wireSuppliers() {
   });
 }
 
-function supplierCards(state) {
-  const cards = state.suppliers
+function supplierCards(suppliers) {
+  const cards = suppliers
     .map(
       (supplier) => `
         <article class="supplier-card">
@@ -162,6 +170,9 @@ function purchaseCards(state) {
 
 export function renderSuppliers() {
   const state = loadState();
+  const filteredSuppliers = state.suppliers.filter((supplier) =>
+    normalize(`${supplier.name || ""} ${supplier.phone || ""} ${supplier.document || ""} ${supplier.email || ""} ${supplier.contact || ""}`).includes(normalize(supplierQuery))
+  );
   queueMicrotask(wireSuppliers);
 
   return `
@@ -173,6 +184,10 @@ export function renderSuppliers() {
               <span class="eyebrow">Compra</span>
               <h2>Entrada por fornecedor</h2>
             </div>
+          </div>
+          <div class="info-box compact-info">
+            <strong>Para que serve</strong>
+            <p>Use fornecedores para registrar de quem voce compra, atualizar estoque e acompanhar custo, pagamento e historico de reposicao.</p>
           </div>
           <div class="form-grid">
             <label class="span-2">Fornecedor
@@ -216,11 +231,13 @@ export function renderSuppliers() {
           <div class="section-head">
             <div>
               <span class="eyebrow">Histórico</span>
-              <h2>Histórico de fornecedores</h2>
+              <h2>Fornecedores cadastrados</h2>
+              <small class="muted">Pesquise por nome, telefone, CPF/CNPJ ou e-mail.</small>
             </div>
           </div>
+          <input class="search-input table-search" id="supplier-search" placeholder="Buscar fornecedor" value="${supplierQuery}" />
           <div class="supplier-card-list">
-            ${supplierCards(state)}
+            ${supplierCards(filteredSuppliers)}
           </div>
         </section>
 

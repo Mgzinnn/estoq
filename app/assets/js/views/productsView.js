@@ -42,7 +42,7 @@ function csvTemplate() {
   return [
     "nome,categoria,preço,custo,estoque_mínimo,estoque_atual,código_barras,data_validade,desconto_validade",
     "Arroz Tipo 1 5kg,Mercado,28.50,21.20,10,34,7891000200022,2026-07-30,0",
-    "Ração Premium 20kg,Agro,129.90,92.50,8,7,7891000100011,2026-07-10,15",
+    "Produto Exemplo 2kg,Geral,49.90,32.50,8,12,7891000100011,2026-07-10,0",
   ].join("\n");
 }
 
@@ -337,10 +337,10 @@ function productForm(state) {
       }
       <div class="form-grid">
         <label>Produto
-          <input name="name" required value="${editing?.name || ""}" placeholder="Ex: Ração 20kg" />
+          <input name="name" required value="${editing?.name || ""}" placeholder="Ex: Produto 500g" />
         </label>
         <label>Categoria
-          <input name="category" value="${editing?.category || ""}" placeholder="Agro, mercado..." />
+          <input name="category" value="${editing?.category || ""}" placeholder="Mercado, limpeza, vestuario..." />
         </label>
         <label>SKU / código interno
           <input name="sku" value="${editing?.sku || ""}" placeholder="Automático se deixar vazio" />
