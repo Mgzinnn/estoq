@@ -315,7 +315,7 @@ export function subscriptionBlockedMessage(stateOrSettings = currentSettings()) 
 }
 
 export function roleLabel(role) {
-  return { owner: "Proprietário", manager: "Gerente", cashier: "Caixa", seller_cashier: "Vendedor/Caixa", seller: "Vendedor", operator: "Caixa" }[role] || "Usuário";
+  return { owner: "Proprietário", manager: "Gerente", cashier: "Caixa", seller_cashier: "Vendedor/Caixa", seller: "Vendedor" }[role] || "Usuário";
 }
 
 const routePermissions = {
@@ -324,7 +324,6 @@ const routePermissions = {
   cashier: ["/dashboard", "/products", "/sale", "/cash", "/customers"],
   seller_cashier: ["/dashboard", "/products", "/sale", "/cash", "/customers"],
   seller: ["/dashboard", "/products", "/customers"],
-  operator: ["/dashboard", "/products", "/sale", "/customers"],
 };
 
 const actionPermissions = {
@@ -341,9 +340,9 @@ const actionPermissions = {
   manageFiscal: ["owner", "manager"],
   viewReports: ["owner", "manager"],
   reverseSale: ["owner", "manager"],
-  createSale: ["owner", "manager", "cashier", "seller_cashier", "operator"],
+  createSale: ["owner", "manager", "cashier", "seller_cashier"],
   chooseSaleSeller: ["owner", "manager"],
-  manageCustomers: ["owner", "manager", "cashier", "seller_cashier", "seller", "operator"],
+  manageCustomers: ["owner", "manager", "cashier", "seller_cashier", "seller"],
 };
 
 export function hasPermission(userOrRole, action) {

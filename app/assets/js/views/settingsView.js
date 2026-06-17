@@ -192,13 +192,13 @@ function canEditTeamMember(currentUser, member) {
   if (member.id === currentUser.id) return false;
   if (member.role === "owner") return false;
   if (currentUser?.role === "owner") return true;
-  if (currentUser?.role === "manager") return ["cashier", "seller_cashier", "seller", "operator"].includes(member.role);
+  if (currentUser?.role === "manager") return ["cashier", "seller_cashier", "seller"].includes(member.role);
   return false;
 }
 
 function roleOptions(currentUser, member) {
   return assignableRoles(currentUser)
-    .map((role) => `<option value="${role}" ${member.role === role || (role === "cashier" && member.role === "operator") ? "selected" : ""}>${roleLabel(role)}</option>`)
+    .map((role) => `<option value="${role}" ${member.role === role ? "selected" : ""}>${roleLabel(role)}</option>`)
     .join("");
 }
 function roleHelp() {
