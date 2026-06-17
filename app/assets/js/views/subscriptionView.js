@@ -207,7 +207,7 @@ function syncSubscriptionInBackground(state) {
 
 function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settings }) {
   if (displayStatus === "canceling") {
-    return `Seu plano continua ativo até ${dateOnly(cancelDate)}. Depois dessa data, novos cadastros e vendas ficarão bloqueados até reativar a assinatura.`;
+    return `Seu plano continua ativo até ${dateOnly(cancelDate)}. Depois dessa data, novos cadastros e vendas ficarão bloqueados até reativar a assinatura. Seus dados permanecem salvos para uma futura reativação.`;
   }
 
   if (displayStatus === "trial_expired") {
@@ -219,7 +219,7 @@ function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settin
   }
 
   if (status === "canceled") {
-    return "Assinatura cancelada. Escolha um plano para reativar o acesso completo da empresa.";
+    return "Assinatura cancelada. Seus dados permanecem salvos. Escolha um plano para reativar o acesso completo da empresa quando quiser.";
   }
 
   if (status === "past_due") {
@@ -230,7 +230,7 @@ function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settin
     return "O acesso está temporariamente bloqueado. Regularize a assinatura para continuar usando.";
   }
 
-  return "A assinatura da empresa está ativa e seus limites são aplicados automaticamente conforme o plano contratado.";
+  return "A assinatura da empresa está ativa e seus limites são aplicados automaticamente conforme o plano contratado. Cancelar a assinatura não apaga os dados da empresa.";
 }
 
 export function renderSubscription() {
@@ -299,7 +299,7 @@ export function renderSubscription() {
         <article class="panel subscription-action">
           <span class="eyebrow">Assinatura</span>
           <h2>${billingManageable ? "Central da assinatura" : "Ativar teste gratis"}</h2>
-          <p>${billingManageable ? "Veja faturas, atualize a forma de pagamento, altere o plano ou cancele quando precisar." : "Voce sera direcionado para a Stripe para confirmar sua assinatura com seguranca. A primeira cobranca acontece somente apos os 15 dias gratis. Voce pode cancelar a qualquer momento; se cancelar antes do fim do teste, nao sera cobrado."}</p>
+          <p>${billingManageable ? "Veja faturas, atualize a forma de pagamento, altere o plano ou cancele quando precisar. Se cancelar, os dados da empresa permanecem salvos para reativacao futura." : "Voce sera direcionado para a Stripe para confirmar sua assinatura com seguranca. A primeira cobranca acontece somente apos os 15 dias gratis. Voce pode cancelar a qualquer momento; se cancelar antes do fim do teste, nao sera cobrado e seus dados permanecem salvos."}</p>
           ${
             billingManageable
               ? `<button class="button primary wide" type="button" data-open-billing-portal>${displayStatus === "canceling" ? "Reativar ou gerenciar plano" : "Cancelar ou gerenciar plano"}</button>`
