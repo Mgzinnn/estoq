@@ -3,7 +3,7 @@ import { icon } from "../icons.js";
 import { syncStockMovementsFromSupabase } from "../inventoryApi.js";
 import { syncProductsFromSupabase } from "../productsApi.js";
 import { syncFinanceFromSupabase, syncSalesFromSupabase } from "../salesApi.js";
-import { byDateDesc, customerName, displayMoney, hasPermission, hasPlanFeature, isToday, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, customerName, displayMoney, hasPermission, hasPlanFeature, isToday, localDateKey, productName, shortDate, toast } from "../utils.js";
 import { updateState } from "../store.js";
 
 const dashboardMessages = [
@@ -99,11 +99,11 @@ function salesChart(sales, hideValues) {
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
     date.setDate(date.getDate() - (6 - index));
-    return date.toISOString().slice(0, 10);
+    return localDateKey(date);
   });
   const totals = days.map((day) =>
     sales
-      .filter((sale) => sale.date.slice(0, 10) === day)
+      .filter((sale) => localDateKey(sale.date) === day)
       .reduce((sum, sale) => sum + Number(sale.total), 0)
   );
   const max = Math.max(...totals, 1);

@@ -68,14 +68,23 @@ export const shortDate = (value) =>
     minute: "2-digit",
   }).format(new Date(value));
 
-export const todayKey = () => new Date().toISOString().slice(0, 10);
+export function localDateKey(value = new Date()) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
-export const isToday = (value) => new Date(value).toISOString().slice(0, 10) === todayKey();
+export const todayKey = () => localDateKey();
+
+export const isToday = (value) => localDateKey(value) === todayKey();
 
 export function inPeriod(value, period) {
   const date = new Date(value);
   const now = new Date();
-  if (period === "day") return date.toISOString().slice(0, 10) === now.toISOString().slice(0, 10);
+  if (period === "day") return localDateKey(date) === localDateKey(now);
   if (period === "month") return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
   if (period === "year") return date.getFullYear() === now.getFullYear();
   if (period === "week") {
