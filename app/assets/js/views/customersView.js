@@ -220,7 +220,7 @@ export function renderCustomers() {
         <input class="search-input table-search" id="customer-search" placeholder="Buscar por nome, CPF ou CNPJ" value="${customerQuery}" />
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Acao</th><th>Nome</th><th>Documento</th><th>Contato</th><th>Endereco</th><th>Compras</th><th>Total</th>${showReceivables ? "<th>A receber</th>" : ""}</tr></thead>
+            <thead><tr><th>Nome</th><th>Documento</th><th>Contato</th><th>Endereco</th><th>Compras</th><th>Total</th>${showReceivables ? "<th>A receber</th>" : ""}</tr></thead>
             <tbody>
               ${customers
                 .map((customer) => {
@@ -231,8 +231,14 @@ export function renderCustomers() {
                     .reduce((sum, item) => sum + Number(item.amount), 0);
                   return `
                     <tr>
-                      <td><button class="button soft" type="button" data-edit-customer="${customer.id}">Editar</button></td>
-                      <td><strong>${customer.name}</strong><br><small>${customer.notes || "Sem observacoes"}</small></td>
+                      <td>
+                        <div class="customer-name-cell">
+                          <div>
+                            <strong>${customer.name}</strong><br><small>${customer.notes || "Sem observacoes"}</small>
+                          </div>
+                          <button class="button soft compact-button" type="button" data-edit-customer="${customer.id}">Editar</button>
+                        </div>
+                      </td>
                       <td>${documentLabel(customer)}</td>
                       <td>${customer.phone || "Sem telefone"}<br><small>${customer.email || "Sem e-mail"}</small></td>
                       <td>${customer.city || "Nao informada"}<br><small>${[customer.street || customer.address, customer.number, customer.district].filter(Boolean).join(", ") || customer.zipCode || ""}</small></td>
