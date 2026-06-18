@@ -19,7 +19,7 @@ import { renderInventory } from "./views/inventoryView.js";
 import { renderReports } from "./views/reportsView.js";
 import { renderProducts } from "./views/productsView.js?v=estoq-app-cache-v2";
 import { renderSale } from "./views/saleView.js";
-import { renderSettings } from "./views/settingsView.js";
+import { renderSettings } from "./views/settingsView.js?v=estoq-app-cache-v3";
 import { renderSuppliers } from "./views/suppliersView.js?v=estoq-app-cache-v3";
 import { renderSubscription } from "./views/subscriptionView.js";
 import { loadState, updateState } from "./store.js";
@@ -258,27 +258,35 @@ function wireShell() {
 }
 
 let renderRequest = 0;
-let backgroundSyncCompanyId = "";
+let backgroundSyncKey = "";
 let backgroundSyncPromise = null;
 
 function syncDataInBackground(user) {
   const companyId = user?.companyId;
   if (!companyId) return;
-  if (backgroundSyncCompanyId === companyId || backgroundSyncPromise) return;
-  backgroundSyncCompanyId = companyId;
+  const syncKey = `${companyId}:${user.id}`;
+  if (backgroundSyncKey === syncKey) return;
+  if (backgroundSyncPromise) {
+    backgroundSyncPromise.finally(() => {
+      if (backgroundSyncKey !== syncKey) syncDataInBackground(user);
+    });
+    return;
+  }
+  const forceSync = backgroundSyncKey !== syncKey;
+  backgroundSyncKey = syncKey;
 
   backgroundSyncPromise = Promise.all([
     syncCompanySettingsFromSupabase(),
-    syncProductsFromSupabase(),
-    syncCustomersFromSupabase(),
-    syncStockMovementsFromSupabase(),
-    syncSalesFromSupabase(),
-    syncFinanceFromSupabase(),
-    syncTeamFromSupabase(),
-    syncFiscalFromSupabase(),
-    syncReportSnapshotFromSupabase({ period: "month" }),
-    syncSuppliersFromSupabase(),
-    syncAuditLogsFromSupabase(),
+    syncProductsFromSupabase({ force: forceSync }),
+    syncCustomersFromSupabase({ force: forceSync }),
+    syncStockMovementsFromSupabase({ force: forceSync }),
+    syncSalesFromSupabase({ force: forceSync }),
+    syncFinanceFromSupabase({ force: forceSync }),
+    syncTeamFromSupabase({ force: forceSync }),
+    syncFiscalFromSupabase({ force: forceSync }),
+    syncReportSnapshotFromSupabase({ period: "month", force: forceSync }),
+    syncSuppliersFromSupabase({ force: forceSync }),
+    syncAuditLogsFromSupabase({ force: forceSync }),
   ])
     .then((results) => {
       const failed = results.find((result) => result && result.ok === false);

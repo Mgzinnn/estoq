@@ -1,8 +1,8 @@
 import { loadState } from "../store.js";
 import { syncAuditLogsFromSupabase } from "../auditApi.js";
-import { createCompanyInSupabase, updateCompanySettingsInSupabase } from "../companyApi.js";
+import { createCompanyInSupabase, updateCompanySettingsInSupabase } from "../companyApi.js?v=estoq-app-cache-v3";
 import { addEmployeeInSupabase, removeEmployeeInSupabase, setEmployeeActiveInSupabase, updateEmployeeRoleInSupabase } from "../teamApi.js";
-import { applyTheme, byDateDesc, canManageTeam, formData, hasPlanFeature, isPlanLimitReached, money, planLimitText, planUsageText, roleLabel, shortDate, subscriptionStatus, toast } from "../utils.js";
+import { applyTheme, byDateDesc, canManageTeam, formData, hasPlanFeature, isPlanLimitReached, isTrialActive, money, planLimitText, planUsageText, roleLabel, shortDate, subscriptionStatus, toast } from "../utils.js";
 
 let settingsEditing = false;
 
@@ -389,7 +389,7 @@ export function renderSettings() {
   const state = loadState();
   const disabled = settingsEditing ? "" : "disabled";
   const user = state.users.find((item) => item.id === state.session) || state.users[0];
-  const canCreateCompany = hasPlanFeature(state, "multiCompany") && subscriptionStatus(state) === "active";
+  const canCreateCompany = hasPlanFeature(state, "multiCompany") && (subscriptionStatus(state) === "active" || isTrialActive(state));
   const companyCount = Math.max(1, state.companies?.length || 1);
   syncAuditLogsFromSupabase({ force: true }).then((result) => {
     if (result.ok && result.updated) window.dispatchEvent(new CustomEvent("state:changed"));

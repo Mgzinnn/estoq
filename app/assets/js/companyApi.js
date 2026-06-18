@@ -1,5 +1,5 @@
 import { supabase, switchActiveCompany } from "./auth.js";
-import { applyTheme, canWriteBySubscription, hasPermission, hasPlanFeature, isPlanLimitReached, planLimitText, planRules, savedThemePreference, subscriptionBlockedMessage, subscriptionStatus } from "./utils.js";
+import { applyTheme, canWriteBySubscription, hasPermission, hasPlanFeature, isPlanLimitReached, isTrialActive, planLimitText, planRules, savedThemePreference, subscriptionBlockedMessage, subscriptionStatus } from "./utils.js";
 import { loadState, updateState } from "./store.js";
 
 function companyIdFromState() {
@@ -145,7 +145,7 @@ export async function createCompanyInSupabase({ companyName, ownerName }) {
   const state = loadState();
   const companyCount = Math.max(1, state.companies?.length || 1);
   if (!hasPlanFeature(state, "multiCompany")) return { ok: false, message: "Criar várias empresas está disponível apenas no Premium." };
-  if (subscriptionStatus(state) !== "active") return { ok: false, message: "Para criar várias empresas, ative a assinatura Premium." };
+  if (subscriptionStatus(state) !== "active" && !isTrialActive(state)) return { ok: false, message: "Para criar várias empresas, ative a assinatura Premium." };
   if (isPlanLimitReached(state, "maxCompanies", companyCount)) {
     return { ok: false, message: `Seu plano permite até ${planLimitText(state, "maxCompanies")} empresa(s).` };
   }
