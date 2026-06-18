@@ -8,6 +8,25 @@ function supplierName(state, supplierId) {
   return state.suppliers.find((supplier) => supplier.id === supplierId)?.name || "Fornecedor removido";
 }
 
+function supplierSearchText(supplier) {
+  return normalize(`${supplier.name || ""} ${supplier.phone || ""} ${supplier.document || ""} ${supplier.email || ""} ${supplier.contact || ""}`);
+}
+
+function filterSupplierCards(query) {
+  const term = normalize(query);
+  const cards = document.querySelectorAll("[data-supplier-card]");
+  let visibleCount = 0;
+
+  cards.forEach((card) => {
+    const visible = !term || card.dataset.search?.includes(term);
+    card.hidden = !visible;
+    if (visible) visibleCount += 1;
+  });
+
+  const empty = document.getElementById("supplier-empty-state");
+  if (empty) empty.hidden = visibleCount > 0;
+}
+
 function wireMoneyInputs(container = document) {
   container.querySelectorAll(".money-field").forEach((input) => {
     input.addEventListener("focus", () => {
@@ -38,8 +57,9 @@ function wireSuppliers() {
 
   supplierSearch?.addEventListener("input", (event) => {
     supplierQuery = event.target.value;
-    window.dispatchEvent(new CustomEvent("state:changed"));
+    filterSupplierCards(supplierQuery);
   });
+  filterSupplierCards(supplierQuery);
 
   supplierForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -118,7 +138,7 @@ function supplierCards(suppliers) {
   const cards = suppliers
     .map(
       (supplier) => `
-        <article class="supplier-card">
+        <article class="supplier-card" data-supplier-card data-search="${supplierSearchText(supplier)}">
           <div>
             <strong>${supplier.name}</strong>
             <small>${supplier.email || supplier.contact || "E-mail não informado"}</small>
@@ -133,7 +153,7 @@ function supplierCards(suppliers) {
     )
     .join("");
 
-  return cards || '<div class="empty-state compact-empty">Nenhum fornecedor cadastrado.</div>';
+  return `${cards}<div id="supplier-empty-state" class="empty-state compact-empty" ${cards ? "hidden" : ""}>Nenhum fornecedor encontrado.</div>`;
 }
 
 function purchaseCards(state) {
@@ -170,9 +190,6 @@ function purchaseCards(state) {
 
 export function renderSuppliers() {
   const state = loadState();
-  const filteredSuppliers = state.suppliers.filter((supplier) =>
-    normalize(`${supplier.name || ""} ${supplier.phone || ""} ${supplier.document || ""} ${supplier.email || ""} ${supplier.contact || ""}`).includes(normalize(supplierQuery))
-  );
   queueMicrotask(wireSuppliers);
 
   return `
@@ -237,7 +254,7 @@ export function renderSuppliers() {
           </div>
           <input class="search-input table-search" id="supplier-search" placeholder="Buscar fornecedor" value="${supplierQuery}" />
           <div class="supplier-card-list">
-            ${supplierCards(filteredSuppliers)}
+            ${supplierCards(state.suppliers)}
           </div>
         </section>
 

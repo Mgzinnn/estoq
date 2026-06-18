@@ -20,7 +20,7 @@ import { renderReports } from "./views/reportsView.js";
 import { renderProducts } from "./views/productsView.js?v=estoq-app-cache-v2";
 import { renderSale } from "./views/saleView.js";
 import { renderSettings } from "./views/settingsView.js";
-import { renderSuppliers } from "./views/suppliersView.js?v=estoq-app-cache-v2";
+import { renderSuppliers } from "./views/suppliersView.js?v=estoq-app-cache-v3";
 import { renderSubscription } from "./views/subscriptionView.js";
 import { loadState, updateState } from "./store.js";
 import { applyTheme, canAccess, canWriteBySubscription, hasPermission, hasPlanFeature, roleLabel, subscriptionBlockedMessage, toast } from "./utils.js";
