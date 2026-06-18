@@ -16,6 +16,27 @@ function customerValue(customer, key, fallback = "") {
   return customer?.[key] || fallback;
 }
 
+function customerSearchText(customer) {
+  return normalize(
+    `${customer.name || ""} ${customer.phone || ""} ${customer.email || ""} ${customer.document || ""} ${customer.documentType || ""} ${customer.city || ""} ${customer.address || ""} ${customer.street || ""} ${customer.number || ""} ${customer.district || ""} ${customer.complement || ""} ${customer.zipCode || ""}`
+  );
+}
+
+function filterCustomerCards(query) {
+  const term = normalize(query);
+  const cards = document.querySelectorAll("[data-customer-card]");
+  let visibleCount = 0;
+
+  cards.forEach((card) => {
+    const visible = !term || card.dataset.search?.includes(term);
+    card.hidden = !visible;
+    if (visible) visibleCount += 1;
+  });
+
+  const empty = document.getElementById("customer-empty-state");
+  if (empty) empty.hidden = visibleCount > 0;
+}
+
 function wireCustomers() {
   const form = document.getElementById("customer-form");
   const search = document.getElementById("customer-search");
@@ -125,8 +146,9 @@ function wireCustomers() {
 
   search?.addEventListener("input", (event) => {
     customerQuery = event.target.value;
-    window.dispatchEvent(new CustomEvent("state:changed"));
+    filterCustomerCards(customerQuery);
   });
+  filterCustomerCards(customerQuery);
 
   document.querySelector("[data-cancel-customer-edit]")?.addEventListener("click", () => {
     editingCustomerId = "";
@@ -143,11 +165,7 @@ function wireCustomers() {
 
 export function renderCustomers() {
   const state = loadState();
-  const customers = state.customers.filter((customer) =>
-    normalize(`${customer.name} ${customer.phone} ${customer.email} ${customer.document} ${customer.documentType} ${customer.city} ${customer.address} ${customer.street} ${customer.number} ${customer.district} ${customer.complement} ${customer.zipCode}`).includes(
-      normalize(customerQuery)
-    )
-  );
+  const customers = state.customers;
   const showReceivables = hasPlanFeature(state, "receivables");
   const user = state.users.find((item) => item.id === state.session);
   const hideFinancialValues = !hasPermission(user, "viewFinancialValues");
@@ -218,39 +236,36 @@ export function renderCustomers() {
           </div>
         </div>
         <input class="search-input table-search" id="customer-search" placeholder="Buscar por nome, CPF ou CNPJ" value="${customerQuery}" />
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Nome</th><th>Documento</th><th>Contato</th><th>Endereco</th><th>Compras</th><th>Total</th>${showReceivables ? "<th>A receber</th>" : ""}</tr></thead>
-            <tbody>
-              ${customers
-                .map((customer) => {
-                  const purchases = state.sales.filter((sale) => sale.customerId === customer.id).sort(byDateDesc);
-                  const total = purchases.reduce((sum, sale) => sum + sale.total, 0);
-                  const pending = (state.accountsReceivable || [])
-                    .filter((item) => item.customerId === customer.id && item.status === "open")
-                    .reduce((sum, item) => sum + Number(item.amount), 0);
-                  return `
-                    <tr>
-                      <td>
-                        <div class="customer-name-cell">
-                          <div>
-                            <strong>${customer.name}</strong><br><small>${customer.notes || "Sem observacoes"}</small>
-                          </div>
-                          <button class="button soft compact-button" type="button" data-edit-customer="${customer.id}">Editar</button>
-                        </div>
-                      </td>
-                      <td>${documentLabel(customer)}</td>
-                      <td>${customer.phone || "Sem telefone"}<br><small>${customer.email || "Sem e-mail"}</small></td>
-                      <td>${customer.city || "Nao informada"}<br><small>${[customer.street || customer.address, customer.number, customer.district].filter(Boolean).join(", ") || customer.zipCode || ""}</small></td>
-                      <td>${purchases.length}${purchases[0] ? `<br><small>Ultima: ${shortDate(purchases[0].date)}</small>` : ""}</td>
-                      <td>${displayMoney(total, hideFinancialValues)}</td>
-                      ${showReceivables ? `<td><span class="badge ${pending > 0 ? "warning" : "success"}">${displayMoney(pending, hideFinancialValues)}</span></td>` : ""}
-                    </tr>
-                  `;
-                })
-                .join("")}
-            </tbody>
-          </table>
+        <div class="customer-card-list">
+          ${customers
+            .map((customer) => {
+              const purchases = state.sales.filter((sale) => sale.customerId === customer.id).sort(byDateDesc);
+              const total = purchases.reduce((sum, sale) => sum + sale.total, 0);
+              const pending = (state.accountsReceivable || [])
+                .filter((item) => item.customerId === customer.id && item.status === "open")
+                .reduce((sum, item) => sum + Number(item.amount), 0);
+              return `
+                <article class="customer-card customer-result-card" data-customer-card data-search="${customerSearchText(customer)}">
+                  <div class="customer-card-head">
+                    <div>
+                      <h3>${customer.name}</h3>
+                      <small>${customer.notes || "Sem observacoes"}</small>
+                    </div>
+                    <button class="button soft compact-button" type="button" data-edit-customer="${customer.id}">Editar</button>
+                  </div>
+                  <div class="customer-meta-grid">
+                    <span><b>Documento</b>${documentLabel(customer)}</span>
+                    <span><b>Contato</b>${customer.phone || "Sem telefone"}<small>${customer.email || "Sem e-mail"}</small></span>
+                    <span><b>Endereco</b>${customer.city || "Nao informada"}<small>${[customer.street || customer.address, customer.number, customer.district].filter(Boolean).join(", ") || customer.zipCode || "Sem endereco"}</small></span>
+                    <span><b>Compras</b>${purchases.length}${purchases[0] ? `<small>Ultima: ${shortDate(purchases[0].date)}</small>` : "<small>Nenhuma venda</small>"}</span>
+                    <span><b>Total</b>${displayMoney(total, hideFinancialValues)}</span>
+                    ${showReceivables ? `<span><b>A receber</b><span class="badge ${pending > 0 ? "warning" : "success"}">${displayMoney(pending, hideFinancialValues)}</span></span>` : ""}
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+          <div id="customer-empty-state" class="empty-state compact-empty" hidden>Nenhum cliente encontrado.</div>
         </div>
       </section>
     </div>

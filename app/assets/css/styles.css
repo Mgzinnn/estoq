@@ -2415,12 +2415,61 @@ tr:last-child td {
   gap: 0.8rem;
 }
 
+.customer-card-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.9rem;
+}
+
+.customer-result-card {
+  box-shadow: none;
+}
+
+.customer-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.customer-card-head h3 {
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+}
+
 .customer-name-cell {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
   min-width: 13rem;
+}
+
+.customer-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.customer-meta-grid span {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.7rem;
+  background: rgba(241, 247, 243, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.customer-meta-grid b {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.customer-meta-grid small {
+  color: var(--muted);
 }
 
 .compact-button {
@@ -3855,6 +3904,15 @@ summary {
   .customer-stats {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .customer-card-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .customer-meta-grid {
+    grid-template-columns: 1fr;
   }
 
   .sale-total strong {
