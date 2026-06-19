@@ -188,8 +188,21 @@ function chooseMembership(memberships) {
   const stateCompanyId = loadState().settings.companyId;
   const savedCompanyId = localStorage.getItem(ACTIVE_COMPANY_KEY);
   const preferredCompanyId = savedCompanyId || stateCompanyId;
+  const preferredMembership = memberships.find((item) => item.company_id === preferredCompanyId);
+  if (preferredMembership) return preferredMembership;
 
-  return memberships.find((item) => item.company_id === preferredCompanyId) || memberships[0];
+  const subscribedOwnerMembership = memberships.find((item) => {
+    const company = Array.isArray(item.company) ? item.company[0] : item.company;
+    return item.role === "owner" && company?.stripe_subscription_id;
+  });
+  if (subscribedOwnerMembership) return subscribedOwnerMembership;
+
+  const billedOwnerMembership = memberships.find((item) => {
+    const company = Array.isArray(item.company) ? item.company[0] : item.company;
+    return item.role === "owner" && company?.stripe_customer_id;
+  });
+
+  return billedOwnerMembership || memberships[0];
 }
 
 async function createCompanyIfNeeded(authUser, fallback = {}) {

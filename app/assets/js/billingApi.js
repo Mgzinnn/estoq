@@ -46,7 +46,17 @@ async function resolveBillingCompanyId(session) {
   if (userId) {
     const { data } = await supabase
       .from("company_users")
-      .select("company_id, role, active")
+      .select(
+        `
+          company_id,
+          role,
+          active,
+          company:company_id (
+            stripe_customer_id,
+            stripe_subscription_id
+          )
+        `
+      )
       .eq("user_id", userId)
       .eq("active", true);
     memberships = data || [];
@@ -55,15 +65,33 @@ async function resolveBillingCompanyId(session) {
   if (!memberships.length && email) {
     const { data } = await supabase
       .from("company_users")
-      .select("company_id, role, active")
+      .select(
+        `
+          company_id,
+          role,
+          active,
+          company:company_id (
+            stripe_customer_id,
+            stripe_subscription_id
+          )
+        `
+      )
       .ilike("email", email)
       .eq("active", true);
     memberships = data || [];
   }
 
   const ownerMemberships = memberships.filter((membership) => membership.role === "owner");
+  const subscribedOwner = ownerMemberships.find((membership) => {
+    const company = Array.isArray(membership.company) ? membership.company[0] : membership.company;
+    return company?.stripe_subscription_id;
+  });
+  const billedOwner = ownerMemberships.find((membership) => {
+    const company = Array.isArray(membership.company) ? membership.company[0] : membership.company;
+    return company?.stripe_customer_id;
+  });
   const selectedOwner = ownerMemberships.find((membership) => membership.company_id === stateCompanyId);
-  return selectedOwner?.company_id || ownerMemberships[0]?.company_id || memberships[0]?.company_id || stateCompanyId;
+  return subscribedOwner?.company_id || billedOwner?.company_id || selectedOwner?.company_id || ownerMemberships[0]?.company_id || memberships[0]?.company_id || stateCompanyId;
 }
 
 export async function startStripeCheckout(plan) {
