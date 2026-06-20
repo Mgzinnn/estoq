@@ -295,7 +295,15 @@ export function productValidity(product) {
 
 export function productDiscountPercent(product) {
   const discount = Number(product?.expiryDiscountPercent || 0);
-  return Math.min(100, Math.max(0, discount));
+  const normalizedDiscount = Math.min(100, Math.max(0, discount));
+  if (!normalizedDiscount) return 0;
+
+  const days = daysUntilDate(product?.expirationDate);
+  if (days === null) return 0;
+
+  const daysBefore = Number(product?.expiryDiscountDaysBefore ?? 30);
+  const threshold = Math.min(3650, Math.max(0, Number.isFinite(daysBefore) ? daysBefore : 30));
+  return days <= threshold ? normalizedDiscount : 0;
 }
 
 export function effectiveProductPrice(product) {

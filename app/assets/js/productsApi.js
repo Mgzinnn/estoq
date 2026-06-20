@@ -32,6 +32,7 @@ function toAppProduct(row) {
     supplierId: row.supplier_id || "",
     expirationDate: row.expiration_date || "",
     expiryDiscountPercent: Number(row.expiry_discount_percent || 0),
+    expiryDiscountDaysBefore: Number(row.expiry_discount_days_before ?? 30),
   };
 }
 
@@ -53,6 +54,7 @@ function toDbProduct(product, companyId) {
     supplier_id: product.supplierId || null,
     expiration_date: product.expirationDate || null,
     expiry_discount_percent: Number(product.expiryDiscountPercent || 0),
+    expiry_discount_days_before: Math.min(3650, Math.max(0, Number(product.expiryDiscountDaysBefore ?? 30))),
   };
 }
 

@@ -29,6 +29,24 @@ function productMargin(product) {
   return Math.max(0, Math.round(((Number(product?.price || 0) - cost) / cost) * 100));
 }
 
+function validityDiscountPreviewText(product) {
+  const configuredDiscount = Math.min(100, Math.max(0, Number(product?.expiryDiscountPercent || 0)));
+  if (!configuredDiscount) return "Informe um desconto para calcular o novo preco automaticamente.";
+
+  const daysBefore = Math.min(3650, Math.max(0, Number(product?.expiryDiscountDaysBefore ?? 30)));
+  const validity = productValidity(product);
+
+  if (validity.days === null) {
+    return `Desconto de ${configuredDiscount}% sera aplicado quando houver data de validade e faltarem ate ${daysBefore} dia(s).`;
+  }
+
+  if (!productDiscountPercent(product)) {
+    return `Desconto de ${configuredDiscount}% configurado, mas so ativa quando faltarem ate ${daysBefore} dia(s). Hoje faltam ${validity.days} dia(s).`;
+  }
+
+  return `${money(effectiveProductPrice(product))} com ${configuredDiscount}% de desconto ativo por validade.`;
+}
+
 function autoSku(state, name, category) {
   const base = normalize(category || name || "produto")
     .replace(/[^a-z0-9]/g, "")
@@ -40,9 +58,9 @@ function autoSku(state, name, category) {
 
 function csvTemplate() {
   return [
-    "nome,categoria,preço,custo,estoque_mínimo,estoque_atual,código_barras,data_validade,desconto_validade",
-    "Arroz Tipo 1 5kg,Mercado,28.50,21.20,10,34,7891000200022,2026-07-30,0",
-    "Produto Exemplo 2kg,Geral,49.90,32.50,8,12,7891000100011,2026-07-10,0",
+    "nome,categoria,preco,custo,estoque_minimo,estoque_atual,codigo_barras,data_validade,desconto_validade,dias_para_desconto_validade",
+    "Produto Exemplo 500g,Geral,28.50,21.20,10,34,7891000200022,2026-07-30,0,30",
+    "Produto Promocional 2kg,Geral,49.90,32.50,8,12,7891000100011,2026-07-10,10,30",
   ].join("\n");
 }
 
@@ -92,6 +110,7 @@ function downloadProductsCsv() {
     "CFOP",
     "Data de validade",
     "Desconto validade (%)",
+    "Ativar desconto faltando (dias)",
     "Preço com desconto",
   ];
 
@@ -117,7 +136,8 @@ function downloadProductsCsv() {
         product.ncm || "",
         product.cfop || "",
         product.expirationDate || "",
-        productDiscountPercent(product),
+        Number(product.expiryDiscountPercent || 0),
+        Number(product.expiryDiscountDaysBefore ?? 30),
         csvNumber(effectiveProductPrice(product)),
       ]
         .map(csvValue)
@@ -206,6 +226,7 @@ function parseImportCsv(text, defaultMinStock) {
       cfop: getCell(raw, ["cfop"]).trim(),
       expirationDate: getCell(raw, ["data_validade", "validade", "expiration_date"]).trim(),
       expiryDiscountPercent: Number(getCell(raw, ["desconto_validade", "desconto", "expiry_discount_percent"]) || 0),
+      expiryDiscountDaysBefore: Number(getCell(raw, ["dias_para_desconto_validade", "dias_desconto_validade", "expiry_discount_days_before"]) || 30),
     });
   });
 
@@ -374,9 +395,12 @@ function productForm(state) {
         <label>Desconto por validade (%)
           <input name="expiryDiscountPercent" type="number" min="0" max="100" step="0.1" value="${editing?.expiryDiscountPercent || ""}" placeholder="Ex: 20" />
         </label>
+        <label>Ativar desconto faltando (dias)
+          <input name="expiryDiscountDaysBefore" type="number" min="0" max="3650" step="1" value="${editing?.expiryDiscountDaysBefore ?? 30}" placeholder="Ex: 30" />
+        </label>
         <div class="span-2 info-box validity-price-preview" data-validity-price-preview>
           <strong>Preço com desconto</strong>
-          <p>${productDiscountPercent(editing) ? `${money(effectiveProductPrice(editing))} com ${productDiscountPercent(editing)}% de desconto` : "Informe um desconto para calcular o novo preço automaticamente."}</p>
+          <p>${validityDiscountPreviewText(editing)}</p>
         </div>
         <label>Status
           <select name="active">
@@ -527,6 +551,7 @@ function wireProducts() {
       cfop: data.cfop?.trim(),
       expirationDate: data.expirationDate || "",
       expiryDiscountPercent: Number(data.expiryDiscountPercent || 0),
+      expiryDiscountDaysBefore: Math.min(3650, Math.max(0, Number(data.expiryDiscountDaysBefore ?? 30))),
     };
 
     if (!payload.name) {
@@ -587,6 +612,8 @@ function wireProducts() {
   const costInput = form?.querySelector('[name="cost"]');
   const marginInput = form?.querySelector('[name="margin"]');
   const discountInput = form?.querySelector('[name="expiryDiscountPercent"]');
+  const discountDaysInput = form?.querySelector('[name="expiryDiscountDaysBefore"]');
+  const expirationInput = form?.querySelector('[name="expirationDate"]');
   const discountPreview = form?.querySelector("[data-validity-price-preview] p");
   const updatePriceByMargin = () => {
     const cost = parseMoneyInput(costInput?.value);
@@ -605,10 +632,17 @@ function wireProducts() {
       discountPreview.textContent = "Informe um desconto para calcular o novo preço automaticamente.";
       return;
     }
-    discountPreview.textContent = `${money(basePrice * (1 - discount / 100))} com ${discount}% de desconto.`;
+    discountPreview.textContent = validityDiscountPreviewText({
+      price: basePrice,
+      expirationDate: expirationInput?.value || "",
+      expiryDiscountPercent: discount,
+      expiryDiscountDaysBefore: Number(discountDaysInput?.value ?? 30),
+    });
   };
   priceInput?.addEventListener("blur", updateDiscountPreview);
   discountInput?.addEventListener("input", updateDiscountPreview);
+  discountDaysInput?.addEventListener("input", updateDiscountPreview);
+  expirationInput?.addEventListener("change", updateDiscountPreview);
 
   search?.addEventListener("input", (event) => {
     productQuery = event.target.value;

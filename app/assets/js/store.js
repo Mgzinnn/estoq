@@ -98,6 +98,7 @@ function migrateState(state) {
     supplierId: product.supplierId || "",
     expirationDate: product.expirationDate || "",
     expiryDiscountPercent: Number(product.expiryDiscountPercent || 0),
+    expiryDiscountDaysBefore: Math.min(3650, Math.max(0, Number(product.expiryDiscountDaysBefore ?? 30))),
   }));
   state.sales = state.sales || [];
   state.sales = state.sales.map((sale) => ({
