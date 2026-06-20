@@ -76,11 +76,19 @@ function restoreMobileNavScroll() {
   nav.scrollLeft = mobileNavScrollLeft;
 }
 
+function restoreMobileNavScrollAfterRender() {
+  restoreMobileNavScroll();
+  requestAnimationFrame(() => {
+    restoreMobileNavScroll();
+    setTimeout(restoreMobileNavScroll, 60);
+  });
+}
+
 function scrollPageToTopAfterRender() {
   if (!shouldScrollPageToTop) return;
   shouldScrollPageToTop = false;
   requestAnimationFrame(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "auto" });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   });
@@ -390,7 +398,7 @@ export async function renderApp() {
   const view = viewMap[path] || renderDashboard;
   app.innerHTML = appShell(user, path, view());
   wireShell();
-  restoreMobileNavScroll();
+  restoreMobileNavScrollAfterRender();
   scrollPageToTopAfterRender();
   syncDataInBackground(user);
 }
