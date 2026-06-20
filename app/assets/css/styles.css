@@ -484,10 +484,16 @@ button {
   min-width: 4.55rem;
 }
 
-.nav-link.active,
-.nav-link:hover {
+.nav-link.active {
   color: var(--primary);
   background: var(--primary-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
 }
 
 .bottom-nav .nav-link.active {

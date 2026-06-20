@@ -84,6 +84,26 @@ function restoreMobileNavScrollAfterRender() {
   });
 }
 
+function scrollActiveMobileNavIntoView() {
+  const nav = document.querySelector(".bottom-nav");
+  const activeLink = nav?.querySelector(".nav-link.active");
+  if (!nav || !activeLink) return;
+
+  const maxScrollLeft = nav.scrollWidth - nav.clientWidth;
+  const centeredLeft = activeLink.offsetLeft - (nav.clientWidth - activeLink.clientWidth) / 2;
+  nav.scrollLeft = Math.max(0, Math.min(centeredLeft, maxScrollLeft));
+  mobileNavScrollLeft = nav.scrollLeft;
+}
+
+function scrollActiveMobileNavIntoViewAfterRender() {
+  scrollActiveMobileNavIntoView();
+  requestAnimationFrame(() => {
+    scrollActiveMobileNavIntoView();
+    setTimeout(scrollActiveMobileNavIntoView, 80);
+    setTimeout(scrollActiveMobileNavIntoView, 220);
+  });
+}
+
 function scrollPageToTopAfterRender() {
   if (!shouldScrollPageToTop) return;
   shouldScrollPageToTop = false;
@@ -399,6 +419,7 @@ export async function renderApp() {
   app.innerHTML = appShell(user, path, view());
   wireShell();
   restoreMobileNavScrollAfterRender();
+  scrollActiveMobileNavIntoViewAfterRender();
   scrollPageToTopAfterRender();
   syncDataInBackground(user);
 }
