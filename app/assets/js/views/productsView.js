@@ -110,7 +110,7 @@ function downloadProductsCsv() {
     "CFOP",
     "Data de validade",
     "Desconto validade (%)",
-    "Ativar desconto faltando (dias)",
+    "Aplicar desconto faltando ate (dias para vencer)",
     "Preço com desconto",
   ];
 
@@ -364,7 +364,7 @@ function productForm(state) {
           <input name="category" value="${editing?.category || ""}" placeholder="Mercado, limpeza, vestuario..." />
         </label>
         <label>SKU / código interno
-          <input name="sku" value="${editing?.sku || ""}" placeholder="Automático se deixar vazio" />
+          <input name="sku" value="${editing?.sku || ""}" placeholder="Opcional. Se deixar vazio, o ESTOQ cria automaticamente." />
         </label>
         <label>Unidade
           <select name="unit">
@@ -395,7 +395,7 @@ function productForm(state) {
         <label>Desconto por validade (%)
           <input name="expiryDiscountPercent" type="number" min="0" max="100" step="0.1" value="${editing?.expiryDiscountPercent || ""}" placeholder="Ex: 20" />
         </label>
-        <label>Ativar desconto faltando (dias)
+        <label>Aplicar desconto quando faltar ate (dias para vencer)
           <input name="expiryDiscountDaysBefore" type="number" min="0" max="3650" step="1" value="${editing?.expiryDiscountDaysBefore ?? 30}" placeholder="Ex: 30" />
         </label>
         <div class="span-2 info-box validity-price-preview" data-validity-price-preview>
