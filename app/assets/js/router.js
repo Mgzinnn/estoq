@@ -56,9 +56,34 @@ const planAliases = {
   premium: "premium",
 };
 
+let shouldScrollPageToTop = false;
+let mobileNavScrollLeft = 0;
+
 export function navigate(path) {
+  mobileNavScrollLeft = document.querySelector(".bottom-nav")?.scrollLeft || mobileNavScrollLeft;
+  shouldScrollPageToTop = true;
   history.pushState({}, "", `${window.location.pathname}#${path}`);
   renderApp();
+}
+
+function rememberMobileNavScroll() {
+  mobileNavScrollLeft = document.querySelector(".bottom-nav")?.scrollLeft || mobileNavScrollLeft;
+}
+
+function restoreMobileNavScroll() {
+  const nav = document.querySelector(".bottom-nav");
+  if (!nav || !mobileNavScrollLeft) return;
+  nav.scrollLeft = mobileNavScrollLeft;
+}
+
+function scrollPageToTopAfterRender() {
+  if (!shouldScrollPageToTop) return;
+  shouldScrollPageToTop = false;
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  });
 }
 
 function currentPath() {
@@ -197,6 +222,9 @@ function appShell(user, path, content) {
 }
 
 function wireShell() {
+  const bottomNav = document.querySelector(".bottom-nav");
+  bottomNav?.addEventListener("scroll", rememberMobileNavScroll, { passive: true });
+
   document.querySelectorAll("[data-route]").forEach((button) => {
     button.addEventListener("click", () => navigate(button.dataset.route));
   });
@@ -362,9 +390,14 @@ export async function renderApp() {
   const view = viewMap[path] || renderDashboard;
   app.innerHTML = appShell(user, path, view());
   wireShell();
+  restoreMobileNavScroll();
+  scrollPageToTopAfterRender();
   syncDataInBackground(user);
 }
 
-window.addEventListener("popstate", renderApp);
+window.addEventListener("popstate", () => {
+  shouldScrollPageToTop = true;
+  renderApp();
+});
 window.addEventListener("state:changed", renderApp);
 window.addEventListener("auth:changed", renderApp);
