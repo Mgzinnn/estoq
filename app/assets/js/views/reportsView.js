@@ -2,7 +2,7 @@ import { syncReportSnapshotFromSupabase } from "../reportsApi.js";
 import { syncSalesFromSupabase } from "../salesApi.js";
 import { loadState } from "../store.js";
 import { syncTeamFromSupabase } from "../teamApi.js";
-import { byDateDesc, customerName, inPeriod, money, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, customerName, escapeHtml, inPeriod, money, productName, shortDate, toast } from "../utils.js";
 
 let reportPeriod = "month";
 let reportLoading = false;
@@ -30,7 +30,7 @@ function saleCost(state, sale) {
 
 function sellerName(state, sellerId) {
   if (!sellerId) return "Não informado";
-  return state.users.find((user) => user.id === sellerId)?.name || "Vendedor removido";
+  return escapeHtml(state.users.find((user) => user.id === sellerId)?.name || "Vendedor removido");
 }
 
 function sellerRate(state, sellerId) {
@@ -266,7 +266,7 @@ export function renderReports() {
                   .map(
                     (row) => `
                       <tr>
-                        <td>${row.payment || "Não informado"}</td>
+                        <td>${escapeHtml(row.payment || "Não informado")}</td>
                         <td>${Number(row.count || 0)}</td>
                         <td>${money(row.total)}</td>
                       </tr>
@@ -323,8 +323,8 @@ export function renderReports() {
                 .map(
                   (product) => `
                     <tr>
-                      <td>${product.name}</td>
-                      <td>${product.category || "Geral"}</td>
+                      <td>${escapeHtml(product.name)}</td>
+                      <td>${escapeHtml(product.category || "Geral")}</td>
                       <td>${Number(product.stock || 0)}</td>
                       <td>${Number(product.minStock || 0)}</td>
                     </tr>
@@ -354,7 +354,7 @@ export function renderReports() {
                       <td>${shortDate(sale.date)}</td>
                       <td>${sale.customerName || "Cliente avulso"}</td>
                       <td>${sale.productName || "Produto removido"}</td>
-                      <td>${sale.payment || "Não informado"}</td>
+                      <td>${escapeHtml(sale.payment || "Não informado")}</td>
                       <td>${sale.sellerName || "Não informado"}${Number(sale.sellerCommissionAmount || 0) ? `<br><small>${money(sale.sellerCommissionAmount)}</small>` : ""}</td>
                       <td><span class="badge ${sale.status === "pending" ? "warning" : "success"}">${sale.status === "pending" ? "a receber" : "recebida"}</span></td>
                       <td>${money(sale.total)}</td>

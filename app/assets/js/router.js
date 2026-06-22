@@ -23,7 +23,7 @@ import { renderSettings } from "./views/settingsView.js?v=estoq-app-cache-v3";
 import { renderSuppliers } from "./views/suppliersView.js?v=estoq-app-cache-v3";
 import { renderSubscription } from "./views/subscriptionView.js";
 import { loadState, updateState } from "./store.js";
-import { applyTheme, canAccess, canWriteBySubscription, hasPermission, hasPlanFeature, roleLabel, subscriptionBlockedMessage, toast } from "./utils.js";
+import { applyTheme, canAccess, canWriteBySubscription, escapeHtml, hasPermission, hasPlanFeature, roleLabel, subscriptionBlockedMessage, toast } from "./utils.js";
 import { syncFinanceFromSupabase, syncSalesFromSupabase } from "./salesApi.js";
 import { syncTeamFromSupabase } from "./teamApi.js";
 
@@ -180,7 +180,7 @@ function appShell(user, path, content) {
             ${companies
               .map(
                 (company) =>
-                  `<option value="${company.id}" ${company.id === state.settings.companyId ? "selected" : ""}>${company.name}</option>`
+                  `<option value="${escapeHtml(company.id)}" ${company.id === state.settings.companyId ? "selected" : ""}>${escapeHtml(company.name)}</option>`
               )
               .join("")}
           </select>
@@ -196,7 +196,7 @@ function appShell(user, path, content) {
           <img class="brand-logo brand-logo-icon" src="./assets/img/estoq-mark-ai.png" alt="ESTOQ" />
           <div>
           <strong>ESTOQ</strong>
-            <span>${user.company}</span>
+            <span>${escapeHtml(user.company)}</span>
           </div>
         </div>
         <nav class="side-nav">
@@ -217,10 +217,10 @@ function appShell(user, path, content) {
             ${companySwitcher}
             <div class="profile-menu-wrap">
           <button class="profile-pill" type="button" data-profile-toggle>
-            <span>${user.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span>
+            <span>${escapeHtml(user.name.split(" ").map((part) => part[0]).slice(0, 2).join(""))}</span>
             <div>
-              <strong>${user.name}</strong>
-              <small>${roleLabel(user.role)} · ${user.company}</small>
+              <strong>${escapeHtml(user.name)}</strong>
+              <small>${roleLabel(user.role)} · ${escapeHtml(user.company)}</small>
             </div>
           </button>
               <div class="profile-menu" data-profile-menu hidden>

@@ -20,6 +20,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Backups locais do banco com dados sensiveis
+backups/
+
 # Arquivos do sistema
 .DS_Store
 Thumbs.db

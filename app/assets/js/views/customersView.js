@@ -1,19 +1,19 @@
 import { saveCustomerToSupabase, syncCustomersFromSupabase } from "../customersApi.js";
 import { loadState } from "../store.js";
-import { byDateDesc, displayMoney, formData, formatCep, formatCnpj, formatCpf, formatPhone, hasPermission, hasPlanFeature, normalize, shortDate, toast } from "../utils.js";
+import { byDateDesc, displayMoney, escapeHtml, formData, formatCep, formatCnpj, formatCpf, formatPhone, hasPermission, hasPlanFeature, normalize, shortDate, toast } from "../utils.js";
 
 let customerQuery = "";
 let syncWarningShown = false;
 let editingCustomerId = "";
 
 function documentLabel(customer) {
-  if (customer.documentType === "cpf") return `CPF ${customer.document || ""}`;
-  if (customer.documentType === "cnpj") return `CNPJ ${customer.document || ""}`;
+  if (customer.documentType === "cpf") return `CPF ${escapeHtml(customer.document || "")}`;
+  if (customer.documentType === "cnpj") return `CNPJ ${escapeHtml(customer.document || "")}`;
   return "Não informado";
 }
 
 function customerValue(customer, key, fallback = "") {
-  return customer?.[key] || fallback;
+  return escapeHtml(customer?.[key] || fallback);
 }
 
 function customerSearchText(customer) {
@@ -245,18 +245,18 @@ export function renderCustomers() {
                 .filter((item) => item.customerId === customer.id && item.status === "open")
                 .reduce((sum, item) => sum + Number(item.amount), 0);
               return `
-                <article class="customer-card customer-result-card" data-customer-card data-search="${customerSearchText(customer)}">
+                <article class="customer-card customer-result-card" data-customer-card data-search="${escapeHtml(customerSearchText(customer))}">
                   <div class="customer-card-head">
                     <div>
-                      <h3>${customer.name}</h3>
-                      <small>${customer.notes || "Sem observacoes"}</small>
+                      <h3>${escapeHtml(customer.name)}</h3>
+                      <small>${escapeHtml(customer.notes || "Sem observacoes")}</small>
                     </div>
-                    <button class="button soft compact-button" type="button" data-edit-customer="${customer.id}">Editar</button>
+                    <button class="button soft compact-button" type="button" data-edit-customer="${escapeHtml(customer.id)}">Editar</button>
                   </div>
                   <div class="customer-meta-grid">
                     <span><b>Documento</b>${documentLabel(customer)}</span>
-                    <span><b>Contato</b>${customer.phone || "Sem telefone"}<small>${customer.email || "Sem e-mail"}</small></span>
-                    <span><b>Endereço</b>${customer.city || "Não informada"}<small>${[customer.street || customer.address, customer.number, customer.district].filter(Boolean).join(", ") || customer.zipCode || "Sem endereço"}</small></span>
+                    <span><b>Contato</b>${escapeHtml(customer.phone || "Sem telefone")}<small>${escapeHtml(customer.email || "Sem e-mail")}</small></span>
+                    <span><b>Endereço</b>${escapeHtml(customer.city || "Não informada")}<small>${escapeHtml([customer.street || customer.address, customer.number, customer.district].filter(Boolean).join(", ") || customer.zipCode || "Sem endereço")}</small></span>
                     <span><b>Compras</b>${purchases.length}${purchases[0] ? `<small>Ultima: ${shortDate(purchases[0].date)}</small>` : "<small>Nenhuma venda</small>"}</span>
                     <span><b>Total</b>${displayMoney(total, hideFinancialValues)}</span>
                     ${showReceivables ? `<span><b>A receber</b><span class="badge ${pending > 0 ? "warning" : "success"}">${displayMoney(pending, hideFinancialValues)}</span></span>` : ""}

@@ -3,7 +3,7 @@ import { icon } from "../icons.js";
 import { syncStockMovementsFromSupabase } from "../inventoryApi.js";
 import { syncProductsFromSupabase } from "../productsApi.js";
 import { syncFinanceFromSupabase, syncSalesFromSupabase } from "../salesApi.js";
-import { byDateDesc, customerName, displayMoney, hasPermission, hasPlanFeature, isToday, localDateKey, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, customerName, displayMoney, escapeHtml, hasPermission, hasPlanFeature, isToday, localDateKey, productName, shortDate, toast } from "../utils.js";
 import { updateState } from "../store.js";
 
 const dashboardMessages = [
@@ -146,7 +146,7 @@ function recentMovementCards(state, recent) {
         <div class="ledger-row dashboard-ledger-row">
           <div class="ledger-main">
             <strong>${productName(state, item.productId)}</strong>
-            <small>${shortDate(item.date)} - ${item.reason}</small>
+            <small>${shortDate(item.date)} - ${escapeHtml(item.reason)}</small>
           </div>
           <div class="ledger-meta">
             <span class="badge ${item.type === "entrada" ? "success" : "warning"}">${item.type}</span>
@@ -299,8 +299,8 @@ export function renderDashboard() {
                       (product) => `
                         <div class="list-row">
                           <div>
-                            <strong>${product.name}</strong>
-                            <small>${product.category} - mínimo ${product.minStock}</small>
+                            <strong>${escapeHtml(product.name)}</strong>
+                            <small>${escapeHtml(product.category)} - mínimo ${product.minStock}</small>
                           </div>
                           <span class="badge danger">${product.stock} un.</span>
                         </div>
@@ -340,7 +340,7 @@ export function renderDashboard() {
                     (sale) => `
                       <article class="mini-card">
                         <strong>${customerName(state, sale.customerId)}</strong>
-                        <span>${shortDate(sale.date)} - ${sale.payment}</span>
+                        <span>${shortDate(sale.date)} - ${escapeHtml(sale.payment)}</span>
                         <b>${displayMoney(sale.total, hideValues)}</b>
                       </article>
                     `

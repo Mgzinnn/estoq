@@ -2,7 +2,7 @@ import { loadState } from "../store.js";
 import { syncAuditLogsFromSupabase } from "../auditApi.js";
 import { createCompanyInSupabase, updateCompanySettingsInSupabase } from "../companyApi.js?v=estoq-app-cache-v3";
 import { addEmployeeInSupabase, removeEmployeeInSupabase, setEmployeeActiveInSupabase, updateEmployeeRoleInSupabase } from "../teamApi.js";
-import { applyTheme, byDateDesc, canManageTeam, formData, hasPlanFeature, isPlanLimitReached, isTrialActive, money, planLimitText, planUsageText, roleLabel, shortDate, subscriptionStatus, toast } from "../utils.js";
+import { applyTheme, byDateDesc, canManageTeam, escapeHtml, formData, hasPlanFeature, isPlanLimitReached, isTrialActive, money, planLimitText, planUsageText, roleLabel, shortDate, subscriptionStatus, toast } from "../utils.js";
 
 let settingsEditing = false;
 
@@ -287,8 +287,8 @@ function teamPanel(state, user) {
               .map(
                 (member) => `
                   <tr>
-                    <td>${member.name}</td>
-                    <td>${member.loginType === "internal" ? member.username || "-" : "Proprietario"}</td>
+                    <td>${escapeHtml(member.name)}</td>
+                    <td>${member.loginType === "internal" ? escapeHtml(member.username || "-") : "Proprietario"}</td>
                     <td>
                       ${
                         canEditTeamMember(user, member)
@@ -333,7 +333,7 @@ function teamPanel(state, user) {
                 .map(
                   (row) => `
                     <tr>
-                      <td>${row.seller.name}<br><small>${Number(row.seller.commissionRate || 0).toFixed(2)}%</small></td>
+                      <td>${escapeHtml(row.seller.name)}<br><small>${Number(row.seller.commissionRate || 0).toFixed(2)}%</small></td>
                       <td>${row.sales.length}</td>
                       <td>${money(row.total)}</td>
                       <td>${money(row.commission)}</td>
@@ -407,10 +407,10 @@ export function renderSettings() {
         </div>
         <div class="form-grid">
           <label class="span-2">Nome da empresa
-            <input name="companyName" required value="${state.settings.companyName}" ${disabled} />
+            <input name="companyName" required value="${escapeHtml(state.settings.companyName)}" ${disabled} />
           </label>
           <label class="span-2">Responsável
-            <input name="ownerName" required value="${state.settings.ownerName}" ${disabled} />
+            <input name="ownerName" required value="${escapeHtml(state.settings.ownerName)}" ${disabled} />
           </label>
           <label>Moeda
             <select name="currency" ${disabled}>
@@ -452,7 +452,7 @@ export function renderSettings() {
                         <input name="companyName" placeholder="Ex: Mercado Central" required />
                       </label>
                       <label>Nome do dono
-                        <input name="ownerName" value="${user.name}" required />
+                        <input name="ownerName" value="${escapeHtml(user.name)}" required />
                       </label>
                       <button class="button primary" type="submit">Criar empresa</button>
                     </form>

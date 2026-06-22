@@ -1,6 +1,6 @@
 import { createInvoiceFromSaleInSupabase, saveFiscalSettingsInSupabase, updateInvoiceStatusInSupabase } from "../fiscalApi.js";
 import { loadState } from "../store.js";
-import { byDateDesc, customerName, formData, money, shortDate, toast } from "../utils.js";
+import { byDateDesc, customerName, escapeHtml, formData, money, shortDate, toast } from "../utils.js";
 
 function fiscalStatusLabel(status) {
   return {
@@ -158,19 +158,19 @@ export function renderFiscal() {
           </div>
           <div class="form-grid">
             <label class="span-2">Razão social
-              <input name="legalName" value="${fiscal.legalName || ""}" placeholder="Razão social da empresa" />
+              <input name="legalName" value="${escapeHtml(fiscal.legalName || "")}" placeholder="Razão social da empresa" />
             </label>
             <label class="span-2">Nome fantasia
-              <input name="tradeName" value="${fiscal.tradeName || ""}" placeholder="Nome da loja" />
+              <input name="tradeName" value="${escapeHtml(fiscal.tradeName || "")}" placeholder="Nome da loja" />
             </label>
             <label>CNPJ
-              <input name="cnpj" value="${fiscal.cnpj || ""}" placeholder="00.000.000/0000-00" />
+              <input name="cnpj" value="${escapeHtml(fiscal.cnpj || "")}" placeholder="00.000.000/0000-00" />
             </label>
             <label>Inscrição estadual
-              <input name="stateRegistration" value="${fiscal.stateRegistration || ""}" placeholder="IE" />
+              <input name="stateRegistration" value="${escapeHtml(fiscal.stateRegistration || "")}" placeholder="IE" />
             </label>
             <label>Inscrição municipal
-              <input name="municipalRegistration" value="${fiscal.municipalRegistration || ""}" placeholder="IM" />
+              <input name="municipalRegistration" value="${escapeHtml(fiscal.municipalRegistration || "")}" placeholder="IM" />
             </label>
             <label>Regime tributário
               <select name="taxRegime">
@@ -181,25 +181,25 @@ export function renderFiscal() {
               </select>
             </label>
             <label class="span-2">Endereço
-              <input name="address" value="${fiscal.address || ""}" placeholder="Rua, avenida..." />
+              <input name="address" value="${escapeHtml(fiscal.address || "")}" placeholder="Rua, avenida..." />
             </label>
             <label>Número
-              <input name="number" value="${fiscal.number || ""}" />
+              <input name="number" value="${escapeHtml(fiscal.number || "")}" />
             </label>
             <label>Bairro
-              <input name="district" value="${fiscal.district || ""}" />
+              <input name="district" value="${escapeHtml(fiscal.district || "")}" />
             </label>
             <label>Cidade
-              <input name="city" value="${fiscal.city || ""}" />
+              <input name="city" value="${escapeHtml(fiscal.city || "")}" />
             </label>
             <label>UF
-              <input name="state" maxlength="2" value="${fiscal.state || ""}" placeholder="SP" />
+              <input name="state" maxlength="2" value="${escapeHtml(fiscal.state || "")}" placeholder="SP" />
             </label>
             <label>CEP
-              <input name="zipCode" value="${fiscal.zipCode || ""}" placeholder="00000-000" />
+              <input name="zipCode" value="${escapeHtml(fiscal.zipCode || "")}" placeholder="00000-000" />
             </label>
             <label>Código IBGE
-              <input name="ibgeCode" value="${fiscal.ibgeCode || ""}" />
+              <input name="ibgeCode" value="${escapeHtml(fiscal.ibgeCode || "")}" />
             </label>
             <label>Ambiente
               <select name="environment">
@@ -215,7 +215,7 @@ export function renderFiscal() {
               </select>
             </label>
             <label>Validade do certificado
-              <input name="certificateExpiresAt" type="date" value="${fiscal.certificateExpiresAt || ""}" />
+              <input name="certificateExpiresAt" type="date" value="${escapeHtml(fiscal.certificateExpiresAt || "")}" />
             </label>
           </div>
           <button class="button primary wide" type="submit">Salvar fiscal</button>
@@ -236,7 +236,7 @@ export function renderFiscal() {
             <label class="span-2">Venda
               <select name="saleId" required>
                 <option value="">Selecione uma venda</option>
-                ${sales.map((sale) => `<option value="${sale.id}">${saleLabel(state, sale)}</option>`).join("")}
+                ${sales.map((sale) => `<option value="${escapeHtml(sale.id)}">${saleLabel(state, sale)}</option>`).join("")}
               </select>
             </label>
             <label>Modelo
@@ -271,15 +271,15 @@ export function renderFiscal() {
                         (invoice) => `
                           <tr>
                             <td>${shortDate(invoice.date)}</td>
-                            <td>${invoice.model.toUpperCase()}</td>
+                            <td>${escapeHtml(invoice.model.toUpperCase())}</td>
                             <td>${customerName(state, invoice.customerId)}</td>
-                            <td><span class="badge ${fiscalStatusTone(invoice.status)}">${fiscalStatusLabel(invoice.status)}</span></td>
+                            <td><span class="badge ${fiscalStatusTone(invoice.status)}">${escapeHtml(fiscalStatusLabel(invoice.status))}</span></td>
                             <td>${money(invoice.total)}</td>
                             <td>${invoice.environment === "producao" ? "Produção" : "Teste"}</td>
                             <td>
                               <div class="row-actions">
-                                <button class="button soft" type="button" data-invoice-id="${invoice.id}" data-fiscal-status="pronta" ${invoice.status === "cancelada" ? "disabled" : ""}>Revisado</button>
-                                <button class="button ghost danger-text" type="button" data-invoice-id="${invoice.id}" data-fiscal-status="cancelada" ${invoice.status === "cancelada" ? "disabled" : ""}>Cancelar rascunho</button>
+                                <button class="button soft" type="button" data-invoice-id="${escapeHtml(invoice.id)}" data-fiscal-status="pronta" ${invoice.status === "cancelada" ? "disabled" : ""}>Revisado</button>
+                                <button class="button ghost danger-text" type="button" data-invoice-id="${escapeHtml(invoice.id)}" data-fiscal-status="cancelada" ${invoice.status === "cancelada" ? "disabled" : ""}>Cancelar rascunho</button>
                               </div>
                             </td>
                           </tr>

@@ -3,7 +3,7 @@ import { registerStockMovementInSupabase, syncStockMovementsFromSupabase } from 
 import { openScanner } from "../scanner.js";
 import { findProductByBarcodeInSupabase } from "../productsApi.js";
 import { loadState, updateState } from "../store.js";
-import { bindTouchAction, byDateDesc, effectiveProductPrice, formData, money, normalize, productDiscountPercent, productName, productValidity, shortDate, toast } from "../utils.js";
+import { bindTouchAction, byDateDesc, effectiveProductPrice, escapeHtml, formData, money, normalize, productDiscountPercent, productName, productValidity, shortDate, toast } from "../utils.js";
 
 let inventorySelectedProduct = "";
 let inventoryProductFilter = "";
@@ -192,7 +192,7 @@ export function renderInventory() {
                 ${state.products
                   .map(
                     (product) =>
-                      `<option value="${product.id}" ${inventorySelectedProduct === product.id ? "selected" : ""}>${product.name} · ${product.stock} un.</option>`
+                      `<option value="${escapeHtml(product.id)}" ${inventorySelectedProduct === product.id ? "selected" : ""}>${escapeHtml(product.name)} · ${product.stock} un.</option>`
                   )
                   .join("")}
               </select>
@@ -246,7 +246,7 @@ export function renderInventory() {
                       return `
                         <article class="validity-alert-card ${validity.tone}">
                           <div>
-                            <strong>${product.name}</strong>
+                            <strong>${escapeHtml(product.name)}</strong>
                             <span>${validity.label}</span>
                           </div>
                           <div>
@@ -274,7 +274,7 @@ export function renderInventory() {
             <select id="stock-category-filter">
               <option value="todas">Todas as categorias</option>
               ${categories
-                .map((category) => `<option value="${category}" ${inventoryCategoryFilter === category ? "selected" : ""}>${category}</option>`)
+                .map((category) => `<option value="${escapeHtml(category)}" ${inventoryCategoryFilter === category ? "selected" : ""}>${escapeHtml(category)}</option>`)
                 .join("")}
             </select>
           </div>
@@ -288,9 +288,9 @@ export function renderInventory() {
                     const discount = productDiscountPercent(product);
                     return `
                       <tr>
-                        <td>${product.name}</td>
-                        <td>${product.category}</td>
-                        <td>${product.barcode || "Sem código"}</td>
+                        <td>${escapeHtml(product.name)}</td>
+                        <td>${escapeHtml(product.category)}</td>
+                        <td>${escapeHtml(product.barcode || "Sem código")}</td>
                         <td>${product.stock}</td>
                         <td>${product.minStock}</td>
                         <td>${formatExpirationDate(product.expirationDate)}</td>
@@ -327,7 +327,7 @@ export function renderInventory() {
                         <td>${productName(state, item.productId)}</td>
                         <td><span class="badge ${item.type === "entrada" ? "success" : "warning"}">${movementLabel(item.type)}</span></td>
                         <td>${item.qty}</td>
-                        <td>${item.reason}</td>
+                        <td>${escapeHtml(item.reason)}</td>
                       </tr>
                     `
                   )

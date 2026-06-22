@@ -110,6 +110,15 @@ export const normalize = (value) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
+export function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export const onlyDigits = (value) => String(value || "").replace(/\D/g, "");
 
 export function formatPhone(value) {
@@ -441,10 +450,10 @@ export function formData(form) {
 }
 
 export function productName(state, productId) {
-  return state.products.find((product) => product.id === productId)?.name || "Produto removido";
+  return escapeHtml(state.products.find((product) => product.id === productId)?.name || "Produto removido");
 }
 
 export function customerName(state, customerId) {
   if (!customerId || customerId === "walkin") return "Cliente avulso";
-  return state.customers.find((customer) => customer.id === customerId)?.name || "Cliente removido";
+  return escapeHtml(state.customers.find((customer) => customer.id === customerId)?.name || "Cliente removido");
 }

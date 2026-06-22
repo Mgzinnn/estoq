@@ -1,11 +1,11 @@
 import { registerPurchaseInSupabase, saveSupplierToSupabase, syncSuppliersFromSupabase } from "../suppliersApi.js";
 import { loadState } from "../store.js";
-import { byDateDesc, formData, formatCpfCnpj, formatPhone, money, moneyInputValue, normalize, parseMoneyInput, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, escapeHtml, formData, formatCpfCnpj, formatPhone, money, moneyInputValue, normalize, parseMoneyInput, productName, shortDate, toast } from "../utils.js";
 
 let supplierQuery = "";
 
 function supplierName(state, supplierId) {
-  return state.suppliers.find((supplier) => supplier.id === supplierId)?.name || "Fornecedor removido";
+  return escapeHtml(state.suppliers.find((supplier) => supplier.id === supplierId)?.name || "Fornecedor removido");
 }
 
 function supplierSearchText(supplier) {
@@ -138,15 +138,15 @@ function supplierCards(suppliers) {
   const cards = suppliers
     .map(
       (supplier) => `
-        <article class="supplier-card" data-supplier-card data-search="${supplierSearchText(supplier)}">
+        <article class="supplier-card" data-supplier-card data-search="${escapeHtml(supplierSearchText(supplier))}">
           <div>
-            <strong>${supplier.name}</strong>
-            <small>${supplier.email || supplier.contact || "E-mail não informado"}</small>
+            <strong>${escapeHtml(supplier.name)}</strong>
+            <small>${escapeHtml(supplier.email || supplier.contact || "E-mail não informado")}</small>
           </div>
           <div class="supplier-info-grid">
-            <span><b>CPF/CNPJ</b>${supplier.document || "Não informado"}</span>
-            <span><b>Telefone</b>${supplier.phone || "Sem telefone"}</span>
-            <span class="span-2"><b>Endereço</b>${[supplier.street || supplier.address, supplier.number, supplier.district].filter(Boolean).join(", ") || "Não informado"}</span>
+            <span><b>CPF/CNPJ</b>${escapeHtml(supplier.document || "Não informado")}</span>
+            <span><b>Telefone</b>${escapeHtml(supplier.phone || "Sem telefone")}</span>
+            <span class="span-2"><b>Endereço</b>${escapeHtml([supplier.street || supplier.address, supplier.number, supplier.district].filter(Boolean).join(", ") || "Não informado")}</span>
           </div>
         </article>
       `
@@ -172,7 +172,7 @@ function purchaseCards(state) {
           </div>
           <div class="purchase-card-meta">
             <span><b>Quantidade</b>${purchase.qty} un.</span>
-            <span><b>Pagamento</b>${purchase.payment}</span>
+            <span><b>Pagamento</b>${escapeHtml(purchase.payment)}</span>
             <span><b>Total</b>${money(purchase.total)}</span>
           </div>
         </article>
@@ -210,7 +210,7 @@ export function renderSuppliers() {
             <label class="span-2">Fornecedor
               <select name="supplierId" required>
                 <option value="">Selecione</option>
-                ${state.suppliers.map((supplier) => `<option value="${supplier.id}">${supplier.name}</option>`).join("")}
+                ${state.suppliers.map((supplier) => `<option value="${escapeHtml(supplier.id)}">${escapeHtml(supplier.name)}</option>`).join("")}
               </select>
             </label>
             <label class="span-2">Produto
@@ -218,7 +218,7 @@ export function renderSuppliers() {
                 <option value="">Selecione</option>
                 ${state.products
                   .filter((product) => product.active !== false)
-                  .map((product) => `<option value="${product.id}">${product.name} - ${product.stock} ${product.unit || "un"}</option>`)
+                  .map((product) => `<option value="${escapeHtml(product.id)}">${escapeHtml(product.name)} - ${product.stock} ${escapeHtml(product.unit || "un")}</option>`)
                   .join("")}
               </select>
             </label>

@@ -3,7 +3,7 @@ import { openScanner } from "../scanner.js";
 import { findProductByBarcodeInSupabase } from "../productsApi.js";
 import { registerSaleCartInSupabase, reverseSaleInSupabase } from "../salesApi.js";
 import { loadState } from "../store.js";
-import { bindTouchAction, byDateDesc, customerName, effectiveProductPrice, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, parseMoneyInput, productDiscountPercent, productName, shortDate, toast } from "../utils.js";
+import { bindTouchAction, byDateDesc, customerName, effectiveProductPrice, escapeHtml, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, parseMoneyInput, productDiscountPercent, productName, shortDate, toast } from "../utils.js";
 
 let saleSelectedProduct = "";
 let saleCart = [];
@@ -25,7 +25,7 @@ function inSalePeriod(value, period) {
 
 function saleSellerName(state, sellerId) {
   if (!sellerId) return "Não informado";
-  return state.users.find((user) => user.id === sellerId)?.name || "Vendedor removido";
+  return escapeHtml(state.users.find((user) => user.id === sellerId)?.name || "Vendedor removido");
 }
 
 function saleItemsFromCart(data) {
@@ -54,7 +54,7 @@ function saleNetTotal(state, items, data) {
 }
 
 function productUnit(product) {
-  return product?.unit || "un";
+  return escapeHtml(product?.unit || "un");
 }
 
 function saleProductSummary(state, sale) {
@@ -93,7 +93,7 @@ function saleHistoryCards(state, sales) {
             </div>
           </div>
           <div class="sale-history-meta">
-            <span><b>Pagamento</b>${sale.payment}</span>
+            <span><b>Pagamento</b>${escapeHtml(sale.payment)}</span>
             <span><b>Vendedor</b>${saleSellerName(state, sale.sellerId)}</span>
             ${sale.sellerCommissionAmount ? `<span><b>Comissão</b>${money(sale.sellerCommissionAmount)}</span>` : ""}
           </div>
@@ -134,7 +134,7 @@ function openSaleReceipt(saleId) {
     <div class="payment-panel receipt-panel">
       <div class="receipt-paper" data-print-receipt>
         <div class="receipt-brand">
-          <strong>${state.settings.companyName || "ESTOQ"}</strong>
+          <strong>${escapeHtml(state.settings.companyName || "ESTOQ")}</strong>
           <span>Comprovante interno de venda</span>
         </div>
         <div class="receipt-meta">
@@ -143,7 +143,7 @@ function openSaleReceipt(saleId) {
         </div>
         <div class="receipt-lines">
           <div><span>Cliente</span><strong>${customerName(state, sale.customerId)}</strong></div>
-          <div><span>Pagamento</span><strong>${sale.payment}</strong></div>
+          <div><span>Pagamento</span><strong>${escapeHtml(sale.payment)}</strong></div>
           <div><span>Vendedor</span><strong>${saleSellerName(state, sale.sellerId)}</strong></div>
         </div>
         <div class="receipt-items">
@@ -633,7 +633,7 @@ export function renderSale() {
                 .filter((item) => item.active !== false)
                 .map(
                   (item) =>
-                    `<option value="${item.id}" ${item.id === product?.id ? "selected" : ""}>${item.name} · ${money(effectiveProductPrice(item))}${productDiscountPercent(item) ? " com desconto" : ""} · ${item.stock} ${productUnit(item)}.</option>`
+                    `<option value="${escapeHtml(item.id)}" ${item.id === product?.id ? "selected" : ""}>${escapeHtml(item.name)} · ${money(effectiveProductPrice(item))}${productDiscountPercent(item) ? " com desconto" : ""} · ${item.stock} ${productUnit(item)}.</option>`
                 )
                 .join("") || '<option value="">Nenhum produto ativo disponivel</option>'}
             </select>
@@ -664,12 +664,12 @@ export function renderSale() {
                   return `
                     <div class="sale-cart-row">
                       <div>
-                        <strong>${cartProduct?.name || "Produto removido"}</strong>
+                        <strong>${escapeHtml(cartProduct?.name || "Produto removido")}</strong>
                         <small>${cartItem.qty} ${productUnit(cartProduct)} x ${money(effectiveProductPrice(cartProduct))}</small>
                       </div>
                       <div class="row-actions">
                         <b>${money(Number(cartItem.qty || 0) * Number(effectiveProductPrice(cartProduct)))}</b>
-                        <button class="icon-button" type="button" data-remove-sale-item="${cartItem.productId}" title="Remover item">${icon("trash", 17)}</button>
+                        <button class="icon-button" type="button" data-remove-sale-item="${escapeHtml(cartItem.productId)}" title="Remover item">${icon("trash", 17)}</button>
                       </div>
                     </div>
                   `;
@@ -714,7 +714,7 @@ export function renderSale() {
               ${state.customers
                 .map(
                   (customer) =>
-                    `<option value="${customer.id}">${customer.name} · ${customer.documentType?.toUpperCase() || "NÃO INFORMADO"} ${customer.document || ""}</option>`
+                    `<option value="${escapeHtml(customer.id)}">${escapeHtml(customer.name)} · ${escapeHtml(customer.documentType?.toUpperCase() || "NÃO INFORMADO")} ${escapeHtml(customer.document || "")}</option>`
                 )
                 .join("")}
             </select>
@@ -723,7 +723,7 @@ export function renderSale() {
             <select name="sellerId">
               ${canChooseSeller ? '<option value="">Não informado</option>' : ""}
               ${sellers
-                .map((seller) => `<option value="${seller.id}" ${seller.id === defaultSellerId ? "selected" : ""}>${seller.name}${["seller", "seller_cashier"].includes(seller.role) ? ` - ${Number(seller.commissionRate || 0).toFixed(2)}%` : ""}</option>`)
+                .map((seller) => `<option value="${escapeHtml(seller.id)}" ${seller.id === defaultSellerId ? "selected" : ""}>${escapeHtml(seller.name)}${["seller", "seller_cashier"].includes(seller.role) ? ` - ${Number(seller.commissionRate || 0).toFixed(2)}%` : ""}</option>`)
                 .join("")}
             </select>
           </label>

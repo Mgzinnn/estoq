@@ -1,6 +1,6 @@
 import { receiveAccountInSupabase, registerCashClosingInSupabase, registerCashExpenseInSupabase } from "../financeApi.js";
 import { loadState } from "../store.js";
-import { byDateDesc, customerName, formData, hasPlanFeature, inPeriod, money, shortDate, toast } from "../utils.js";
+import { byDateDesc, customerName, escapeHtml, formData, hasPlanFeature, inPeriod, money, shortDate, toast } from "../utils.js";
 
 let cashPeriod = "day";
 let cashSelectedDate = localDateValue();
@@ -175,8 +175,8 @@ function movementCards(movements) {
       (item) => `
         <div class="ledger-row">
           <div class="ledger-main">
-            <strong>${item.description}</strong>
-            <small>${shortDate(item.date)} - ${item.payment}</small>
+            <strong>${escapeHtml(item.description)}</strong>
+            <small>${shortDate(item.date)} - ${escapeHtml(item.payment)}</small>
           </div>
           <div class="ledger-meta">
             <span class="badge ${item.type === "entrada" ? "success" : "warning"}">${item.type === "entrada" ? "Venda" : "Saída"}</span>
@@ -199,7 +199,7 @@ function receivableCards(state, openReceivables) {
         <div class="ledger-row">
           <div class="ledger-main">
             <strong>${customerName(state, item.customerId)}</strong>
-            <small>${item.description || "Venda fiado"} - vence ${formatDueDate(item.dueDate)}</small>
+            <small>${escapeHtml(item.description || "Venda fiado")} - vence ${formatDueDate(item.dueDate)}</small>
           </div>
           <div class="ledger-meta">
             <b>${money(item.amount)}</b>

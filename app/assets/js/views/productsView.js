@@ -2,7 +2,7 @@ import { icon } from "../icons.js";
 import { deleteProductFromSupabase, findProductByBarcodeInSupabase, saveProductToSupabase, syncProductsFromSupabase } from "../productsApi.js";
 import { openScanner } from "../scanner.js";
 import { loadState, updateState } from "../store.js";
-import { addAudit, bindTouchAction, effectiveProductPrice, formData, hasPermission, hasPlanFeature, isPlanLimitReached, money, moneyInputValue, normalize, parseMoneyInput, planLimit, planLimitText, planUsageText, productDiscountPercent, productValidity, toast } from "../utils.js";
+import { addAudit, bindTouchAction, effectiveProductPrice, escapeHtml, formData, hasPermission, hasPlanFeature, isPlanLimitReached, money, moneyInputValue, normalize, parseMoneyInput, planLimit, planLimitText, planUsageText, productDiscountPercent, productValidity, toast } from "../utils.js";
 
 let editingId = null;
 let productQuery = "";
@@ -290,7 +290,7 @@ function openImportPreview(rows, errors = []) {
         errors.length
           ? `<div class="alert-box"><strong>Avisos encontrados</strong>${errors
               .slice(0, 4)
-              .map((error) => `<p>${error}</p>`)
+              .map((error) => `<p>${escapeHtml(error)}</p>`)
               .join("")}</div>`
           : ""
       }
@@ -304,12 +304,12 @@ function openImportPreview(rows, errors = []) {
               .map(
                 (row) => `
                   <tr>
-                    <td>${row.name}</td>
-                    <td>${row.category}</td>
+                    <td>${escapeHtml(row.name)}</td>
+                    <td>${escapeHtml(row.category)}</td>
                     <td>${money(row.price)}</td>
                     <td>${money(row.cost)}</td>
                     <td>${row.stock}</td>
-                    <td>${row.barcode || "Sem código"}</td>
+                    <td>${escapeHtml(row.barcode || "Sem código")}</td>
                   </tr>
                 `
               )
@@ -343,7 +343,7 @@ function productForm(state) {
       <div class="section-head">
         <div>
           <span class="eyebrow">${editing ? "Editar" : "Novo produto"}</span>
-          <h2>${editing ? editing.name : "Cadastrar produto"}</h2>
+          <h2>${editing ? escapeHtml(editing.name) : "Cadastrar produto"}</h2>
           <small class="muted">Uso do plano: ${planUsageText(state.products.length, state, "maxProducts")} produtos</small>
         </div>
         <button class="button soft" type="button" data-scan-product>${icon("scan", 18)} Escanear Código</button>
@@ -358,13 +358,13 @@ function productForm(state) {
       }
       <div class="form-grid">
         <label>Produto
-          <input name="name" required value="${editing?.name || ""}" placeholder="Ex: Produto 500g" />
+          <input name="name" required value="${escapeHtml(editing?.name || "")}" placeholder="Ex: Produto 500g" />
         </label>
         <label>Categoria
-          <input name="category" value="${editing?.category || ""}" placeholder="Mercado, limpeza, vestuario..." />
+          <input name="category" value="${escapeHtml(editing?.category || "")}" placeholder="Mercado, limpeza, vestuario..." />
         </label>
         <label>SKU / código interno
-          <input name="sku" value="${editing?.sku || ""}" placeholder="Opcional. Se deixar vazio, o ESTOQ cria automaticamente." />
+          <input name="sku" value="${escapeHtml(editing?.sku || "")}" placeholder="Opcional. Se deixar vazio, o ESTOQ cria automaticamente." />
         </label>
         <label>Unidade
           <select name="unit">
@@ -387,7 +387,7 @@ function productForm(state) {
           <input name="minStock" type="number" min="0" value="${editing?.minStock || state.settings.lowStockDefault}" />
         </label>
         <label class="span-2">Código de barras / QR
-          <input name="barcode" value="${editing?.barcode || scannedBarcode}" placeholder="789..." />
+          <input name="barcode" value="${escapeHtml(editing?.barcode || scannedBarcode)}" placeholder="789..." />
         </label>
         <label>Data de validade
           <input name="expirationDate" type="date" value="${editing?.expirationDate || ""}" />
@@ -412,10 +412,10 @@ function productForm(state) {
           <summary>Campos fiscais opcionais</summary>
           <div class="form-grid">
             <label>NCM
-              <input name="ncm" value="${editing?.ncm || ""}" placeholder="Opcional para uso futuro" />
+              <input name="ncm" value="${escapeHtml(editing?.ncm || "")}" placeholder="Opcional para uso futuro" />
             </label>
             <label>CFOP
-              <input name="cfop" value="${editing?.cfop || ""}" placeholder="Opcional para uso futuro" />
+              <input name="cfop" value="${escapeHtml(editing?.cfop || "")}" placeholder="Opcional para uso futuro" />
             </label>
           </div>
           <small class="muted">Use apenas se sua empresa já trabalha com dados fiscais. Na Fase 1, o ESTOQ não emite nota fiscal real.</small>
@@ -452,7 +452,7 @@ function productList(state, user, canEditProducts = true) {
             : ""
         }
       </div>
-      <input class="search-input table-search" id="product-search" placeholder="Buscar produto ou código" value="${productQuery}" />
+      <input class="search-input table-search" id="product-search" placeholder="Buscar produto ou código" value="${escapeHtml(productQuery)}" />
       <div class="product-grid">
         ${products
           .map((product) => {
@@ -466,13 +466,13 @@ function productList(state, user, canEditProducts = true) {
                     ${product.stock <= product.minStock ? "baixo" : "ok"}
                   </span>
                   <span class="badge ${validity.tone === "neutral" ? "success" : validity.tone}">${validity.label}</span>
-                  <h3>${product.name}</h3>
-                  <p>${product.category} · ${product.sku || "sem SKU"} · ${product.barcode || "sem código"}</p>
+                  <h3>${escapeHtml(product.name)}</h3>
+                  <p>${escapeHtml(product.category)} · ${escapeHtml(product.sku || "sem SKU")} · ${escapeHtml(product.barcode || "sem código")}</p>
                 </div>
                 <div class="product-meta">
                   <strong>${money(effectivePrice)}</strong>
                   ${discount ? `<small class="muted">Original: ${money(product.price)} · ${discount}% off</small>` : ""}
-                  <span>${product.stock} ${product.unit || "un"}</span>
+                  <span>${product.stock} ${escapeHtml(product.unit || "un")}</span>
                 </div>
                 ${
                   canViewSensitiveProductData
@@ -484,14 +484,14 @@ function productList(state, user, canEditProducts = true) {
                     : `<div class="product-margin">
                         <span>Status</span>
                         <strong>${product.active === false ? "Inativo" : "Ativo"}</strong>
-                        <small>${product.stock} ${product.unit || "un"}</small>
+                        <small>${product.stock} ${escapeHtml(product.unit || "un")}</small>
                       </div>`
                 }
                 ${
                   canEditProducts
                     ? `<div class="card-actions">
-                        <button class="icon-button" data-edit-product="${product.id}" title="Editar">${icon("edit", 18)}</button>
-                        <button class="icon-button danger" data-delete-product="${product.id}" title="Excluir">${icon("trash", 18)}</button>
+                        <button class="icon-button" data-edit-product="${escapeHtml(product.id)}" title="Editar">${icon("edit", 18)}</button>
+                        <button class="icon-button danger" data-delete-product="${escapeHtml(product.id)}" title="Excluir">${icon("trash", 18)}</button>
                       </div>`
                     : ""
                 }
