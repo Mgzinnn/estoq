@@ -37,11 +37,11 @@ function validityDiscountPreviewText(product) {
   const validity = productValidity(product);
 
   if (validity.days === null) {
-    return `Desconto de ${configuredDiscount}% sera aplicado quando houver data de validade e faltarem ate ${daysBefore} dia(s).`;
+    return `Desconto de ${configuredDiscount}% será aplicado quando houver data de validade e faltarem até ${daysBefore} dia(s).`;
   }
 
   if (!productDiscountPercent(product)) {
-    return `Desconto de ${configuredDiscount}% configurado, mas so ativa quando faltarem ate ${daysBefore} dia(s). Hoje faltam ${validity.days} dia(s).`;
+    return `Desconto de ${configuredDiscount}% configurado, mas só ativa quando faltarem até ${daysBefore} dia(s). Hoje faltam ${validity.days} dia(s).`;
   }
 
   return `${money(effectiveProductPrice(product))} com ${configuredDiscount}% de desconto ativo por validade.`;
@@ -110,7 +110,7 @@ function downloadProductsCsv() {
     "CFOP",
     "Data de validade",
     "Desconto validade (%)",
-    "Aplicar desconto faltando ate (dias para vencer)",
+    "Aplicar desconto faltando até (dias para vencer)",
     "Preço com desconto",
   ];
 
@@ -395,7 +395,7 @@ function productForm(state) {
         <label>Desconto por validade (%)
           <input name="expiryDiscountPercent" type="number" min="0" max="100" step="0.1" value="${editing?.expiryDiscountPercent || ""}" placeholder="Ex: 20" />
         </label>
-        <label>Aplicar desconto quando faltar ate (dias para vencer)
+        <label>Aplicar desconto quando faltar até (dias para vencer)
           <input name="expiryDiscountDaysBefore" type="number" min="0" max="3650" step="1" value="${editing?.expiryDiscountDaysBefore ?? 30}" placeholder="Ex: 30" />
         </label>
         <div class="span-2 info-box validity-price-preview" data-validity-price-preview>

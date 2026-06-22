@@ -57,7 +57,7 @@ function authCard(mode) {
   const selectedPlanNotice = selectedPlan
     ? `
       <div class="auth-alert success">
-        Plano escolhido: <strong>${planRules[selectedPlan].label}</strong>. ${isCheckEmail ? "Depois de confirmar o e-mail, entre para finalizar a assinatura." : "Depois de entrar, abriremos a assinatura com 15 dias gratis."}
+        Plano escolhido: <strong>${planRules[selectedPlan].label}</strong>. ${isCheckEmail ? "Depois de confirmar o e-mail, entre para finalizar a assinatura." : "Depois de entrar, abriremos a assinatura com 15 dias grátis."}
       </div>
     `
     : !isLogin && !isReset && !isCheckEmail
@@ -151,7 +151,7 @@ function authCard(mode) {
           isCheckEmail
             ? `
               <div class="auth-alert">
-                Abra sua caixa de entrada, clique no link de confirmacao e depois volte para entrar. Se nao encontrar, confira spam ou lixo eletronico.
+                Abra sua caixa de entrada, clique no link de confirmação e depois volte para entrar. Se não encontrar, confira spam ou lixo eletrônico.
               </div>
               <button class="button primary wide" type="button" data-auth-login>Ir para login</button>
               <button class="text-button" type="button" data-auth-plans>Voltar aos planos</button>

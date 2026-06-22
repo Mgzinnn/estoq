@@ -9,7 +9,7 @@ let editingCustomerId = "";
 function documentLabel(customer) {
   if (customer.documentType === "cpf") return `CPF ${customer.document || ""}`;
   if (customer.documentType === "cnpj") return `CNPJ ${customer.document || ""}`;
-  return "Nao informado";
+  return "Não informado";
 }
 
 function customerValue(customer, key, fallback = "") {
@@ -52,7 +52,7 @@ function wireCustomers() {
     const disabled = docType?.value === "nao_informado";
     if (docInput) {
       docInput.disabled = disabled;
-      docInput.placeholder = disabled ? "Nao informado" : docType?.value === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00";
+      docInput.placeholder = disabled ? "Não informado" : docType?.value === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00";
       if (disabled) docInput.value = "";
     }
   };
@@ -82,16 +82,16 @@ function wireCustomers() {
       streetInput.value = address.logradouro || streetInput.value;
       if (districtInput) districtInput.value = address.bairro || districtInput.value;
       if (cityInput) cityInput.value = [address.localidade, address.uf].filter(Boolean).join(" - ");
-      toast("Endereco preenchido pelo CEP.");
+      toast("Endereço preenchido pelo CEP.");
     } catch {
-      toast("Nao foi possivel buscar o CEP agora.", "warning");
+      toast("Não foi possível buscar o CEP agora.", "warning");
     }
   });
 
   syncCustomersFromSupabase().then((result) => {
     if (!result.ok && !syncWarningShown) {
       syncWarningShown = true;
-      toast(`Clientes ainda nao sincronizaram: ${result.message}`, "warning");
+      toast(`Clientes ainda não sincronizaram: ${result.message}`, "warning");
     }
   });
 
@@ -195,7 +195,7 @@ export function renderCustomers() {
             <select name="documentType">
               <option value="cpf" ${editingCustomer?.documentType === "cpf" || !editingCustomer ? "selected" : ""}>CPF</option>
               <option value="cnpj" ${editingCustomer?.documentType === "cnpj" ? "selected" : ""}>CNPJ</option>
-              <option value="nao_informado" ${editingCustomer?.documentType === "nao_informado" ? "selected" : ""}>Nao informado</option>
+              <option value="nao_informado" ${editingCustomer?.documentType === "nao_informado" ? "selected" : ""}>Não informado</option>
             </select>
           </label>
           <label>CPF/CNPJ
@@ -220,7 +220,7 @@ export function renderCustomers() {
             <input name="complement" placeholder="Apto, sala, referencia" value="${customerValue(editingCustomer, "complement")}" />
           </label>
           <label class="span-2">Observacoes
-            <textarea name="notes" rows="3" placeholder="Preferencias, historico, combinados...">${customerValue(editingCustomer, "notes")}</textarea>
+            <textarea name="notes" rows="3" placeholder="Preferências, histórico, combinados...">${customerValue(editingCustomer, "notes")}</textarea>
           </label>
         </div>
         <button class="button primary wide" type="submit">${editingCustomer ? "Atualizar cliente" : "Salvar cliente"}</button>
@@ -256,7 +256,7 @@ export function renderCustomers() {
                   <div class="customer-meta-grid">
                     <span><b>Documento</b>${documentLabel(customer)}</span>
                     <span><b>Contato</b>${customer.phone || "Sem telefone"}<small>${customer.email || "Sem e-mail"}</small></span>
-                    <span><b>Endereco</b>${customer.city || "Nao informada"}<small>${[customer.street || customer.address, customer.number, customer.district].filter(Boolean).join(", ") || customer.zipCode || "Sem endereco"}</small></span>
+                    <span><b>Endereço</b>${customer.city || "Não informada"}<small>${[customer.street || customer.address, customer.number, customer.district].filter(Boolean).join(", ") || customer.zipCode || "Sem endereço"}</small></span>
                     <span><b>Compras</b>${purchases.length}${purchases[0] ? `<small>Ultima: ${shortDate(purchases[0].date)}</small>` : "<small>Nenhuma venda</small>"}</span>
                     <span><b>Total</b>${displayMoney(total, hideFinancialValues)}</span>
                     ${showReceivables ? `<span><b>A receber</b><span class="badge ${pending > 0 ? "warning" : "success"}">${displayMoney(pending, hideFinancialValues)}</span></span>` : ""}

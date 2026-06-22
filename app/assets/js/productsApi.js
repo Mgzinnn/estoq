@@ -217,7 +217,7 @@ export async function findProductByBarcodeInSupabase(code) {
   if (!barcode) return { ok: false, message: "Produto não cadastrado." };
 
   const companyId = companyIdFromState();
-  if (!companyId) return { ok: false, message: "Empresa nÃ£o encontrada." };
+  if (!companyId) return { ok: false, message: "Empresa não encontrada." };
 
   if (!supabase) {
     const product = (loadState().products || []).find((item) => normalizeCodeForLookup(item.barcode) === barcode) || null;

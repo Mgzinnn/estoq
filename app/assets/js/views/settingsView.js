@@ -88,7 +88,7 @@ function wireSettings() {
     const state = loadState();
     const exists = state.users.some((item) => (item.username || "").toLowerCase() === data.username.toLowerCase());
     if (exists) {
-      toast("Este usuario ja esta cadastrado.", "danger");
+      toast("Este usuário já está cadastrado.", "danger");
       return;
     }
     if (!hasPlanFeature(state, "team")) {
@@ -125,7 +125,7 @@ function wireSettings() {
       return;
     }
 
-    toast("Funcionario cadastrado. Ele ja pode entrar com usuario e senha.");
+    toast("Funcionário cadastrado. Ele já pode entrar com usuário e senha.");
     event.currentTarget.reset();
     window.dispatchEvent(new CustomEvent("state:changed"));
   });
@@ -235,8 +235,8 @@ function teamPanel(state, user) {
       </div>
       ${roleHelp()}
       <div class="info-box compact-head">
-        <strong>Codigo da empresa para login: ${state.settings.companyCode || "gerado apos publicar a atualizacao do banco"}</strong>
-        <p>Funcionarios entram com este codigo, usuario interno e senha. Nao precisam usar e-mail pessoal.</p>
+        <strong>Código da empresa para login: ${state.settings.companyCode || "gerado após publicar a atualização do banco"}</strong>
+        <p>Funcionários entram com este código, usuário interno e senha. Não precisam usar e-mail pessoal.</p>
       </div>
       ${
         teamEnabled
@@ -265,7 +265,7 @@ function teamPanel(state, user) {
                 <input name="commissionRate" type="number" min="0" max="100" step="0.01" value="0" />
               </label>
               <button class="button primary wide" type="submit" ${userLimitReached ? "disabled" : ""}>Cadastrar</button>
-              <small class="muted employee-note">Login do funcionario: codigo da empresa + usuario + senha. Limite: ${planUsageText(state.users.length, state, "maxUsers")} usuarios.</small>
+              <small class="muted employee-note">Login do funcionário: código da empresa + usuário + senha. Limite: ${planUsageText(state.users.length, state, "maxUsers")} usuários.</small>
             </form>`
           : `<div class="info-box">
               <strong>Equipe indisponível neste plano</strong>

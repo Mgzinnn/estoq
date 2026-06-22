@@ -229,7 +229,7 @@ async function commitSale(data) {
   const subtotal = cartTotal(state, items);
   const discountAmount = saleDiscountFromData(data, subtotal);
   if (discountAmount >= subtotal && subtotal > 0) {
-    toast("O desconto nÃ£o pode zerar ou ultrapassar a venda.", "danger");
+    toast("O desconto não pode zerar ou ultrapassar a venda.", "danger");
     return false;
   }
   let dueDate = null;
@@ -499,7 +499,7 @@ function wireSale() {
       return;
     }
     if (saleDiscountFromData(data, cartTotal(state, items)) >= cartTotal(state, items)) {
-      toast("O desconto nÃ£o pode zerar ou ultrapassar a venda.", "danger");
+      toast("O desconto não pode zerar ou ultrapassar a venda.", "danger");
       return;
     }
 
@@ -638,7 +638,7 @@ export function renderSale() {
                 .join("") || '<option value="">Nenhum produto ativo disponivel</option>'}
             </select>
             <small class="sale-product-hint">Estoque atual: ${product?.stock || 0} ${productUnit(product)} - ${money(effectiveProductPrice(product))}${productDiscountPercent(product) ? ` (${productDiscountPercent(product)}% off por validade)` : ""}</small>
-            ${inactiveProductsCount ? `<small class="sale-product-hint">Produtos inativos nao aparecem na venda. Ative o produto no cadastro para vender.</small>` : ""}
+            ${inactiveProductsCount ? `<small class="sale-product-hint">Produtos inativos não aparecem na venda. Ative o produto no cadastro para vender.</small>` : ""}
           </label>
           <label>Quantidade
             <input name="qty" type="number" min="1" max="${product?.stock || 1}" value="1" required />

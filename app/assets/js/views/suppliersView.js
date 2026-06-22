@@ -204,7 +204,7 @@ export function renderSuppliers() {
           </div>
           <div class="info-box compact-info">
             <strong>Para que serve</strong>
-            <p>Use fornecedores para registrar de quem voce compra, atualizar estoque e acompanhar custo, pagamento e historico de reposicao.</p>
+            <p>Use fornecedores para registrar de quem você compra, atualizar estoque e acompanhar custo, pagamento e histórico de reposição.</p>
           </div>
           <div class="form-grid">
             <label class="span-2">Fornecedor

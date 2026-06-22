@@ -111,7 +111,7 @@ function planCard(key, activePlan, state, status, billingLinked) {
     : paidActivePlan
       ? "Plano atual"
       : canFit
-        ? "Comecar teste gratis"
+        ? "Começar teste grátis"
         : "Uso acima do limite";
   return `
     <article class="subscription-plan ${active ? "active-plan" : ""}">
@@ -127,7 +127,7 @@ function planCard(key, activePlan, state, status, billingLinked) {
         ${buttonText}
       </button>
       ${lockedByBilling && !active ? '<small class="muted">Altere o plano pela central da assinatura.</small>' : ""}
-      ${!paidActivePlan && !lockedByBilling && canFit ? '<small class="muted">Ative com seguranca na Stripe. A primeira cobranca acontece somente apos os 15 dias gratis. Cancele antes disso sem cobranca.</small>' : ""}
+      ${!paidActivePlan && !lockedByBilling && canFit ? '<small class="muted">Ative com segurança na Stripe. A primeira cobrança acontece somente após os 15 dias grátis. Cancele antes disso sem cobrança.</small>' : ""}
       ${!canFit && !active ? '<small class="muted">Reduza produtos/usuários antes de mudar para este plano.</small>' : ""}
     </article>
   `;
@@ -144,7 +144,7 @@ function wireSubscription() {
       }
       const originalText = button.textContent;
       button.disabled = true;
-      button.textContent = "Preparando teste gratis...";
+      button.textContent = "Preparando teste grátis...";
 
       const result = await startStripeCheckout(plan);
 
@@ -187,7 +187,7 @@ function autoStartCheckoutIfRequested(state, status, displayStatus) {
 
   autoCheckoutStarted = plan;
   history.replaceState({}, "", `${window.location.pathname}#/subscription`);
-  toast("Ativando seu teste gratis. Cancele antes dos 15 dias sem cobranca.");
+  toast("Ativando seu teste grátis. Cancele antes dos 15 dias sem cobrança.");
   startStripeCheckout(plan).then((result) => {
     if (!result.ok) {
       autoCheckoutStarted = "";
@@ -298,12 +298,12 @@ export function renderSubscription() {
 
         <article class="panel subscription-action">
           <span class="eyebrow">Assinatura</span>
-          <h2>${billingManageable ? "Central da assinatura" : "Ativar teste gratis"}</h2>
-          <p>${billingManageable ? "Veja faturas, atualize a forma de pagamento, altere o plano ou cancele quando precisar. Se cancelar, os dados da empresa permanecem salvos para reativacao futura." : "Voce sera direcionado para a Stripe para confirmar sua assinatura com seguranca. A primeira cobranca acontece somente apos os 15 dias gratis. Voce pode cancelar a qualquer momento; se cancelar antes do fim do teste, nao sera cobrado e seus dados permanecem salvos."}</p>
+          <h2>${billingManageable ? "Central da assinatura" : "Ativar teste grátis"}</h2>
+          <p>${billingManageable ? "Veja faturas, atualize a forma de pagamento, altere o plano ou cancele quando precisar. Se cancelar, os dados da empresa permanecem salvos para reativação futura." : "Você será direcionado para a Stripe para confirmar sua assinatura com segurança. A primeira cobrança acontece somente após os 15 dias grátis. Você pode cancelar a qualquer momento; se cancelar antes do fim do teste, não será cobrado e seus dados permanecem salvos."}</p>
           ${
             billingManageable
               ? `<button class="button primary wide" type="button" data-open-billing-portal>${displayStatus === "canceling" ? "Reativar ou gerenciar plano" : "Cancelar ou gerenciar plano"}</button>`
-              : `<button class="button primary wide" type="button" data-select-subscription-plan="${activePlan}">Comecar 15 dias gratis</button>`
+              : `<button class="button primary wide" type="button" data-select-subscription-plan="${activePlan}">Começar 15 dias grátis</button>`
           }
         </article>
       </section>

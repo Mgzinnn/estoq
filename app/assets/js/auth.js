@@ -253,7 +253,7 @@ async function claimPendingPaidSubscription(fallback = {}) {
   });
 
   if (error) {
-    console.warn("NÃ£o foi possÃ­vel recuperar assinatura paga pendente.", error);
+    console.warn("Não foi possível recuperar assinatura paga pendente.", error);
     return false;
   }
 
