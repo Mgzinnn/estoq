@@ -27,6 +27,13 @@ function subscriptionStatus(status?: string | null) {
   return "blocked";
 }
 
+function companySyncFilters(companyId: string, subscriptionId?: string, customerId?: string) {
+  const filters = [`id.eq.${companyId}`];
+  if (subscriptionId) filters.push(`stripe_subscription_id.eq.${subscriptionId}`);
+  if (customerId) filters.push(`stripe_customer_id.eq.${customerId}`);
+  return filters.join(",");
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -111,7 +118,10 @@ Deno.serve(async (request) => {
 
     if (plan) payload.plan = plan;
 
-    const { error } = await supabaseUser.from("companies").update(payload).eq("id", companyId);
+    const { error } = await supabaseUser
+      .from("companies")
+      .update(payload)
+      .or(companySyncFilters(companyId, subscriptionId, objectId(checkoutSession.customer)));
     if (error) throw error;
 
     return jsonResponse({

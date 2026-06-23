@@ -32,7 +32,7 @@ async function createStripeCustomer({ user, company, companyId }: { user: { id: 
   });
 }
 
-async function ensureStripeCustomer({ customerId, user, company, companyId, supabaseUser }: { customerId: string; user: { id: string; email?: string | null }; company: { name?: string | null }; companyId: string; supabaseUser: ReturnType<typeof createClient> }) {
+async function validStripeCustomerId(customerId: string) {
   if (customerId) {
     try {
       const customer = await stripe.customers.retrieve(customerId);
@@ -40,6 +40,65 @@ async function ensureStripeCustomer({ customerId, user, company, companyId, supa
     } catch (error) {
       if ((error as { code?: string })?.code !== "resource_missing") throw error;
     }
+  }
+
+  return "";
+}
+
+async function ownerStripeCustomerSnapshot({
+  user,
+  companyId,
+  supabaseUser,
+}: {
+  user: { id: string; email?: string | null };
+  companyId: string;
+  supabaseUser: ReturnType<typeof createClient>;
+}) {
+  const { data } = await supabaseUser
+    .from("company_users")
+    .select(
+      "company:company_id(id, plan, subscription_status, trial_ends_at, stripe_customer_id, stripe_subscription_id, stripe_price_id, stripe_current_period_end, stripe_cancel_at_period_end, stripe_cancel_at, stripe_canceled_at)"
+    )
+    .eq("user_id", user.id)
+    .eq("role", "owner")
+    .eq("active", true);
+
+  const ownedCompanies = (data || [])
+    .map((row) => (Array.isArray(row.company) ? row.company[0] : row.company))
+    .filter((item) => item?.id && item.id !== companyId && item.stripe_customer_id);
+
+  for (const ownedCompany of ownedCompanies) {
+    const customerId = await validStripeCustomerId(ownedCompany.stripe_customer_id || "");
+    if (customerId) return { ...ownedCompany, stripe_customer_id: customerId };
+  }
+
+  return null;
+}
+
+async function ensureStripeCustomer({ customerId, user, company, companyId, supabaseUser }: { customerId: string; user: { id: string; email?: string | null }; company: { name?: string | null }; companyId: string; supabaseUser: ReturnType<typeof createClient> }) {
+  const validCustomerId = await validStripeCustomerId(customerId);
+  if (validCustomerId) return validCustomerId;
+
+  const ownerCustomer = await ownerStripeCustomerSnapshot({ user, companyId, supabaseUser });
+  if (ownerCustomer?.stripe_customer_id) {
+    await supabaseUser
+      .from("companies")
+      .update({
+        plan: ownerCustomer.plan || undefined,
+        subscription_status: ownerCustomer.subscription_status || undefined,
+        trial_ends_at: ownerCustomer.trial_ends_at || null,
+        stripe_customer_id: ownerCustomer.stripe_customer_id,
+        stripe_subscription_id: ownerCustomer.stripe_subscription_id || null,
+        stripe_price_id: ownerCustomer.stripe_price_id || null,
+        stripe_current_period_end: ownerCustomer.stripe_current_period_end || null,
+        stripe_cancel_at_period_end: Boolean(ownerCustomer.stripe_cancel_at_period_end),
+        stripe_cancel_at: ownerCustomer.stripe_cancel_at || null,
+        stripe_canceled_at: ownerCustomer.stripe_canceled_at || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", companyId);
+
+    return ownerCustomer.stripe_customer_id;
   }
 
   const customer = await createStripeCustomer({ user, company, companyId });

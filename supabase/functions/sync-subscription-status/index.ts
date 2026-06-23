@@ -31,6 +31,13 @@ function stripeDate(value?: number | null) {
   return value ? new Date(value * 1000).toISOString() : null;
 }
 
+function companySyncFilters(companyId: string, subscriptionId?: string, customerId?: string) {
+  const filters = [`id.eq.${companyId}`];
+  if (subscriptionId) filters.push(`stripe_subscription_id.eq.${subscriptionId}`);
+  if (customerId) filters.push(`stripe_customer_id.eq.${customerId}`);
+  return filters.join(",");
+}
+
 async function clearStaleSubscription(supabaseUser: ReturnType<typeof createClient>, companyId: string) {
   const payload = {
     stripe_subscription_id: null,
@@ -42,7 +49,16 @@ async function clearStaleSubscription(supabaseUser: ReturnType<typeof createClie
     updated_at: new Date().toISOString(),
   };
 
-  const { error } = await supabaseUser.from("companies").update(payload).eq("id", companyId);
+  const { data: company } = await supabaseUser
+    .from("companies")
+    .select("stripe_subscription_id, stripe_customer_id")
+    .eq("id", companyId)
+    .maybeSingle();
+
+  const { error } = await supabaseUser
+    .from("companies")
+    .update(payload)
+    .or(companySyncFilters(companyId, company?.stripe_subscription_id || "", company?.stripe_customer_id || ""));
   if (error) throw error;
 
   return payload;
@@ -148,7 +164,10 @@ Deno.serve(async (request) => {
 
     if (plan) payload.plan = plan;
 
-    const { error } = await supabaseUser.from("companies").update(payload).eq("id", companyId);
+    const { error } = await supabaseUser
+      .from("companies")
+      .update(payload)
+      .or(companySyncFilters(companyId, subscription.id, objectId(subscription.customer)));
     if (error) throw error;
 
     return jsonResponse({

@@ -369,6 +369,7 @@ async function findCompanyId(subscription: Stripe.Subscription) {
     .from("companies")
     .select("id")
     .eq("stripe_subscription_id", subscription.id)
+    .limit(1)
     .maybeSingle();
 
   if (bySubscription?.id) return bySubscription.id;
@@ -380,6 +381,7 @@ async function findCompanyId(subscription: Stripe.Subscription) {
     .from("companies")
     .select("id")
     .eq("stripe_customer_id", customerId)
+    .limit(1)
     .maybeSingle();
 
   return byCustomer?.id || "";
@@ -416,7 +418,12 @@ async function updateCompanyFromSubscription(subscription: Stripe.Subscription, 
 
   if (plan) payload.plan = plan;
 
-  const { error } = await supabaseAdmin.from("companies").update(payload).eq("id", companyId);
+  const filters = [`id.eq.${companyId}`];
+  if (subscription.id) filters.push(`stripe_subscription_id.eq.${subscription.id}`);
+  const customerId = objectId(subscription.customer);
+  if (customerId) filters.push(`stripe_customer_id.eq.${customerId}`);
+
+  const { error } = await supabaseAdmin.from("companies").update(payload).or(filters.join(","));
   if (error) throw error;
 }
 
