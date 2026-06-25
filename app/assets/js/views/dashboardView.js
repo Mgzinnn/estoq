@@ -771,12 +771,12 @@ export function renderDashboard() {
         </div>
       </section>
 
-      ${onboardingPanel(state)}
+      ${onboardingPanel(state, user)}
 
       <section class="smart-summary-card">
         <div>
           <span class="eyebrow">Resumo inteligente</span>
-          <h2>${smartSummary({ todayRevenue, todaySales, lowStock, openReceivables, monthRevenue })}</h2>
+          <h2>${smartSummary({ state, sales, todaySales, monthSales, lowStock, openReceivables, hideValues })}</h2>
         </div>
         <div class="summary-pills">
           <span>${todaySales.length} venda(s) hoje</span>
@@ -786,12 +786,12 @@ export function renderDashboard() {
       </section>
 
       <section class="premium-kpi-grid">
-        ${kpiCard("Vendas de hoje", todayRevenue, `${todaySales.length} venda(s) registrada(s)`, hideValues, "cart", values7)}
-        ${kpiCard("Saldo do dia", todayIncome - todayExpense, `${displayMoney(todayIncome)} entrando`, hideValues, "cash", values7)}
-        ${kpiCard("Lucro do mes", monthProfit, `${monthSales.length} venda(s) no mes`, hideValues, "chart", values7)}
-        ${showReceivables ? kpiCard("A receber", receivableTotal, `${openReceivables.length} venda(s) fiado`, hideValues, "receipt", values7) : ""}
-        ${kpiCard("Ticket medio", averageTicket, "media das vendas de hoje", hideValues, "cart", values7)}
-        ${kpiCard("Capital em estoque", stockValue, `${displayMoney(stockSaleValue)} em preco de venda`, hideValues, "box", values7)}
+        ${kpiCard({ label: "Vendas de hoje", value: displayMoney(todayRevenue, hideValues), helper: `${todaySales.length} venda(s) registrada(s)`, iconName: "cart", tone: trendTone(todayRevenue, 0), data: values7 })}
+        ${kpiCard({ label: "Saldo do dia", value: displayMoney(todayIncome - todayExpense, hideValues), helper: `${displayMoney(todayIncome, hideValues)} entrando`, iconName: "cash", data: values7 })}
+        ${kpiCard({ label: "Lucro do mes", value: displayMoney(monthProfit, hideValues), helper: `${monthSales.length} venda(s) no mes`, iconName: "chart", tone: trendTone(monthProfit, 0), data: values7 })}
+        ${showReceivables ? kpiCard({ label: "A receber", value: displayMoney(receivableTotal, hideValues), helper: `${openReceivables.length} venda(s) fiado`, iconName: "receipt", tone: receivableTotal ? "warning" : "default", data: values7 }) : ""}
+        ${kpiCard({ label: "Ticket medio", value: displayMoney(averageTicket, hideValues), helper: "media das vendas de hoje", iconName: "cart", data: values7 })}
+        ${kpiCard({ label: "Capital em estoque", value: displayMoney(stockValue, hideValues), helper: `${displayMoney(stockSaleValue, hideValues)} em preco de venda`, iconName: "box", data: values7 })}
       </section>
 
       <section class="premium-main-grid">
@@ -812,14 +812,14 @@ export function renderDashboard() {
             </div>
           </div>
         </article>
-        ${shoppingListPanel(lowStock, state)}
+        ${shoppingListPanel(state, sales)}
       </section>
 
       <section class="premium-quick-actions">
-        ${canCreateSale ? quickAction("#/sales", "cart", "Vender", "Abrir caixa de venda", true) : ""}
-        ${canManageProducts ? quickAction("#/products", "box", "Produto", "Cadastrar ou consultar") : ""}
-        ${canManageStock ? quickAction("#/stock", "transfer", "Estoque", "Entrada, saida e alertas") : ""}
-        ${canManageCash ? quickAction("#/cash", "cash", "Caixa", "Entradas, saidas e saldo") : ""}
+        ${canCreateSale ? quickAction("#/sales", "Vender", "Abrir caixa de venda", "cart", "primary") : ""}
+        ${canManageProducts ? quickAction("#/products", "Produto", "Cadastrar ou consultar", "box") : ""}
+        ${canManageStock ? quickAction("#/stock", "Estoque", "Entrada, saida e alertas", "transfer") : ""}
+        ${canManageCash ? quickAction("#/cash", "Caixa", "Entradas, saidas e saldo", "cash") : ""}
       </section>
 
       <section class="premium-charts-grid">
@@ -861,7 +861,7 @@ export function renderDashboard() {
               <h2>Recomendacoes automaticas</h2>
             </div>
           </div>
-          ${aiInsightsPanel({ lowStock, openReceivables, monthRevenue, previousMonthRevenue, activeProducts })}
+          ${aiInsightsPanel({ state, sales, lowStock, openReceivables, hideValues })}
         </article>
         <article class="premium-panel">
           <div class="panel-heading">
@@ -870,7 +870,7 @@ export function renderDashboard() {
               <h2>Vendas recentes</h2>
             </div>
           </div>
-          ${recentSalesTable(sales.slice().sort(byDateDesc).slice(0, 5), state, hideValues)}
+          ${recentSalesTable(state, sales.slice().sort(byDateDesc).slice(0, 5), hideValues)}
         </article>
       </section>
 
@@ -881,7 +881,7 @@ export function renderDashboard() {
             <h2>Estoque e vendas</h2>
           </div>
         </div>
-        ${recentMovementCards(recent, state)}
+        ${recentMovementCards(state, recent)}
       </section>
     </section>
   `;

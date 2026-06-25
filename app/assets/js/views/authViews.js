@@ -292,8 +292,16 @@ export function renderAuth(path) {
       event.preventDefault();
       const data = formData(form);
       const submitter = form.querySelector('button[type="submit"]');
+      const resetSubmitter = () => {
+        if (!submitter) return;
+        submitter.disabled = false;
+        if (path === "/login") submitter.textContent = "Entrar";
+        else if (path === "/reset-password") submitter.textContent = "Salvar nova senha";
+        else submitter.textContent = "Criar conta";
+      };
 
-      if (path === "/reset-password") {
+      try {
+        if (path === "/reset-password") {
         const passwordMessage = passwordValidationMessage(data.password);
         if (passwordMessage) {
           toast(passwordMessage, "danger");
@@ -390,6 +398,11 @@ export function renderAuth(path) {
       }
 
       navigate("/dashboard");
+      } catch (error) {
+        console.error("Falha no fluxo de autenticacao.", error);
+        toast("Nao foi possivel concluir esta acao. Atualize a pagina e tente novamente.", "danger");
+        resetSubmitter();
+      }
     });
 
     switcher?.addEventListener("click", () => {

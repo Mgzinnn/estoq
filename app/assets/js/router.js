@@ -416,7 +416,20 @@ export async function renderApp() {
   }
 
   const view = viewMap[path] || renderDashboard;
-  app.innerHTML = appShell(user, path, view());
+  let content = "";
+  try {
+    content = view();
+  } catch (error) {
+    console.error("Nao foi possivel renderizar a tela.", error);
+    content = `
+      <section class="page-section">
+        <div class="auth-alert danger">
+          Nao foi possivel carregar esta tela. Atualize a pagina e tente novamente.
+        </div>
+      </section>
+    `;
+  }
+  app.innerHTML = appShell(user, path, content);
   wireShell();
   restoreMobileNavScrollAfterRender();
   scrollActiveMobileNavIntoViewAfterRender();
