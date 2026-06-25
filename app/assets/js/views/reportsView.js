@@ -303,7 +303,7 @@ function pointsFor(values, width = 110, height = 34) {
 function sparkline(values) {
   return `
     <svg class="report-sparkline" viewBox="0 0 110 34" preserveAspectRatio="none" aria-hidden="true">
-      <polyline points="${pointsFor(values)}"></polyline>
+      <polyline points="${pointsFor(values)}" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
     </svg>
   `;
 }
@@ -315,8 +315,8 @@ function areaChart(series) {
   return `
     <div class="report-chart-frame">
       <svg class="report-line-chart" viewBox="0 0 640 190" preserveAspectRatio="none" aria-hidden="true">
-        <polygon points="${area}"></polygon>
-        <polyline points="${points}"></polyline>
+        <polygon points="${area}" fill="rgba(22, 163, 74, 0.12)"></polygon>
+        <polyline points="${points}" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
       </svg>
       <div class="report-axis">
         ${series.map((row) => `<span>${escapeHtml(row.label)}</span>`).join("")}
@@ -331,8 +331,8 @@ function dualAreaChart(series) {
   return `
     <div class="report-chart-frame">
       <svg class="report-line-chart report-dual-chart" viewBox="0 0 640 180" preserveAspectRatio="none" aria-hidden="true">
-        <polyline class="revenue" points="${revenue}"></polyline>
-        <polyline class="profit" points="${profit}"></polyline>
+        <polyline class="revenue" points="${revenue}" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <polyline class="profit" points="${profit}" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
       </svg>
       <div class="report-legend">
         <span><i class="legend-dot revenue"></i>Receita</span>
@@ -491,7 +491,7 @@ export function renderReports() {
         </div>
       </section>
 
-      <section class="custom-report-range ${reportPeriod === "custom" ? "show" : ""}">
+      <section class="custom-report-range ${reportPeriod === "custom" ? "show" : ""}" style="${reportPeriod === "custom" ? "" : "display:none"}">
         <label>De <input type="date" value="${customFrom}" data-report-custom-from></label>
         <label>Até <input type="date" value="${customTo}" data-report-custom-to></label>
         <span>Período analisado: ${rangeText}</span>
