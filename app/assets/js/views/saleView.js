@@ -610,17 +610,32 @@ export function renderSale() {
   const inactiveProductsCount = state.products.filter((item) => item.active === false).length;
   const cartQuantity = saleCart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
   const filteredTotal = filteredSales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
+  const averageTicket = filteredSales.length ? filteredTotal / filteredSales.length : 0;
+  const salePeriodText =
+    {
+      day: "Dia",
+      week: "Semana",
+      fortnight: "15 dias",
+      month: "Mes",
+      year: "Ano",
+      all: "Todos"
+    }[salePeriod] || "Periodo";
   queueMicrotask(wireSale);
 
   return `
-    <div class="sale-layout">
-      <form id="sale-form" class="panel form-panel sale-panel">
-        <div class="section-head">
+    <div class="sale-page-redesign">
+    <div class="sale-layout sale-layout-redesign">
+      <form id="sale-form" class="panel form-panel sale-panel sale-panel-redesign">
+        <div class="section-head sale-card-head">
           <div>
             <span class="eyebrow">Venda rápida</span>
             <h2>Nova venda</h2>
           </div>
-          <button class="button soft sale-scan-action" type="button" data-scan-sale>${icon("scan", 18)} Escanear Produto</button>
+          <button class="button soft sale-scan-action" type="button" data-scan-sale>${icon("scan", 18)} Escanear produto</button>
+        </div>
+        <div class="sale-search-strip">
+          <span>${icon("search", 17)} Busque por produto, codigo ou leia o codigo de barras</span>
+          <kbd>F2</kbd>
         </div>
         <div class="sale-helper-strip">
           <strong>Caixa rápido</strong>
@@ -735,11 +750,15 @@ export function renderSale() {
           <span>Total a receber</span>
           <strong id="sale-total">${money(currentTotal)}</strong>
         </div>
-        <button class="button primary wide" type="submit">${icon("cart", 18)} Finalizar venda</button>
+        <button class="button primary wide sale-submit-button" type="submit">
+          <span>${icon("cart", 18)} ${cartQuantity} item(ns)</span>
+          <strong>Finalizar venda</strong>
+          <span>${money(currentTotal)}</span>
+        </button>
       </form>
 
-      <section class="panel sale-history-panel">
-        <div class="section-head">
+      <section class="panel sale-history-panel sale-history-panel-redesign">
+        <div class="section-head sale-card-head">
           <div>
             <span class="eyebrow">Histórico</span>
             <h2>${canSeeAllSales ? "Vendas recentes" : "Minhas vendas"}</h2>
@@ -753,6 +772,14 @@ export function renderSale() {
           <article>
             <span>Total vendido</span>
             <strong>${money(filteredTotal)}</strong>
+          </article>
+          <article>
+            <span>Ticket medio</span>
+            <strong>${money(averageTicket)}</strong>
+          </article>
+          <article>
+            <span>Periodo</span>
+            <strong>${salePeriodText}</strong>
           </article>
         </div>
         <div class="segmented cash-periods">
@@ -768,6 +795,19 @@ export function renderSale() {
           ${saleHistoryCards(state, filteredSales)}
         </div>
       </section>
+      <aside class="sale-side-widgets">
+        <article class="sale-alert-widget">
+          <span class="eyebrow">Alertas importantes</span>
+          <div><strong>Estoque baixo</strong><small>Confira produtos que precisam de reposicao.</small></div>
+          <div><strong>Contas a receber</strong><small>Acompanhe vendas no fiado antes do vencimento.</small></div>
+        </article>
+        <article class="sale-tip-widget">
+          <span class="eyebrow">Dica de venda</span>
+          <strong>Registre o vendedor em cada venda.</strong>
+          <small>Assim voce acompanha desempenho, comissoes e atendimento por funcionario.</small>
+        </article>
+      </aside>
+    </div>
     </div>
   `;
 }

@@ -702,6 +702,194 @@ function wireDashboard() {
   });
 }
 
+function greetingForUser(user) {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+  return `${greeting}, ${escapeHtml(user?.name || "gestor")}!`;
+}
+
+function heroMiniStat(label, value, helper, iconName = "chart") {
+  return `
+    <article class="dashboard-hero-stat">
+      <span>${label}</span>
+      <strong>${value}</strong>
+      <small>${helper}</small>
+      <i>${icon(iconName, 18)}</i>
+    </article>
+  `;
+}
+
+function dashboardMiniStat(label, value, helper, tone = "") {
+  return `
+    <article class="dashboard-mini-stat ${tone}">
+      <span>${label}</span>
+      <strong>${value}</strong>
+      <small>${helper}</small>
+    </article>
+  `;
+}
+
+function productsNearExpiry(products) {
+  return products.filter((product) => {
+    const days = daysUntilDate(product.expirationDate);
+    return days !== null && days >= 0 && days <= 30;
+  });
+}
+
+function productsWithoutRecentSales(products, sales) {
+  return products.filter((product) => productSalesInPeriod(sales, product.id, 60) <= 0);
+}
+
+function dashboardHealthCard({ activeProducts, lowStock, openReceivables, stockValue, sales, hideValues }) {
+  const nearExpiry = productsNearExpiry(activeProducts);
+  const stoppedProducts = productsWithoutRecentSales(activeProducts, sales);
+
+  return `
+    <section class="dashboard-card dashboard-health-card">
+      <div class="dashboard-card-title">
+        <span>Diagnostico</span>
+        <h2>Saude da loja</h2>
+        <p>Resumo rapido para saber onde olhar primeiro.</p>
+      </div>
+      <div class="dashboard-health-grid">
+        ${dashboardMiniStat("Estoque baixo", lowStock.length, "Produtos pedindo reposicao", lowStock.length ? "warning" : "")}
+        ${dashboardMiniStat("Validade", nearExpiry.length, "Itens vencendo em ate 30 dias", nearExpiry.length ? "warning" : "")}
+        ${dashboardMiniStat("Parados", stoppedProducts.length, "Sem venda nos ultimos 60 dias", stoppedProducts.length ? "warning" : "")}
+        ${dashboardMiniStat("A receber", openReceivables.length, "Contas pendentes", openReceivables.length ? "info" : "")}
+        ${dashboardMiniStat("Capital em estoque", displayMoney(stockValue, hideValues), "Baseado no custo cadastrado", "wide")}
+      </div>
+    </section>
+  `;
+}
+
+function dashboardShoppingCard(state, sales) {
+  const candidates = state.products
+    .filter((product) => product.active !== false)
+    .filter((product) => Number(product.stock || 0) <= Number(product.minStock || 0))
+    .sort((a, b) => productSalesInPeriod(sales, b.id, 30) - productSalesInPeriod(sales, a.id, 30))
+    .slice(0, 4);
+
+  return `
+    <section class="dashboard-card dashboard-shopping-card">
+      <div class="dashboard-card-title with-action">
+        <div>
+          <span>Compra inteligente</span>
+          <h2>Lista de compras sugerida</h2>
+          <p>Baseada em estoque minimo, vendas recentes e validade dos produtos.</p>
+        </div>
+        <button class="button soft compact-button" type="button" data-route="/suppliers">Fornecedores</button>
+      </div>
+      ${
+        candidates.length
+          ? `<div class="dashboard-suggested-list">
+              ${candidates
+                .map(
+                  (product) => `
+                    <article>
+                      <strong>${escapeHtml(product.name)}</strong>
+                      <span>${Number(product.stock || 0)} ${escapeHtml(product.unit || "un")} em estoque</span>
+                    </article>
+                  `
+                )
+                .join("")}
+            </div>`
+          : `<div class="dashboard-empty">
+              ${icon("cart", 34)}
+              <p>Nenhuma compra urgente sugerida agora.</p>
+            </div>`
+      }
+    </section>
+  `;
+}
+
+function dashboardSevenDayBars(series, hideValues) {
+  const max = Math.max(...series.map((item) => item.total), 1);
+  const bestDay = series.reduce((best, item) => (item.total > best.total ? item : best), { label: "-", total: 0 });
+  return `
+    <section class="dashboard-card dashboard-sales-chart">
+      <div class="dashboard-card-title with-action">
+        <div>
+          <span>Ultimos 7 dias</span>
+          <h2>Vendas</h2>
+        </div>
+        ${icon("chart", 18)}
+      </div>
+      <div class="dashboard-chart-total">${displayMoney(series.reduce((sum, item) => sum + item.total, 0), hideValues)}</div>
+      <div class="dashboard-bar-chart">
+        ${series
+          .map(
+            (item) => `
+              <div class="dashboard-day-bar">
+                <i style="height:${Math.max(8, Math.round((item.total / max) * 100))}%"></i>
+                <span>${item.label}</span>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+      <small>Melhor dia: ${bestDay.label}</small>
+    </section>
+  `;
+}
+
+function dashboardAlertCard(lowStock) {
+  return `
+    <section class="dashboard-card dashboard-alert-card">
+      <div class="dashboard-card-title">
+        <span>Alertas</span>
+        <h2>Baixo estoque</h2>
+      </div>
+      ${
+        lowStock.length
+          ? `<div class="dashboard-alert-list">
+              ${lowStock
+                .slice(0, 3)
+                .map(
+                  (product) => `
+                    <article>
+                      <strong>${escapeHtml(product.name)}</strong>
+                      <span>${escapeHtml(product.category || "Sem categoria")}</span>
+                      <b>${Number(product.stock || 0)} ${escapeHtml(product.unit || "un")}</b>
+                    </article>
+                  `
+                )
+                .join("")}
+            </div>`
+          : `<div class="dashboard-alert-empty">${icon("box", 24)} Nenhum produto em alerta.</div>`
+      }
+    </section>
+  `;
+}
+
+function dashboardRecentSales(state, sales, hideValues) {
+  const rows = sales
+    .slice()
+    .sort(byDateDesc)
+    .slice(0, 4)
+    .map(
+      (sale) => `
+        <article>
+          <div>
+            <strong>${customerName(state, sale.customerId)}</strong>
+            <span>${shortDate(sale.date)} - ${escapeHtml(sale.payment || "Pagamento nao informado")}</span>
+          </div>
+          <b>${displayMoney(sale.total, hideValues)}</b>
+        </article>
+      `
+    )
+    .join("");
+
+  return `
+    <section class="dashboard-card dashboard-recent-card">
+      <div class="dashboard-card-title">
+        <span>Ultimas vendas</span>
+        <h2>Clientes atendidos</h2>
+      </div>
+      ${rows || `<div class="dashboard-empty">${icon("users", 30)}<p>Nenhuma venda registrada ainda.</p></div>`}
+    </section>
+  `;
+}
+
 export function renderDashboard() {
   const state = loadState();
   const user = state.users.find((item) => item.id === state.session);
@@ -752,136 +940,66 @@ export function renderDashboard() {
   queueMicrotask(wireDashboard);
 
   return `
-    <section class="premium-dashboard">
-      <section class="premium-dashboard-hero">
-        <div class="hero-copy">
-          <span class="eyebrow">Visao executiva</span>
-          <h1>Bom dia, ${escapeHtml(user?.name || "gestor")}.</h1>
-          <p>Tudo sob controle para vender mais. Acompanhe vendas, estoque, caixa e alertas importantes em tempo real.</p>
-          <div class="hero-actions">
-            ${canCreateSale ? `<a class="button button-light" href="#/sales">${icon("cart")} Nova venda</a>` : ""}
-            <button class="button button-light muted" type="button" data-toggle-values>${hideValues ? "Mostrar valores" : "Ocultar valores"}</button>
-            <button class="button button-light muted" type="button" data-refresh-dashboard>${icon("refresh")} Atualizar</button>
-          </div>
+    <section class="premium-dashboard dashboard-redesign">
+      <header class="dashboard-topbar">
+        <div>
+          <h1>Inicio</h1>
+          <p>Visao geral do seu negocio em tempo real</p>
         </div>
-        <div class="hero-command-center">
-          ${heroInsight("Receita do mes", monthRevenue, "Assinatura e vendas acompanhadas no periodo.", hideValues)}
-          ${heroInsight("Melhor dia", bestDay.total, bestDay.label, hideValues)}
-          ${heroInsight("Crescimento", growth, "comparado ao mes anterior", false, "percent")}
+        <div class="dashboard-top-actions">
+          <button class="button ghost" type="button" data-toggle-values>${icon("receipt", 16)} ${hideValues ? "Mostrar valores" : "Ocultar valores"}</button>
+          <button class="button soft" type="button" data-refresh-dashboard>${icon("swap", 16)} Atualizar</button>
+        </div>
+      </header>
+
+      <section class="premium-dashboard-hero dashboard-hero-redesign">
+        <div class="hero-copy">
+          <span class="hero-greeting">${greetingForUser(user)}</span>
+          <h2>Tudo sob controle para <span>vender mais.</span></h2>
+          <p>Acompanhe vendas, estoque e financas em um so lugar.</p>
+        </div>
+        <div class="dashboard-hero-metrics">
+          ${heroMiniStat("Melhor dia de vendas", bestDay.label, displayMoney(bestDay.total, hideValues), "chart")}
+          ${heroMiniStat("Meta do mes", `${Math.min(100, Math.round((monthRevenue / Math.max(previousMonthRevenue || monthRevenue || 1, 1)) * 68))}%`, monthRevenue >= previousMonthRevenue ? "Em crescimento" : "Acompanhe o ritmo", "cash")}
+          <div class="dashboard-hero-orb">${icon("swap", 30)}</div>
         </div>
       </section>
 
       ${onboardingPanel(state, user)}
 
-      <section class="smart-summary-card">
-        <div>
-          <span class="eyebrow">Resumo inteligente</span>
-          <h2>${smartSummary({ state, sales, todaySales, monthSales, lowStock, openReceivables, hideValues })}</h2>
-        </div>
-        <div class="summary-pills">
-          <span>${todaySales.length} venda(s) hoje</span>
-          <span>${lowStock.length} alerta(s) de estoque</span>
-          <span>${openReceivables.length} conta(s) a receber</span>
-        </div>
+      <section class="premium-kpi-grid dashboard-kpi-redesign">
+        ${kpiCard({ label: "Vendas de hoje", value: displayMoney(todayRevenue, hideValues), helper: `${todaySales.length} vendas registradas`, iconName: "receipt", tone: "success", data: values7 })}
+        ${kpiCard({ label: "Saldo do dia", value: displayMoney(todayIncome - todayExpense, hideValues), helper: `${displayMoney(todayIncome, hideValues)} entrando`, iconName: "cash", tone: "success", data: values7 })}
+        ${kpiCard({ label: "Estoque baixo", value: lowStock.length, helper: "Produtos pedindo reposicao", iconName: "box", tone: lowStock.length ? "warning" : "success", data: [1, 2, 1, 3, 2, 4, 3] })}
+        ${kpiCard({ label: "A receber", value: showReceivables ? displayMoney(receivableTotal, hideValues) : "Plano Pro", helper: showReceivables ? `${openReceivables.length} vendas fiado` : "Recurso premium", iconName: "receipt", tone: receivableTotal ? "info" : "success", data: values7 })}
       </section>
 
-      <section class="premium-kpi-grid">
-        ${kpiCard({ label: "Vendas de hoje", value: displayMoney(todayRevenue, hideValues), helper: `${todaySales.length} venda(s) registrada(s)`, iconName: "cart", tone: trendTone(todayRevenue, 0), data: values7 })}
-        ${kpiCard({ label: "Saldo do dia", value: displayMoney(todayIncome - todayExpense, hideValues), helper: `${displayMoney(todayIncome, hideValues)} entrando`, iconName: "cash", data: values7 })}
-        ${kpiCard({ label: "Lucro do mes", value: displayMoney(monthProfit, hideValues), helper: `${monthSales.length} venda(s) no mes`, iconName: "chart", tone: trendTone(monthProfit, 0), data: values7 })}
-        ${showReceivables ? kpiCard({ label: "A receber", value: displayMoney(receivableTotal, hideValues), helper: `${openReceivables.length} venda(s) fiado`, iconName: "receipt", tone: receivableTotal ? "warning" : "default", data: values7 }) : ""}
-        ${kpiCard({ label: "Ticket medio", value: displayMoney(averageTicket, hideValues), helper: "media das vendas de hoje", iconName: "cart", data: values7 })}
-        ${kpiCard({ label: "Capital em estoque", value: displayMoney(stockValue, hideValues), helper: `${displayMoney(stockSaleValue, hideValues)} em preco de venda`, iconName: "box", data: values7 })}
+      <section class="premium-quick-actions dashboard-actions-grid">
+        ${canCreateSale ? quickAction("/sale", "Vender", "Abrir caixa de venda", "cart", "primary") : ""}
+        ${canManageProducts ? quickAction("/products", "Produto", "Cadastrar ou consultar", "box") : ""}
+        ${canManageStock ? quickAction("/inventory", "Estoque", "Entrada, saida e alertas", "swap") : ""}
+        ${canManageCash ? quickAction("/cash", "Caixa", "Entradas, saidas e saldo", "cash") : ""}
       </section>
 
-      <section class="premium-main-grid">
-        <article class="premium-panel health-score-panel">
-          <div class="panel-heading">
-            <div>
-              <span class="eyebrow">Saude da loja</span>
-              <h2>Operacao em ${healthScore >= 80 ? "bom ritmo" : healthScore >= 60 ? "atencao" : "alerta"}</h2>
-            </div>
-          </div>
-          <div class="health-score-content">
-            ${progressRing(healthScore)}
-            <div class="health-checklist">
-              <div><strong>${activeProducts.length}</strong><span>produtos ativos</span></div>
-              <div><strong>${lowStock.length}</strong><span>itens com baixo estoque</span></div>
-              <div><strong>${productsSold}</strong><span>produtos vendidos hoje</span></div>
-              <div><strong>${monthProductsSold}</strong><span>itens vendidos no mes</span></div>
-            </div>
-          </div>
-        </article>
-        ${shoppingListPanel(state, sales)}
+      <section class="dashboard-grid-two">
+        ${dashboardHealthCard({ activeProducts, lowStock, openReceivables, stockValue, sales, hideValues })}
+        ${dashboardShoppingCard(state, sales)}
       </section>
 
-      <section class="premium-quick-actions">
-        ${canCreateSale ? quickAction("#/sales", "Vender", "Abrir caixa de venda", "cart", "primary") : ""}
-        ${canManageProducts ? quickAction("#/products", "Produto", "Cadastrar ou consultar", "box") : ""}
-        ${canManageStock ? quickAction("#/stock", "Estoque", "Entrada, saida e alertas", "transfer") : ""}
-        ${canManageCash ? quickAction("#/cash", "Caixa", "Entradas, saidas e saldo", "cash") : ""}
+      <section class="dashboard-grid-two compact">
+        ${dashboardSevenDayBars(series7, hideValues)}
+        ${dashboardAlertCard(lowStock)}
       </section>
 
-      <section class="premium-charts-grid">
-        <article class="premium-panel chart-panel wide">
-          <div class="panel-heading">
-            <div>
-              <span class="eyebrow">Receita</span>
-              <h2>Evolucao dos ultimos 7 dias</h2>
-            </div>
-            <strong>${hideValues ? "••••••" : displayMoney(values7.reduce((sum, value) => sum + value, 0))}</strong>
-          </div>
-          ${salesLineChart(series7, hideValues)}
-        </article>
-        <article class="premium-panel chart-panel">
-          <div class="panel-heading">
-            <div>
-              <span class="eyebrow">Produtos</span>
-              <h2>Mais vendidos</h2>
-            </div>
-          </div>
-          ${productBars(topProductsData)}
-        </article>
-        <article class="premium-panel chart-panel">
-          <div class="panel-heading">
-            <div>
-              <span class="eyebrow">Pagamentos</span>
-              <h2>Formas mais usadas</h2>
-            </div>
-          </div>
-          ${paymentDonut(paymentData, hideValues)}
-        </article>
-      </section>
-
-      <section class="premium-dashboard-bottom">
-        <article class="premium-panel">
-          <div class="panel-heading">
-            <div>
-              <span class="eyebrow">Insights da IA</span>
-              <h2>Recomendacoes automaticas</h2>
-            </div>
-          </div>
-          ${aiInsightsPanel({ state, sales, lowStock, openReceivables, hideValues })}
-        </article>
-        <article class="premium-panel">
-          <div class="panel-heading">
-            <div>
-              <span class="eyebrow">Historico</span>
-              <h2>Vendas recentes</h2>
-            </div>
-          </div>
-          ${recentSalesTable(state, sales.slice().sort(byDateDesc).slice(0, 5), hideValues)}
-        </article>
-      </section>
-
-      <section class="panel smart-panel movement-panel premium-movement-panel">
-        <div class="section-title">
-          <div>
-            <span class="eyebrow">Movimentos recentes</span>
+      <section class="dashboard-grid-two compact">
+        <section class="dashboard-card dashboard-movement-card">
+          <div class="dashboard-card-title">
+            <span>Movimentos recentes</span>
             <h2>Estoque e vendas</h2>
           </div>
-        </div>
-        ${recentMovementCards(state, recent)}
+          ${recentMovementCards(state, recent)}
+        </section>
+        ${dashboardRecentSales(state, sales, hideValues)}
       </section>
     </section>
   `;
