@@ -2294,6 +2294,62 @@ tr:last-child td {
   gap: 1.25rem;
 }
 
+.sale-premium-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0.15rem 0;
+}
+
+.sale-premium-top h1 {
+  margin: 0.15rem 0 0.25rem;
+  color: var(--text);
+  font-size: clamp(1.55rem, 2vw, 2.15rem);
+  letter-spacing: 0;
+}
+
+.sale-premium-top p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.sale-premium-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.sale-shortcut-pill,
+.sale-live-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 900;
+  box-shadow: 0 12px 28px rgba(8, 40, 24, 0.06);
+}
+
+.sale-shortcut-pill {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.sale-live-pill {
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), #0a763d);
+  border-color: transparent;
+}
+
 .sale-layout-redesign {
   grid-template-columns: minmax(360px, 0.86fr) minmax(520px, 1.24fr);
   gap: 1.25rem;
@@ -2335,6 +2391,23 @@ tr:last-child td {
   box-shadow: 0 16px 34px rgba(16, 105, 58, 0.22);
 }
 
+.sale-command-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0.9rem;
+}
+
+.sale-command-row .sale-search-strip {
+  margin: 0;
+}
+
+.sale-command-row .sale-scan-action {
+  min-height: 3.2rem;
+  white-space: nowrap;
+}
+
 .sale-search-strip {
   display: flex;
   align-items: center;
@@ -2374,6 +2447,10 @@ tr:last-child td {
   padding: 1rem;
   background: linear-gradient(135deg, rgba(223, 246, 234, 0.95), rgba(228, 240, 255, 0.82));
   border-radius: 1rem;
+}
+
+.sale-panel-redesign .sale-helper-strip strong {
+  font-size: 1.05rem;
 }
 
 .sale-panel-redesign .sale-product-grid {
@@ -2433,11 +2510,31 @@ tr:last-child td {
 }
 
 .sale-panel-redesign .sale-cart-row {
+  position: relative;
   padding: 0.95rem 1rem;
   background: #fff;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
+}
+
+.sale-panel-redesign .sale-cart-row > div:first-child {
+  min-height: 2.6rem;
+  padding-left: 3.2rem;
+}
+
+.sale-panel-redesign .sale-cart-row > div:first-child::before {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  top: 0.95rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55), transparent 48%),
+    linear-gradient(135deg, #f6e7c6, #d7a35e);
+  box-shadow: inset 0 0 0 1px rgba(91, 56, 13, 0.08), 0 10px 20px rgba(60, 34, 7, 0.08);
 }
 
 .sale-panel-redesign .sale-cart-row:last-child {
@@ -2513,6 +2610,8 @@ tr:last-child td {
 }
 
 .sale-history-panel-redesign .sale-history-summary article {
+  position: relative;
+  overflow: hidden;
   min-height: 6.4rem;
   padding: 0.95rem;
   background:
@@ -2520,6 +2619,25 @@ tr:last-child td {
     var(--surface);
   border-radius: 1rem;
   box-shadow: 0 14px 30px rgba(12, 47, 30, 0.06);
+}
+
+.sale-history-panel-redesign .sale-history-summary article::after {
+  content: "";
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.55rem;
+  width: 5.75rem;
+  height: 1.9rem;
+  opacity: 0.58;
+  background:
+    linear-gradient(150deg, transparent 0 26%, rgba(40, 199, 111, 0.55) 27% 32%, transparent 33% 48%, rgba(40, 199, 111, 0.42) 49% 55%, transparent 56%),
+    linear-gradient(180deg, transparent 68%, rgba(20, 136, 77, 0.14) 69%);
+}
+
+.sale-history-panel-redesign .sale-history-summary article:nth-child(3)::after {
+  background:
+    linear-gradient(150deg, transparent 0 26%, rgba(56, 132, 255, 0.52) 27% 32%, transparent 33% 48%, rgba(56, 132, 255, 0.38) 49% 55%, transparent 56%),
+    linear-gradient(180deg, transparent 68%, rgba(56, 132, 255, 0.12) 69%);
 }
 
 .sale-history-panel-redesign .sale-history-summary strong {
@@ -2556,6 +2674,10 @@ tr:last-child td {
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
+}
+
+.sale-history-panel-redesign .sale-history-card:hover {
+  background: linear-gradient(90deg, rgba(234, 249, 241, 0.7), #fff 38%);
 }
 
 .sale-history-panel-redesign .sale-history-card:last-child {
@@ -2651,6 +2773,19 @@ tr:last-child td {
 }
 
 @media (max-width: 720px) {
+  .sale-premium-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .sale-premium-actions {
+    justify-content: flex-start;
+  }
+
+  .sale-command-row {
+    grid-template-columns: 1fr;
+  }
+
   .sale-panel-redesign,
   .sale-history-panel-redesign,
   .sale-side-widgets > article {

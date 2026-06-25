@@ -624,18 +624,31 @@ export function renderSale() {
 
   return `
     <div class="sale-page-redesign">
+    <div class="sale-premium-top">
+      <div>
+        <span class="eyebrow">Vendas</span>
+        <h1>Vender</h1>
+        <p>Registre vendas rapidamente e acompanhe seu caixa em tempo real.</p>
+      </div>
+      <div class="sale-premium-actions">
+        <span class="sale-shortcut-pill">F2</span>
+        <span class="sale-live-pill">${icon("cart", 16)} Caixa rapido</span>
+      </div>
+    </div>
     <div class="sale-layout sale-layout-redesign">
       <form id="sale-form" class="panel form-panel sale-panel sale-panel-redesign">
         <div class="section-head sale-card-head">
           <div>
             <span class="eyebrow">Venda rápida</span>
-            <h2>Nova venda</h2>
+            <h2>Carrinho e pagamento</h2>
+          </div>
+        </div>
+        <div class="sale-command-row">
+          <div class="sale-search-strip">
+            <span>${icon("search", 17)} Busque por produto, codigo ou leia o codigo de barras</span>
+            <kbd>F2</kbd>
           </div>
           <button class="button soft sale-scan-action" type="button" data-scan-sale>${icon("scan", 18)} Escanear produto</button>
-        </div>
-        <div class="sale-search-strip">
-          <span>${icon("search", 17)} Busque por produto, codigo ou leia o codigo de barras</span>
-          <kbd>F2</kbd>
         </div>
         <div class="sale-helper-strip">
           <strong>Caixa rápido</strong>
