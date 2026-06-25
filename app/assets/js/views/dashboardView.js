@@ -1,4 +1,4 @@
-import { loadState } from "../store.js";
+﻿import { loadState } from "../store.js";
 import { icon } from "../icons.js";
 import { syncStockMovementsFromSupabase } from "../inventoryApi.js";
 import { syncProductsFromSupabase } from "../productsApi.js";
@@ -7,12 +7,12 @@ import { byDateDesc, customerName, daysUntilDate, displayMoney, escapeHtml, hasP
 import { updateState } from "../store.js";
 
 const dashboardMessages = [
-  "Bíblica: Entregue seus planos ao Senhor e avance com sabedoria hoje.",
+  "BÃ­blica: Entregue seus planos ao Senhor e avance com sabedoria hoje.",
   "Motivacional: Pequenas vendas bem registradas constroem uma empresa forte.",
-  "Financeira: Lucro bom nasce de estoque certo, caixa claro e decisão rápida.",
-  "Bíblica: Seja fiel no pouco, cuide bem do que está em suas mãos.",
-  "Motivacional: O movimento de hoje vira o crescimento de amanhã.",
-  "Financeira: Dinheiro parado em estoque errado também custa caro.",
+  "Financeira: Lucro bom nasce de estoque certo, caixa claro e decisÃ£o rÃ¡pida.",
+  "BÃ­blica: Seja fiel no pouco, cuide bem do que estÃ¡ em suas mÃ£os.",
+  "Motivacional: O movimento de hoje vira o crescimento de amanhÃ£.",
+  "Financeira: Dinheiro parado em estoque errado tambÃ©m custa caro.",
 ];
 
 let dashboardMessageIndex = 0;
@@ -62,10 +62,10 @@ function onboardingPanel(state, user) {
   const teamDone = state.users.some((member) => member.companyId === state.settings.companyId && member.role !== "owner" && member.active !== false);
   const saleDone = state.sales.some(validSale);
   const steps = [
-    { title: "Dados da empresa", helper: "Confirme nome, responsável e preferências.", route: "/settings", action: "Ajustar", done: companyDone },
-    { title: "Primeiro produto", helper: "Cadastre produtos com preço, estoque mínimo e código.", route: "/products", action: "Cadastrar", done: productDone },
-    { title: "Entrada de estoque", helper: "Informe a quantidade inicial para vender com segurança.", route: "/inventory", action: "Entrada", done: stockDone },
-    { title: "Equipe", helper: "Cadastre gerente, caixa ou vendedor com permissão correta.", route: "/settings", action: "Adicionar", done: teamDone },
+    { title: "Dados da empresa", helper: "Confirme nome, responsÃ¡vel e preferÃªncias.", route: "/settings", action: "Ajustar", done: companyDone },
+    { title: "Primeiro produto", helper: "Cadastre produtos com preÃ§o, estoque mÃ­nimo e cÃ³digo.", route: "/products", action: "Cadastrar", done: productDone },
+    { title: "Entrada de estoque", helper: "Informe a quantidade inicial para vender com seguranÃ§a.", route: "/inventory", action: "Entrada", done: stockDone },
+    { title: "Equipe", helper: "Cadastre gerente, caixa ou vendedor com permissÃ£o correta.", route: "/settings", action: "Adicionar", done: teamDone },
     { title: "Venda teste", helper: "Registre uma venda simples e confira caixa e estoque.", route: "/sale", action: "Vender", done: saleDone },
   ];
   const completed = steps.filter((step) => step.done).length;
@@ -77,7 +77,7 @@ function onboardingPanel(state, user) {
         <div>
           <span class="eyebrow">Primeiros passos</span>
           <h2>Deixe sua loja pronta para vender</h2>
-          <p>${completed} de ${steps.length} passos concluídos. Siga essa ordem para configurar sem complicação.</p>
+          <p>${completed} de ${steps.length} passos concluÃ­dos. Siga essa ordem para configurar sem complicaÃ§Ã£o.</p>
         </div>
         <button class="button ghost" type="button" data-dismiss-onboarding>Ocultar guia</button>
       </div>
@@ -114,7 +114,7 @@ function salesChart(sales, hideValues) {
     <div class="chart-card modern-chart-card">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Últimos 7 dias</span>
+          <span class="eyebrow">Ãšltimos 7 dias</span>
           <h2>Vendas</h2>
         </div>
         ${icon("chart")}
@@ -157,7 +157,7 @@ function recentMovementCards(state, recent) {
     )
     .join("");
 
-  return cards || '<div class="empty-state compact-empty">Nenhuma movimentação registrada ainda.</div>';
+  return cards || '<div class="empty-state compact-empty">Nenhuma movimentaÃ§Ã£o registrada ainda.</div>';
 }
 
 function saleItemQty(item) {
@@ -299,6 +299,347 @@ function storeHealthPanel(state, sales, lowStock, openReceivables, hideValues) {
   `;
 }
 
+function saleTotal(sale) {
+  return Number(sale?.total || 0);
+}
+
+function saleCost(state, sale) {
+  return (sale.items || []).reduce((sum, item) => {
+    const product = state.products.find((entry) => entry.id === item.productId);
+    return sum + Number(product?.cost || item.cost || 0) * saleItemQty(item);
+  }, 0);
+}
+
+function monthKey(date) {
+  const value = new Date(date);
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function currentMonthKey() {
+  return monthKey(new Date());
+}
+
+function previousMonthKey() {
+  const value = new Date();
+  value.setMonth(value.getMonth() - 1);
+  return monthKey(value);
+}
+
+function percentChange(current, previous) {
+  if (!previous && current > 0) return "+100%";
+  if (!previous) return "0%";
+  const change = ((current - previous) / previous) * 100;
+  return `${change > 0 ? "+" : ""}${Math.round(change)}%`;
+}
+
+function trendTone(current, previous) {
+  if (current > previous) return "positive";
+  if (current < previous) return "negative";
+  return "neutral";
+}
+
+function daysSeries(sales, days = 7) {
+  return Array.from({ length: days }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (days - 1 - index));
+    const key = localDateKey(date);
+    const total = sales.filter((sale) => localDateKey(sale.date) === key).reduce((sum, sale) => sum + saleTotal(sale), 0);
+    return { key, label: key.slice(5).replace("-", "/"), total };
+  });
+}
+
+function sparkline(values) {
+  const max = Math.max(...values, 1);
+  const points = values
+    .map((value, index) => {
+      const x = values.length <= 1 ? 0 : (index / (values.length - 1)) * 100;
+      const y = 34 - (Number(value || 0) / max) * 28;
+      return `${x},${y}`;
+    })
+    .join(" ");
+
+  return `
+    <svg class="kpi-sparkline" viewBox="0 0 100 38" role="img" aria-label="TendÃªncia">
+      <polyline points="${points}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+    </svg>
+  `;
+}
+
+function kpiCard({ label, value, helper, iconName = "chart", tone = "default", data = [] }) {
+  return `
+    <article class="premium-kpi ${tone}">
+      <div class="premium-kpi-icon">${icon(iconName, 21)}</div>
+      <div class="premium-kpi-body">
+        <span>${label}</span>
+        <strong>${value}</strong>
+        <small>${helper}</small>
+      </div>
+      ${sparkline(data.length ? data : [0, 1, 1, 2, 2, 3, 4])}
+    </article>
+  `;
+}
+
+function heroInsight(label, value, helper, tone = "") {
+  return `
+    <article class="hero-insight ${tone}">
+      <span>${label}</span>
+      <strong>${value}</strong>
+      <small>${helper}</small>
+    </article>
+  `;
+}
+
+function progressRing(score) {
+  const safeScore = Math.max(0, Math.min(100, Math.round(score)));
+  return `
+    <div class="health-score-ring" style="--score:${safeScore}">
+      <strong>${safeScore}</strong>
+      <span>/100</span>
+    </div>
+  `;
+}
+
+function smartSummary({ state, sales, todaySales, monthSales, lowStock, openReceivables, hideValues }) {
+  const activeProducts = state.products.filter((product) => product.active !== false);
+  const monthTotal = monthSales.reduce((sum, sale) => sum + saleTotal(sale), 0);
+  const todayTotal = todaySales.reduce((sum, sale) => sum + saleTotal(sale), 0);
+  const nearExpiry = activeProducts.filter((product) => {
+    const days = daysUntilDate(product.expirationDate);
+    return days !== null && days >= 0 && days <= 30;
+  });
+  const bestProduct = topProducts(state, sales, 1)[0];
+  const messages = [];
+
+  if (todaySales.length) messages.push(`Hoje sua loja registrou ${todaySales.length} venda(s), somando ${displayMoney(todayTotal, hideValues)}.`);
+  if (monthSales.length) messages.push(`No mÃªs, o faturamento acumulado estÃ¡ em ${displayMoney(monthTotal, hideValues)}.`);
+  if (bestProduct) messages.push(`${escapeHtml(bestProduct.name)} Ã© o produto com maior giro no perÃ­odo analisado.`);
+  if (lowStock.length) messages.push(`${lowStock.length} produto(s) estÃ£o abaixo do estoque mÃ­nimo e pedem reposiÃ§Ã£o.`);
+  if (nearExpiry.length) messages.push(`${nearExpiry.length} produto(s) estÃ£o prÃ³ximos do vencimento e merecem atenÃ§Ã£o.`);
+  if (openReceivables.length) messages.push(`HÃ¡ ${openReceivables.length} conta(s) a receber em aberto.`);
+
+  if (!messages.length) {
+    messages.push("Seu painel estÃ¡ pronto. Cadastre produtos, registre vendas e acompanhe os indicadores aqui em tempo real.");
+  }
+
+  return `
+    <section class="premium-panel smart-summary-card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Resumo inteligente</span>
+          <h2>O que merece sua atenÃ§Ã£o agora</h2>
+        </div>
+        <span class="ai-pill">AnÃ¡lise local</span>
+      </div>
+      <div class="smart-summary-list">
+        ${messages.slice(0, 5).map((message) => `<p>${message}</p>`).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function topProducts(state, sales, limit = 5) {
+  const totals = new Map();
+  sales.forEach((sale) => {
+    (sale.items || []).forEach((item) => {
+      const current = totals.get(item.productId) || { qty: 0, total: 0 };
+      current.qty += saleItemQty(item);
+      current.total += Number(item.total || item.price || 0) * Math.max(1, saleItemQty(item));
+      totals.set(item.productId, current);
+    });
+  });
+
+  return [...totals.entries()]
+    .map(([productId, data]) => ({
+      id: productId,
+      name: productName(state, productId),
+      qty: data.qty,
+      total: data.total,
+    }))
+    .sort((a, b) => b.qty - a.qty || b.total - a.total)
+    .slice(0, limit);
+}
+
+function paymentBreakdown(sales) {
+  const totals = new Map();
+  sales.forEach((sale) => {
+    const payment = sale.payment || "NÃ£o informado";
+    totals.set(payment, (totals.get(payment) || 0) + saleTotal(sale));
+  });
+  return [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+}
+
+function salesLineChart(series, hideValues) {
+  const max = Math.max(...series.map((item) => item.total), 1);
+  const points = series
+    .map((item, index) => {
+      const x = series.length <= 1 ? 0 : (index / (series.length - 1)) * 100;
+      const y = 86 - (item.total / max) * 70;
+      return `${x},${y}`;
+    })
+    .join(" ");
+  const area = `0,92 ${points} 100,92`;
+
+  return `
+    <section class="premium-panel chart-panel chart-panel-wide">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Receita</span>
+          <h2>EvoluÃ§Ã£o dos Ãºltimos 7 dias</h2>
+        </div>
+        ${icon("chart")}
+      </div>
+      <svg class="premium-line-chart" viewBox="0 0 100 96" preserveAspectRatio="none" role="img" aria-label="Receita dos Ãºltimos 7 dias">
+        <polygon points="${area}" fill="rgba(26, 107, 58, 0.12)"></polygon>
+        <polyline points="${points}" fill="none" stroke="#1a6b3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>
+      <div class="chart-days">
+        ${series.map((item) => `<span><b>${item.label}</b><small>${displayMoney(item.total, hideValues)}</small></span>`).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function productBars(products) {
+  const max = Math.max(...products.map((item) => item.qty), 1);
+  return `
+    <section class="premium-panel chart-panel">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Produtos</span>
+          <h2>Mais vendidos</h2>
+        </div>
+      </div>
+      <div class="ranking-bars">
+        ${
+          products.length
+            ? products
+                .map(
+                  (item) => `
+                    <div class="ranking-bar">
+                      <span>${escapeHtml(item.name)}</span>
+                      <strong>${item.qty}</strong>
+                      <i style="width:${Math.max(8, (item.qty / max) * 100)}%"></i>
+                    </div>
+                  `
+                )
+                .join("")
+            : '<p class="empty-state compact-empty">Sem vendas para montar ranking ainda.</p>'
+        }
+      </div>
+    </section>
+  `;
+}
+
+function paymentDonut(payments, hideValues) {
+  const total = payments.reduce((sum, [, value]) => sum + value, 0);
+  const labels = payments
+    .map(([name, value]) => `<li><span>${escapeHtml(name)}</span><b>${displayMoney(value, hideValues)}</b></li>`)
+    .join("");
+
+  return `
+    <section class="premium-panel chart-panel">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Pagamentos</span>
+          <h2>Formas usadas</h2>
+        </div>
+      </div>
+      <div class="donut-wrap">
+        <div class="donut-chart">
+          <strong>${payments.length || 0}</strong>
+          <small>formas</small>
+        </div>
+        <ul>${labels || '<li><span>Nenhuma venda</span><b>R$ 0,00</b></li>'}</ul>
+      </div>
+    </section>
+  `;
+}
+
+function aiInsightsPanel({ state, sales, lowStock, openReceivables, hideValues }) {
+  const activeProducts = state.products.filter((product) => product.active !== false);
+  const noSales = activeProducts.filter((product) => productSalesInPeriod(sales, product.id, 60) <= 0).slice(0, 3);
+  const receivableTotal = openReceivables.reduce((sum, item) => sum + Number(item.amount), 0);
+  const insights = [
+    lowStock.length
+      ? { title: "ReposiÃ§Ã£o recomendada", text: `${lowStock.length} produto(s) estÃ£o abaixo do mÃ­nimo. Priorize os itens de maior giro.`, tone: "warning" }
+      : { title: "Estoque controlado", text: "Nenhum produto ativo estÃ¡ abaixo do mÃ­nimo neste momento.", tone: "success" },
+    noSales.length
+      ? { title: "Produtos parados", text: `${noSales.map((product) => product.name).join(", ")} nÃ£o tiveram vendas recentes.`, tone: "warning" }
+      : { title: "Giro saudÃ¡vel", text: "NÃ£o hÃ¡ produtos parados suficientes para gerar alerta agora.", tone: "success" },
+    receivableTotal
+      ? { title: "A receber", text: `${displayMoney(receivableTotal, hideValues)} em aberto. Bom momento para fazer cobranÃ§a amigÃ¡vel.`, tone: "info" }
+      : { title: "Fiado em ordem", text: "NÃ£o hÃ¡ valores em aberto no perÃ­odo analisado.", tone: "success" },
+  ];
+
+  return `
+    <section class="premium-panel">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Insights da IA</span>
+          <h2>RecomendaÃ§Ãµes automÃ¡ticas</h2>
+          <small class="muted">AnÃ¡lise feita com os dados do prÃ³prio ESTOQ.</small>
+        </div>
+      </div>
+      <div class="insight-grid">
+        ${insights
+          .map(
+            (item) => `
+              <article class="insight-card ${item.tone}">
+                <strong>${item.title}</strong>
+                <p>${item.text}</p>
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function recentSalesTable(state, sales, hideValues) {
+  const rows = sales
+    .slice()
+    .sort(byDateDesc)
+    .slice(0, 6)
+    .map(
+      (sale) => `
+        <tr>
+          <td><strong>${customerName(state, sale.customerId)}</strong><small>${shortDate(sale.date)}</small></td>
+          <td>${escapeHtml(sale.payment || "-")}</td>
+          <td>${escapeHtml(sale.sellerName || sale.cashierName || "NÃ£o informado")}</td>
+          <td><b>${displayMoney(sale.total, hideValues)}</b></td>
+        </tr>
+      `
+    )
+    .join("");
+
+  return `
+    <section class="premium-panel table-panel">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">HistÃ³rico</span>
+          <h2>Ãšltimas vendas</h2>
+        </div>
+        <button class="button soft compact-button" type="button" data-route="/sale">Ver vendas</button>
+      </div>
+      <div class="premium-table-wrap">
+        <table class="premium-table">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Pagamento</th>
+              <th>ResponsÃ¡vel</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>${rows || '<tr><td colspan="4">Nenhuma venda registrada ainda.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
 function wireDashboard() {
   document.querySelector("[data-dismiss-onboarding]")?.addEventListener("click", () => {
     updateState((state) => {
@@ -311,13 +652,13 @@ function wireDashboard() {
     const state = loadState();
     const user = state.users.find((item) => item.id === state.session);
     if (!hasPermission(user, "viewFinancialValues")) {
-      toast(`${user?.role === "seller" ? "Vendedor" : "Caixa"} não tem permissão para visualizar valores financeiros.`, "danger");
+      toast(`${user?.role === "seller" ? "Vendedor" : "Caixa"} nÃ£o tem permissÃ£o para visualizar valores financeiros.`, "danger");
       return;
     }
     updateState((state) => {
       state.settings.hideValues = !state.settings.hideValues;
     });
-    toast("Visualização de valores atualizada.");
+    toast("VisualizaÃ§Ã£o de valores atualizada.");
   });
 
   const message = document.querySelector("[data-dashboard-message]");
@@ -352,7 +693,7 @@ function wireDashboard() {
 
     const error = results.find((result) => result && result.ok === false);
     if (error) {
-      toast(error.message || "Não foi possível atualizar o dashboard.", "danger");
+      toast(error.message || "NÃ£o foi possÃ­vel atualizar o dashboard.", "danger");
       return;
     }
 
@@ -385,115 +726,163 @@ export function renderDashboard() {
   const receivableTotal = openReceivables.reduce((sum, item) => sum + Number(item.amount), 0);
   const showReceivables = hasPlanFeature(state, "receivables");
   const recent = [...state.stockMovements].sort(byDateDesc).slice(0, 6);
-  const recentSales = sales.slice().sort(byDateDesc).slice(0, 3);
+  const activeProducts = state.products.filter((product) => product.active !== false);
+  const monthSales = sales.filter((sale) => monthKey(sale.date) === currentMonthKey());
+  const previousMonthSales = sales.filter((sale) => monthKey(sale.date) === previousMonthKey());
+  const monthRevenue = monthSales.reduce((sum, sale) => sum + saleTotal(sale), 0);
+  const previousMonthRevenue = previousMonthSales.reduce((sum, sale) => sum + saleTotal(sale), 0);
+  const monthProfit = monthSales.reduce((sum, sale) => sum + saleTotal(sale) - saleCost(state, sale), 0);
+  const todayRevenue = todaySales.reduce((sum, sale) => sum + saleTotal(sale), 0);
+  const stockValue = activeProducts.reduce((sum, product) => sum + Number(product.stock || 0) * Number(product.cost || 0), 0);
+  const stockSaleValue = activeProducts.reduce((sum, product) => sum + Number(product.stock || 0) * Number(product.price || 0), 0);
+  const productsSold = todaySales.flatMap((sale) => sale.items || []).reduce((sum, item) => sum + saleItemQty(item), 0);
+  const monthProductsSold = monthSales.flatMap((sale) => sale.items || []).reduce((sum, item) => sum + saleItemQty(item), 0);
+  const averageTicket = todaySales.length ? todayRevenue / todaySales.length : 0;
+  const paymentData = paymentBreakdown(monthSales.length ? monthSales : sales);
+  const topProductsData = topProducts(state, monthSales.length ? monthSales : sales, 5);
+  const series7 = daysSeries(sales, 7);
+  const values7 = series7.map((item) => item.total);
+  const bestDay = series7.reduce((best, item) => (item.total > best.total ? item : best), { label: "-", total: 0 });
+  const growth = percentChange(monthRevenue, previousMonthRevenue);
+  const healthScore = Math.max(
+    35,
+    Math.min(100, 100 - lowStock.length * 8 - openReceivables.length * 5 + Math.min(20, todaySales.length * 3) + Math.min(12, activeProducts.length))
+  );
+
   queueMicrotask(wireDashboard);
 
   return `
-    <div class="page-grid">
-      <section class="hero-band">
-        <div>
-          <span class="eyebrow">Hoje</span>
-          <h2>Controle rápido para o dia render mais.</h2>
-          <p>Veja vendas, estoque crítico e movimentações em tempo real.</p>
-          <div class="message-ticker">
-            <span data-dashboard-message>${dashboardMessages[dashboardMessageIndex]}</span>
+    <section class="premium-dashboard">
+      <section class="premium-dashboard-hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Visao executiva</span>
+          <h1>Bom dia, ${escapeHtml(user?.name || "gestor")}.</h1>
+          <p>Tudo sob controle para vender mais. Acompanhe vendas, estoque, caixa e alertas importantes em tempo real.</p>
+          <div class="hero-actions">
+            ${canCreateSale ? `<a class="button button-light" href="#/sales">${icon("cart")} Nova venda</a>` : ""}
+            <button class="button button-light muted" type="button" data-toggle-values>${hideValues ? "Mostrar valores" : "Ocultar valores"}</button>
+            <button class="button button-light muted" type="button" data-refresh-dashboard>${icon("refresh")} Atualizar</button>
           </div>
         </div>
-        <div class="hero-actions">
-          <button class="button soft" type="button" data-toggle-values>${hideValues ? "Mostrar valores" : "Ocultar valores"}</button>
-          <button class="button soft" type="button" data-refresh-dashboard>${icon("swap")} Atualizar</button>
+        <div class="hero-command-center">
+          ${heroInsight("Receita do mes", monthRevenue, "Assinatura e vendas acompanhadas no periodo.", hideValues)}
+          ${heroInsight("Melhor dia", bestDay.total, bestDay.label, hideValues)}
+          ${heroInsight("Crescimento", growth, "comparado ao mes anterior", false, "percent")}
         </div>
-    </section>
-
-      ${onboardingPanel(state, user)}
-
-      <section class="metrics-grid">
-        ${metric("Vendas de hoje", displayMoney(todaySales.reduce((sum, sale) => sum + sale.total, 0), hideValues), `${todaySales.length} vendas registradas`, "green")}
-        ${metric("Saldo do dia", displayMoney(todayIncome - todayExpense, hideValues), `${displayMoney(todayIncome, hideValues)} entrando`, "")}
-        ${metric("Estoque baixo", lowStock.length, "Produtos pedindo reposição", "amber")}
-        ${showReceivables ? metric("A receber", displayMoney(receivableTotal, hideValues), `${openReceivables.length} vendas fiado`, "") : metric("Produtos ativos", state.products.length, "Catálogo organizado", "")}
       </section>
 
-      <section class="quick-actions-grid" aria-label="Atalhos principais">
-        ${canCreateSale ? quickAction("/sale", "Vender", "Abrir caixa de venda", "cart", "primary") : quickAction("/customers", "Atender cliente", "Consultar e cadastrar clientes", "users", "primary")}
-        ${quickAction("/products", canManageProducts ? "Produto" : "Produtos", canManageProducts ? "Cadastrar ou consultar" : "Consultar catálogo", canManageProducts ? "plus" : "box")}
-        ${canManageStock ? quickAction("/inventory", "Estoque", "Entrada, saída e alertas", "swap") : quickAction("/customers", "Clientes", "Cadastro e consulta", "users")}
-        ${canManageCash ? quickAction("/cash", "Caixa", "Entradas, saídas e saldo", "cash") : canCreateSale ? quickAction("/sale", "Nova venda", "Atendimento rápido", "plus") : quickAction("/products", "Catálogo", "Consultar produtos", "box")}
+      ${onboardingPanel(state)}
+
+      <section class="smart-summary-card">
+        <div>
+          <span class="eyebrow">Resumo inteligente</span>
+          <h2>${smartSummary({ todayRevenue, todaySales, lowStock, openReceivables, monthRevenue })}</h2>
+        </div>
+        <div class="summary-pills">
+          <span>${todaySales.length} venda(s) hoje</span>
+          <span>${lowStock.length} alerta(s) de estoque</span>
+          <span>${openReceivables.length} conta(s) a receber</span>
+        </div>
       </section>
 
-      <section class="smart-dashboard-grid">
-        ${storeHealthPanel(state, sales, lowStock, openReceivables, hideValues)}
-        ${shoppingListPanel(state, sales)}
+      <section class="premium-kpi-grid">
+        ${kpiCard("Vendas de hoje", todayRevenue, `${todaySales.length} venda(s) registrada(s)`, hideValues, "cart", values7)}
+        ${kpiCard("Saldo do dia", todayIncome - todayExpense, `${displayMoney(todayIncome)} entrando`, hideValues, "cash", values7)}
+        ${kpiCard("Lucro do mes", monthProfit, `${monthSales.length} venda(s) no mes`, hideValues, "chart", values7)}
+        ${showReceivables ? kpiCard("A receber", receivableTotal, `${openReceivables.length} venda(s) fiado`, hideValues, "receipt", values7) : ""}
+        ${kpiCard("Ticket medio", averageTicket, "media das vendas de hoje", hideValues, "cart", values7)}
+        ${kpiCard("Capital em estoque", stockValue, `${displayMoney(stockSaleValue)} em preco de venda`, hideValues, "box", values7)}
       </section>
 
-      <section class="dashboard-columns">
-        ${salesChart(sales, hideValues)}
-        <div class="panel">
-          <div class="section-head">
+      <section class="premium-main-grid">
+        <article class="premium-panel health-score-panel">
+          <div class="panel-heading">
             <div>
-              <span class="eyebrow">Alertas</span>
-              <h2>Baixo estoque</h2>
+              <span class="eyebrow">Saude da loja</span>
+              <h2>Operacao em ${healthScore >= 80 ? "bom ritmo" : healthScore >= 60 ? "atencao" : "alerta"}</h2>
             </div>
           </div>
-          <div class="list-stack">
-            ${
-              lowStock.length
-                ? lowStock
-                    .map(
-                      (product) => `
-                        <div class="list-row">
-                          <div>
-                            <strong>${escapeHtml(product.name)}</strong>
-                            <small>${escapeHtml(product.category)} - mínimo ${product.minStock}</small>
-                          </div>
-                          <span class="badge danger">${product.stock} un.</span>
-                        </div>
-                      `
-                    )
-                    .join("")
-                : '<p class="empty-state">Nenhum produto em alerta.</p>'
-            }
+          <div class="health-score-content">
+            ${progressRing(healthScore)}
+            <div class="health-checklist">
+              <div><strong>${activeProducts.length}</strong><span>produtos ativos</span></div>
+              <div><strong>${lowStock.length}</strong><span>itens com baixo estoque</span></div>
+              <div><strong>${productsSold}</strong><span>produtos vendidos hoje</span></div>
+              <div><strong>${monthProductsSold}</strong><span>itens vendidos no mes</span></div>
+            </div>
           </div>
-        </div>
+        </article>
+        ${shoppingListPanel(lowStock, state)}
       </section>
 
-      <section class="panel">
-        <div class="section-head">
+      <section class="premium-quick-actions">
+        ${canCreateSale ? quickAction("#/sales", "cart", "Vender", "Abrir caixa de venda", true) : ""}
+        ${canManageProducts ? quickAction("#/products", "box", "Produto", "Cadastrar ou consultar") : ""}
+        ${canManageStock ? quickAction("#/stock", "transfer", "Estoque", "Entrada, saida e alertas") : ""}
+        ${canManageCash ? quickAction("#/cash", "cash", "Caixa", "Entradas, saidas e saldo") : ""}
+      </section>
+
+      <section class="premium-charts-grid">
+        <article class="premium-panel chart-panel wide">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Receita</span>
+              <h2>Evolucao dos ultimos 7 dias</h2>
+            </div>
+            <strong>${hideValues ? "••••••" : displayMoney(values7.reduce((sum, value) => sum + value, 0))}</strong>
+          </div>
+          ${salesLineChart(series7, hideValues)}
+        </article>
+        <article class="premium-panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Produtos</span>
+              <h2>Mais vendidos</h2>
+            </div>
+          </div>
+          ${productBars(topProductsData)}
+        </article>
+        <article class="premium-panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Pagamentos</span>
+              <h2>Formas mais usadas</h2>
+            </div>
+          </div>
+          ${paymentDonut(paymentData, hideValues)}
+        </article>
+      </section>
+
+      <section class="premium-dashboard-bottom">
+        <article class="premium-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Insights da IA</span>
+              <h2>Recomendacoes automaticas</h2>
+            </div>
+          </div>
+          ${aiInsightsPanel({ lowStock, openReceivables, monthRevenue, previousMonthRevenue, activeProducts })}
+        </article>
+        <article class="premium-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Historico</span>
+              <h2>Vendas recentes</h2>
+            </div>
+          </div>
+          ${recentSalesTable(sales.slice().sort(byDateDesc).slice(0, 5), state, hideValues)}
+        </article>
+      </section>
+
+      <section class="panel smart-panel movement-panel premium-movement-panel">
+        <div class="section-title">
           <div>
             <span class="eyebrow">Movimentos recentes</span>
             <h2>Estoque e vendas</h2>
           </div>
         </div>
-        <div class="ledger-list dashboard-ledger-list">
-          ${recentMovementCards(state, recent)}
-        </div>
+        ${recentMovementCards(recent, state)}
       </section>
-
-      <section class="panel">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Últimas vendas</span>
-            <h2>Clientes atendidos</h2>
-          </div>
-        </div>
-        <div class="cards-grid">
-          ${
-            recentSales.length
-              ? recentSales
-                  .map(
-                    (sale) => `
-                      <article class="mini-card">
-                        <strong>${customerName(state, sale.customerId)}</strong>
-                        <span>${shortDate(sale.date)} - ${escapeHtml(sale.payment)}</span>
-                        <b>${displayMoney(sale.total, hideValues)}</b>
-                      </article>
-                    `
-                  )
-                  .join("")
-              : '<p class="empty-state">Nenhuma venda registrada ainda.</p>'
-          }
-        </div>
-      </section>
-    </div>
+    </section>
   `;
 }
