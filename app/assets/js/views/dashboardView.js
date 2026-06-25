@@ -3,7 +3,7 @@ import { icon } from "../icons.js";
 import { syncStockMovementsFromSupabase } from "../inventoryApi.js";
 import { syncProductsFromSupabase } from "../productsApi.js";
 import { syncFinanceFromSupabase, syncSalesFromSupabase } from "../salesApi.js";
-import { byDateDesc, customerName, displayMoney, escapeHtml, hasPermission, hasPlanFeature, isToday, localDateKey, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, customerName, daysUntilDate, displayMoney, escapeHtml, hasPermission, hasPlanFeature, isToday, localDateKey, productName, productValidity, shortDate, toast } from "../utils.js";
 import { updateState } from "../store.js";
 
 const dashboardMessages = [
@@ -160,6 +160,145 @@ function recentMovementCards(state, recent) {
   return cards || '<div class="empty-state compact-empty">Nenhuma movimentação registrada ainda.</div>';
 }
 
+function saleItemQty(item) {
+  return Number(item?.qty ?? item?.quantity ?? 0);
+}
+
+function productSalesInPeriod(sales, productId, days) {
+  const since = new Date();
+  since.setHours(0, 0, 0, 0);
+  since.setDate(since.getDate() - days);
+
+  return sales
+    .filter((sale) => new Date(sale.date) >= since)
+    .flatMap((sale) => sale.items || [])
+    .filter((item) => item.productId === productId)
+    .reduce((sum, item) => sum + saleItemQty(item), 0);
+}
+
+function shoppingListPanel(state, sales) {
+  const activeProducts = state.products.filter((product) => product.active !== false);
+  const suggestions = activeProducts
+    .map((product) => {
+      const stock = Number(product.stock || 0);
+      const minStock = Number(product.minStock || 0);
+      const sold30 = productSalesInPeriod(sales, product.id, 30);
+      const avgDaily = sold30 / 30;
+      const projectedNeed = Math.ceil(avgDaily * 14);
+      const missingForMin = Math.max(0, minStock - stock);
+      const missingForDemand = Math.max(0, projectedNeed - stock);
+      const suggestedQty = Math.max(missingForMin, missingForDemand);
+      const daysLeft = avgDaily > 0 ? Math.floor(stock / avgDaily) : null;
+      const validity = productValidity(product);
+
+      if (suggestedQty <= 0 && !(validity.days !== null && validity.days <= 30)) return null;
+
+      const reasons = [];
+      if (missingForMin > 0) reasons.push("abaixo do estoque minimo");
+      if (missingForDemand > 0) reasons.push(`vende cerca de ${avgDaily.toFixed(1)} por dia`);
+      if (daysLeft !== null && daysLeft <= 14) reasons.push(`pode acabar em ${daysLeft} dia(s)`);
+      if (validity.days !== null && validity.days <= 30) reasons.push(validity.label.toLowerCase());
+
+      return {
+        product,
+        suggestedQty: Math.max(1, suggestedQty),
+        priority: missingForMin > 0 || (daysLeft !== null && daysLeft <= 7) ? 3 : 2,
+        reasons: reasons.length ? reasons.join(", ") : "acompanhar reposicao",
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.priority - a.priority || b.suggestedQty - a.suggestedQty)
+    .slice(0, 6);
+
+  return `
+    <section class="panel smart-panel">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Compra inteligente</span>
+          <h2>Lista de compras sugerida</h2>
+          <small class="muted">Baseada em estoque minimo, vendas recentes e validade dos produtos.</small>
+        </div>
+        <button class="button soft compact-button" type="button" data-route="/suppliers">Fornecedores</button>
+      </div>
+      <div class="smart-list">
+        ${
+          suggestions.length
+            ? suggestions
+                .map(
+                  ({ product, suggestedQty, reasons }) => `
+                    <article class="smart-row">
+                      <div>
+                        <strong>${escapeHtml(product.name)}</strong>
+                        <small>${escapeHtml(reasons)}</small>
+                      </div>
+                      <span class="badge warning">Comprar ${suggestedQty} ${escapeHtml(product.unit || "un")}</span>
+                    </article>
+                  `
+                )
+                .join("")
+            : '<p class="empty-state compact-empty">Nenhuma compra urgente sugerida agora.</p>'
+        }
+      </div>
+    </section>
+  `;
+}
+
+function storeHealthPanel(state, sales, lowStock, openReceivables, hideValues) {
+  const activeProducts = state.products.filter((product) => product.active !== false);
+  const todayTotal = sales.filter((sale) => isToday(sale.date)).reduce((sum, sale) => sum + Number(sale.total), 0);
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayKey = localDateKey(yesterday);
+  const yesterdayTotal = sales
+    .filter((sale) => localDateKey(sale.date) === yesterdayKey)
+    .reduce((sum, sale) => sum + Number(sale.total), 0);
+  const nearExpiry = activeProducts.filter((product) => {
+    const days = daysUntilDate(product.expirationDate);
+    return days !== null && days >= 0 && days <= 30;
+  });
+  const staleProducts = activeProducts.filter((product) => productSalesInPeriod(sales, product.id, 60) <= 0);
+  const stockValue = activeProducts.reduce((sum, product) => sum + Number(product.stock || 0) * Number(product.cost || 0), 0);
+  const trendText =
+    todayTotal > yesterdayTotal
+      ? "Hoje esta acima de ontem"
+      : todayTotal < yesterdayTotal
+        ? "Hoje esta abaixo de ontem"
+        : "Hoje esta no mesmo ritmo";
+
+  const cards = [
+    { label: "Estoque baixo", value: lowStock.length, helper: "produtos pedindo reposicao", tone: lowStock.length ? "warning" : "success" },
+    { label: "Validade", value: nearExpiry.length, helper: "itens vencendo em ate 30 dias", tone: nearExpiry.length ? "warning" : "success" },
+    { label: "Parados", value: staleProducts.length, helper: "sem venda nos ultimos 60 dias", tone: staleProducts.length ? "warning" : "success" },
+    { label: "A receber", value: openReceivables.length, helper: `${displayMoney(openReceivables.reduce((sum, item) => sum + Number(item.amount), 0), hideValues)} pendente`, tone: openReceivables.length ? "warning" : "success" },
+    { label: "Capital em estoque", value: displayMoney(stockValue, hideValues), helper: trendText, tone: "info" },
+  ];
+
+  return `
+    <section class="panel smart-panel">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Diagnostico</span>
+          <h2>Saude da loja</h2>
+          <small class="muted">Um resumo rapido para saber onde olhar primeiro.</small>
+        </div>
+      </div>
+      <div class="health-grid">
+        ${cards
+          .map(
+            (card) => `
+              <article class="health-card ${card.tone}">
+                <span>${card.label}</span>
+                <strong>${card.value}</strong>
+                <small>${card.helper}</small>
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
 function wireDashboard() {
   document.querySelector("[data-dismiss-onboarding]")?.addEventListener("click", () => {
     updateState((state) => {
@@ -280,6 +419,11 @@ export function renderDashboard() {
         ${quickAction("/products", canManageProducts ? "Produto" : "Produtos", canManageProducts ? "Cadastrar ou consultar" : "Consultar catálogo", canManageProducts ? "plus" : "box")}
         ${canManageStock ? quickAction("/inventory", "Estoque", "Entrada, saída e alertas", "swap") : quickAction("/customers", "Clientes", "Cadastro e consulta", "users")}
         ${canManageCash ? quickAction("/cash", "Caixa", "Entradas, saídas e saldo", "cash") : canCreateSale ? quickAction("/sale", "Nova venda", "Atendimento rápido", "plus") : quickAction("/products", "Catálogo", "Consultar produtos", "box")}
+      </section>
+
+      <section class="smart-dashboard-grid">
+        ${storeHealthPanel(state, sales, lowStock, openReceivables, hideValues)}
+        ${shoppingListPanel(state, sales)}
       </section>
 
       <section class="dashboard-columns">

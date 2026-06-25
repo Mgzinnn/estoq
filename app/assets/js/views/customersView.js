@@ -1,6 +1,6 @@
 import { saveCustomerToSupabase, syncCustomersFromSupabase } from "../customersApi.js";
 import { loadState } from "../store.js";
-import { byDateDesc, displayMoney, escapeHtml, formData, formatCep, formatCnpj, formatCpf, formatPhone, hasPermission, hasPlanFeature, normalize, shortDate, toast } from "../utils.js";
+import { byDateDesc, displayMoney, escapeHtml, formData, formatCep, formatCnpj, formatCpf, formatPhone, hasPermission, hasPlanFeature, normalize, productName, shortDate, toast } from "../utils.js";
 
 let customerQuery = "";
 let syncWarningShown = false;
@@ -35,6 +35,45 @@ function filterCustomerCards(query) {
 
   const empty = document.getElementById("customer-empty-state");
   if (empty) empty.hidden = visibleCount > 0;
+}
+
+function customerHistory(customer, state, hideFinancialValues) {
+  const purchases = state.sales
+    .filter((sale) => sale.customerId === customer.id && !["canceled", "refunded"].includes(sale.status))
+    .sort(byDateDesc)
+    .slice(0, 3);
+
+  if (!purchases.length) {
+    return `
+      <div class="customer-history">
+        <strong>Historico do cliente</strong>
+        <p class="empty-state compact-empty">Nenhuma compra registrada para este cliente.</p>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="customer-history">
+      <strong>Historico do cliente</strong>
+      ${purchases
+        .map((sale) => {
+          const items = (sale.items || [])
+            .slice(0, 2)
+            .map((item) => productName(state, item.productId))
+            .join(", ");
+          return `
+            <article class="customer-history-row">
+              <div>
+                <b>${shortDate(sale.date)}</b>
+                <small>${escapeHtml(items || "Produtos removidos")} - ${escapeHtml(sale.payment || "Pagamento nao informado")}</small>
+              </div>
+              <span>${displayMoney(sale.total, hideFinancialValues)}</span>
+            </article>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
 }
 
 function wireCustomers() {
@@ -261,6 +300,7 @@ export function renderCustomers() {
                     <span><b>Total</b>${displayMoney(total, hideFinancialValues)}</span>
                     ${showReceivables ? `<span><b>A receber</b><span class="badge ${pending > 0 ? "warning" : "success"}">${displayMoney(pending, hideFinancialValues)}</span></span>` : ""}
                   </div>
+                  ${customerHistory(customer, state, hideFinancialValues)}
                 </article>
               `;
             })
