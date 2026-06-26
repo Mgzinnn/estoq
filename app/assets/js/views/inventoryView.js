@@ -160,7 +160,7 @@ function wireInventory() {
   });
 }
 
-export function renderInventory() {
+function renderInventoryLegacy() {
   const state = loadState();
   const categories = [...new Set(state.products.map((product) => product.category).filter(Boolean))];
   const filteredProducts = state.products.filter((product) => {
@@ -337,6 +337,224 @@ export function renderInventory() {
           </div>
         </section>
       </div>
+    </div>
+  `;
+}
+
+export function renderInventory() {
+  const state = loadState();
+  const categories = [...new Set(state.products.map((product) => product.category).filter(Boolean))];
+  const filteredProducts = state.products.filter((product) => {
+    const matchesText = normalize(`${product.name} ${product.barcode}`).includes(normalize(inventoryProductFilter));
+    const matchesCategory = inventoryCategoryFilter === "todas" || product.category === inventoryCategoryFilter;
+    return matchesText && matchesCategory;
+  });
+  const validityItems = state.products.map((product) => ({ product, validity: productValidity(product) }));
+  const validityAlerts = validityItems
+    .filter((item) => item.validity.days !== null && item.validity.days <= 30)
+    .sort((a, b) => a.validity.days - b.validity.days);
+  const expiring7 = validityItems.filter((item) => item.validity.days !== null && item.validity.days >= 0 && item.validity.days <= 7).length;
+  const expiring30 = validityItems.filter((item) => item.validity.days !== null && item.validity.days > 7 && item.validity.days <= 30).length;
+  const expiredCount = validityItems.filter((item) => item.validity.days !== null && item.validity.days < 0).length;
+  const withoutExpiration = state.products.filter((product) => !product.expirationDate).length;
+  const recentMovements = state.stockMovements.slice().sort(byDateDesc).slice(0, 6);
+
+  queueMicrotask(wireInventory);
+  return `
+    <div class="inventory-layout inventory-premium">
+      <div class="page-grid inventory-side">
+        <form id="inventory-form" class="panel form-panel inventory-card inventory-move-card">
+          <div class="section-head inventory-card-head">
+            <div>
+              <span class="eyebrow">Movimentar estoque</span>
+              <h2>Entrada, saida e transferencia</h2>
+            </div>
+            <button class="button soft inventory-scan-button" type="button" data-scan-inventory>${icon("scan", 18)} Escanear produto</button>
+          </div>
+          <div class="form-grid">
+            <label class="span-2">Produto
+              <select name="productId" required>
+                <option value="">Buscar produto ou codigo</option>
+                ${state.products
+                  .map(
+                    (product) =>
+                      `<option value="${escapeHtml(product.id)}" ${inventorySelectedProduct === product.id ? "selected" : ""}>${escapeHtml(product.name)} - ${product.stock} ${escapeHtml(product.unit || "un")}.</option>`
+                  )
+                  .join("")}
+              </select>
+            </label>
+            <label>Tipo de movimentacao
+              <select name="type">
+                <option value="entrada">Entrada</option>
+                <option value="saida">Saida</option>
+                <option value="transferencia">Transferencia</option>
+              </select>
+            </label>
+            <label>Quantidade
+              <input name="qty" type="number" min="1" required />
+            </label>
+            <label class="span-2">Motivo / destino
+              <input name="reason" placeholder="Ex.: Compra, ajuste, perda, transferencia..." />
+            </label>
+          </div>
+          <button class="button primary wide" type="button" data-register-movement onclick="window.dispatchEvent(new CustomEvent('estoq:register-stock-movement'))">Registrar movimentacao</button>
+        </form>
+
+        <form id="stock-settings-form" class="panel form-panel inventory-card inventory-alert-card">
+          <div class="section-head inventory-card-head">
+            <div>
+              <span class="eyebrow">Alerta de estoque</span>
+              <h2>Padrao de estoque baixo</h2>
+            </div>
+          </div>
+          <label>Quantidade minima padrao
+            <input name="lowStockDefault" type="number" min="1" value="${state.settings.lowStockDefault}" />
+          </label>
+          <button class="button soft wide" type="submit">Salvar alerta padrao</button>
+        </form>
+      </div>
+
+      <div class="inventory-main">
+        <section class="panel inventory-card">
+          <div class="section-head inventory-card-head">
+            <div>
+              <span class="eyebrow">Validade dos produtos</span>
+              <h2>Produtos proximos do vencimento</h2>
+            </div>
+          </div>
+          <div class="inventory-validity-summary">
+            <article class="inventory-summary-card warning">
+              <div><strong>${expiring7}</strong><span>Vencem em ate 7 dias</span></div>
+              ${icon("receipt", 18)}
+            </article>
+            <article class="inventory-summary-card warning-soft">
+              <div><strong>${expiring30}</strong><span>Vencem em ate 30 dias</span></div>
+              ${icon("receipt", 18)}
+            </article>
+            <article class="inventory-summary-card danger">
+              <div><strong>${expiredCount}</strong><span>Vencidos</span></div>
+              ${icon("settings", 18)}
+            </article>
+            <article class="inventory-summary-card success">
+              <div><strong>${withoutExpiration}</strong><span>Produtos sem validade</span></div>
+              ${icon("box", 18)}
+            </article>
+          </div>
+          <div class="validity-alert-grid inventory-validity-list">
+            ${
+              validityAlerts.length
+                ? validityAlerts
+                    .slice(0, 5)
+                    .map(({ product, validity }) => {
+                      const discount = productDiscountPercent(product);
+                      return `
+                        <article class="validity-alert-card ${validity.tone}">
+                          <div>
+                            <strong>${escapeHtml(product.name)}</strong>
+                            <span>${validity.label}</span>
+                          </div>
+                          <div>
+                            <b>${discount ? `${discount}% off` : "Sem desconto"}</b>
+                            <small>${discount ? `Preco: ${money(effectiveProductPrice(product))}` : "Configure desconto em Produtos"}</small>
+                          </div>
+                        </article>
+                      `;
+                    })
+                    .join("")
+                : '<p class="empty-state">Nenhum produto vencido ou proximo do vencimento.</p>'
+            }
+          </div>
+        </section>
+
+        <section class="panel inventory-card">
+          <div class="section-head inventory-card-head">
+            <div>
+              <span class="eyebrow">Estoque atual</span>
+              <h2>Consulta por produto e categoria</h2>
+            </div>
+          </div>
+          <div class="filter-bar inventory-filter-bar">
+            <input class="search-input" id="stock-product-filter" placeholder="Buscar produto ou codigo" value="${escapeHtml(inventoryProductFilter)}" />
+            <select id="stock-category-filter">
+              <option value="todas">Todas as categorias</option>
+              ${categories
+                .map((category) => `<option value="${escapeHtml(category)}" ${inventoryCategoryFilter === category ? "selected" : ""}>${escapeHtml(category)}</option>`)
+                .join("")}
+            </select>
+            <button class="inventory-filter-action" type="button" aria-label="Filtros">${icon("settings", 18)}</button>
+          </div>
+          <div class="table-wrap inventory-table-wrap">
+            <table class="inventory-table">
+              <thead><tr><th>Produto</th><th>Categoria</th><th>Codigo</th><th>Estoque</th><th>Minimo</th><th>Validade</th><th>Dias restantes</th><th>Preco</th><th>Status</th></tr></thead>
+              <tbody>
+                ${
+                  filteredProducts.length
+                    ? filteredProducts
+                        .map((product) => {
+                          const validity = productValidity(product);
+                          const discount = productDiscountPercent(product);
+                          const stockTone = product.stock <= 0 ? "danger" : product.stock <= product.minStock ? "warning" : "success";
+                          return `
+                            <tr>
+                              <td>
+                                <div class="inventory-product-cell">
+                                  <span class="inventory-product-dot">${icon("box", 16)}</span>
+                                  <strong>${escapeHtml(product.name)}</strong>
+                                </div>
+                              </td>
+                              <td>${escapeHtml(product.category || "-")}</td>
+                              <td>${escapeHtml(product.barcode || "Sem codigo")}</td>
+                              <td><span class="stock-pill ${stockTone}">${product.stock} ${escapeHtml(product.unit || "un")}.</span></td>
+                              <td>${product.minStock} ${escapeHtml(product.unit || "un")}.</td>
+                              <td>${formatExpirationDate(product.expirationDate)}</td>
+                              <td><span class="badge ${validity.tone === "neutral" ? "success" : validity.tone}">${validity.label}</span></td>
+                              <td>${money(effectiveProductPrice(product))}${discount ? `<br><small>${discount}% off</small>` : ""}</td>
+                              <td><span class="badge ${stockTone}">${product.stock <= product.minStock ? "Baixo" : "Ativo"}</span></td>
+                            </tr>
+                          `;
+                        })
+                        .join("")
+                    : '<tr><td colspan="9"><p class="empty-state">Nenhum produto encontrado neste filtro.</p></td></tr>'
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel inventory-card inventory-history-panel">
+        <div class="section-head inventory-card-head">
+          <div>
+            <span class="eyebrow">Historico de movimentacoes</span>
+            <h2>Ultimas movimentacoes de estoque</h2>
+          </div>
+        </div>
+        <div class="table-wrap inventory-table-wrap">
+          <table class="inventory-table inventory-history-table">
+            <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Qtd.</th><th>Motivo / destino</th><th>Usuario</th></tr></thead>
+            <tbody>
+              ${
+                recentMovements.length
+                  ? recentMovements
+                      .map(
+                        (item) => `
+                          <tr>
+                            <td>${shortDate(item.date)}</td>
+                            <td>${productName(state, item.productId)}</td>
+                            <td><span class="badge ${item.type === "entrada" ? "success" : "warning"}">${movementLabel(item.type)}</span></td>
+                            <td>${item.qty}</td>
+                            <td>${escapeHtml(item.reason || "-")}</td>
+                            <td>${escapeHtml(item.userName || item.user || state.currentUser?.name || "-")}</td>
+                          </tr>
+                        `
+                      )
+                      .join("")
+                  : '<tr><td colspan="6"><p class="empty-state">Nenhuma movimentacao registrada ainda.</p></td></tr>'
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   `;
 }
