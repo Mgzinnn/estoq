@@ -1,4 +1,5 @@
 import { receiveAccountInSupabase, registerCashClosingInSupabase, registerCashExpenseInSupabase } from "../financeApi.js";
+import { icon } from "../icons.js";
 import { loadState } from "../store.js";
 import { byDateDesc, customerName, escapeHtml, formData, hasPlanFeature, inPeriod, money, shortDate, toast } from "../utils.js";
 
@@ -232,7 +233,7 @@ function closingCards(cashClosings) {
   return cards || '<div class="empty-state compact-empty">Nenhum fechamento.</div>';
 }
 
-export function renderCash() {
+function renderCashLegacy() {
   const state = loadState();
   const movements = state.cashMovements.filter((item) => inCashPeriod(item.date));
   const income = movements.filter((item) => item.type === "entrada").reduce((sum, item) => sum + item.amount, 0);
@@ -349,6 +350,200 @@ export function renderCash() {
               <div>
                 <span class="eyebrow">Fechamentos</span>
                 <h2>Conferências</h2>
+              </div>
+            </div>
+            <div class="mini-ledger-list">
+              ${closingCards(state.cashClosings)}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  `;
+}
+
+export function renderCash() {
+  const state = loadState();
+  const movements = state.cashMovements.filter((item) => inCashPeriod(item.date));
+  const income = movements.filter((item) => item.type === "entrada").reduce((sum, item) => sum + item.amount, 0);
+  const expense = movements.filter((item) => item.type === "saida").reduce((sum, item) => sum + item.amount, 0);
+  const balance = income - expense;
+  const openReceivables = (state.accountsReceivable || []).filter((item) => item.status === "open");
+  const allowReceivables = hasPlanFeature(state, "receivables");
+  const openTotal = openReceivables.reduce((sum, item) => sum + Number(item.amount), 0);
+  const today = localDateValue();
+  const dueLimit = localDateValue(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
+  const dueSoon = openReceivables.filter((item) => item.dueDate && item.dueDate >= today && item.dueDate <= dueLimit);
+  const overdue = openReceivables.filter((item) => item.dueDate && item.dueDate < today);
+  const receivableDueSoonTotal = dueSoon.reduce((sum, item) => sum + Number(item.amount), 0);
+  const overdueTotal = overdue.reduce((sum, item) => sum + Number(item.amount), 0);
+  const cashLabel = { day: "hoje", date: "no dia", week: "na semana", month: "no m&ecirc;s", year: "no ano", all: "total" }[cashPeriod] || "hoje";
+  queueMicrotask(wireCash);
+
+  const statCard = ({ tone = "green", title, value, detail, iconName }) => `
+    <article class="cash-premium-stat ${tone}">
+      <div class="cash-stat-icon">${icon(iconName, 24)}</div>
+      <div>
+        <span>${title}</span>
+        <strong>${value}</strong>
+        <small>${detail}</small>
+      </div>
+      <i class="cash-sparkline"></i>
+    </article>
+  `;
+
+  const receivableSummary = allowReceivables
+    ? `
+      <section class="cash-premium-card cash-receivables-card">
+        <div class="cash-card-title">
+          <div>
+            <span class="eyebrow">Fiado</span>
+            <h2>Contas a receber</h2>
+          </div>
+        </div>
+        <div class="cash-receivable-grid">
+          <article>
+            <span class="cash-stat-icon mini">${icon("cash", 18)}</span>
+            <small>Total a receber</small>
+            <strong>${money(openTotal)}</strong>
+          </article>
+          <article>
+            <span class="cash-stat-icon mini blue">${icon("users", 18)}</span>
+            <small>Contas em aberto</small>
+            <strong>${openReceivables.length}</strong>
+          </article>
+          <article>
+            <span class="cash-stat-icon mini amber">${icon("receipt", 18)}</span>
+            <small>A vencer em 7 dias</small>
+            <strong>${money(receivableDueSoonTotal)}</strong>
+          </article>
+          <article>
+            <span class="cash-stat-icon mini red">${icon("receipt", 18)}</span>
+            <small>Vencidas</small>
+            <strong>${money(overdueTotal)}</strong>
+          </article>
+        </div>
+        <div class="cash-receivable-list">
+          ${receivableCards(state, openReceivables)}
+        </div>
+      </section>
+    `
+    : `<div class="info-box cash-premium-card"><strong>Contas a receber</strong><p>Venda fiado e recebimentos ficam dispon&iacute;veis em um plano superior.</p></div>`;
+
+  return `
+    <div class="cash-page cash-premium">
+      <div class="cash-premium-toolbar">
+        <span class="cash-date-pill">${icon("receipt", 16)} ${new Intl.DateTimeFormat("pt-BR").format(new Date(`${cashSelectedDate}T12:00:00`))}</span>
+        <span class="cash-filter-pill">${icon("settings", 16)} Filtros</span>
+      </div>
+
+      <section class="cash-premium-stats">
+        ${statCard({ title: `Entradas ${cashLabel}`, value: money(income), detail: "Vendas realizadas", iconName: "cash", tone: "green" })}
+        ${statCard({ title: `Sa&iacute;das ${cashLabel}`, value: money(expense), detail: "Despesas registradas", iconName: "swap", tone: "amber" })}
+        ${statCard({ title: `Saldo ${cashLabel}`, value: money(balance), detail: "Resultado filtrado", iconName: "cash", tone: "blue" })}
+        ${
+          allowReceivables
+            ? statCard({ title: "A receber", value: money(openTotal), detail: `${openReceivables.length} contas em aberto`, iconName: "users", tone: "purple" })
+            : ""
+        }
+      </section>
+
+      <div class="cash-layout cash-premium-layout">
+        <main class="cash-main-column">
+          <section class="cash-premium-card cash-flow-card">
+            <div class="cash-card-title">
+              <div>
+                <span class="eyebrow">Hist&oacute;rico</span>
+                <h2>Fluxo de caixa</h2>
+              </div>
+            </div>
+            <div class="segmented cash-periods cash-premium-periods">
+              <button class="${cashPeriod === "day" ? "active" : ""}" data-cash-period="day">Dia</button>
+              <button class="${cashPeriod === "date" ? "active" : ""}" data-cash-period="date">Escolher dia</button>
+              <button class="${cashPeriod === "week" ? "active" : ""}" data-cash-period="week">Semana</button>
+              <button class="${cashPeriod === "month" ? "active" : ""}" data-cash-period="month">M&ecirc;s</button>
+              <button class="${cashPeriod === "year" ? "active" : ""}" data-cash-period="year">Ano</button>
+              <button class="${cashPeriod === "all" ? "active" : ""}" data-cash-period="all">Todos</button>
+            </div>
+            <div class="date-filter-box cash-date-filter">
+              <label>Ver caixa do dia
+                <input type="date" value="${cashSelectedDate}" data-cash-date />
+              </label>
+            </div>
+            <div class="ledger-list cash-ledger-list cash-premium-ledger">
+              ${movementCards(movements)}
+            </div>
+          </section>
+
+          ${receivableSummary}
+
+          <section class="cash-premium-card cash-insight-card">
+            <div class="cash-stat-icon mini">${icon("chart", 18)}</div>
+            <div>
+              <strong>Dica inteligente</strong>
+              <p>Use o fechamento de caixa no fim do expediente para comparar o valor contado com o saldo esperado.</p>
+            </div>
+          </section>
+        </main>
+
+        <aside class="cash-side cash-premium-side">
+          <form id="cash-form" class="cash-premium-card form-panel cash-card">
+            <div class="cash-card-title">
+              <div>
+                <span class="eyebrow">Sa&iacute;da</span>
+                <h2>Nova despesa</h2>
+              </div>
+            </div>
+            <div class="form-grid cash-form-grid">
+              <label>Valor
+                <input name="amount" type="number" step="0.01" min="0" required placeholder="R$ 0,00" />
+              </label>
+              <label>Pagamento
+                <select name="payment">
+                  <option>Pix</option>
+                  <option>Dinheiro</option>
+                  <option>Cr&eacute;dito</option>
+                  <option>D&eacute;bito</option>
+                  <option>Boleto</option>
+                  <option>Transfer&ecirc;ncia</option>
+                </select>
+              </label>
+              <label class="span-2">Descri&ccedil;&atilde;o
+                <input name="description" required placeholder="Ex: Compra de embalagem" />
+              </label>
+            </div>
+            <button class="button primary wide" type="submit">${icon("swap", 18)} Registrar sa&iacute;da</button>
+          </form>
+
+          <form id="cash-closing-form" class="cash-premium-card form-panel cash-card">
+            <div class="cash-card-title">
+              <div>
+                <span class="eyebrow">Fechamento</span>
+                <h2>Fechar caixa</h2>
+              </div>
+            </div>
+            <div class="form-grid cash-form-grid">
+              <label>Saldo inicial
+                <input name="openingAmount" type="number" step="0.01" min="0" value="0" />
+              </label>
+              <label>Valor contado
+                <input name="countedAmount" type="number" step="0.01" min="0" required />
+              </label>
+              <label class="span-2">Respons&aacute;vel
+                <input name="responsible" required placeholder="Quem fechou o caixa" />
+              </label>
+              <label class="span-2">Observa&ccedil;&otilde;es
+                <input name="notes" placeholder="Ex: diferen&ccedil;a por troco, sangria..." />
+              </label>
+            </div>
+            <button class="button primary wide" type="submit">${icon("cash", 18)} Registrar fechamento</button>
+          </form>
+
+          <section class="cash-premium-card cash-card cash-closing-card">
+            <div class="cash-card-title">
+              <div>
+                <span class="eyebrow">Fechamentos</span>
+                <h2>Confer&ecirc;ncias</h2>
               </div>
             </div>
             <div class="mini-ledger-list">
