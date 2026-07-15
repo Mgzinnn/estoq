@@ -8,6 +8,7 @@ import {
   requiredEnv,
   stripeCancelUrl,
   stripeSuccessUrl,
+  supabaseAdminKey,
   supabasePublishableKey,
 } from "../_shared/env.ts";
 import { logEvent } from "../_shared/logger.ts";
@@ -75,13 +76,13 @@ async function ownerStripeCustomerSnapshot({
   return null;
 }
 
-async function ensureStripeCustomer({ customerId, user, company, companyId, supabaseUser }: { customerId: string; user: { id: string; email?: string | null }; company: { name?: string | null }; companyId: string; supabaseUser: ReturnType<typeof createClient> }) {
+async function ensureStripeCustomer({ customerId, user, company, companyId, supabaseUser, supabaseAdmin }: { customerId: string; user: { id: string; email?: string | null }; company: { name?: string | null }; companyId: string; supabaseUser: ReturnType<typeof createClient>; supabaseAdmin: ReturnType<typeof createClient> }) {
   const validCustomerId = await validStripeCustomerId(customerId);
   if (validCustomerId) return validCustomerId;
 
   const ownerCustomer = await ownerStripeCustomerSnapshot({ user, companyId, supabaseUser });
   if (ownerCustomer?.stripe_customer_id) {
-    await supabaseUser
+    await supabaseAdmin
       .from("companies")
       .update({
         plan: ownerCustomer.plan || undefined,
@@ -102,7 +103,7 @@ async function ensureStripeCustomer({ customerId, user, company, companyId, supa
   }
 
   const customer = await createStripeCustomer({ user, company, companyId });
-  await supabaseUser
+  await supabaseAdmin
     .from("companies")
     .update({
       stripe_customer_id: customer.id,
@@ -141,6 +142,12 @@ Deno.serve(async (request) => {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+      },
+    });
+    const supabaseAdmin = createClient(requiredEnv("SUPABASE_URL"), supabaseAdminKey(), {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
       },
     });
 
@@ -242,6 +249,7 @@ Deno.serve(async (request) => {
       company,
       companyId,
       supabaseUser,
+      supabaseAdmin,
     });
 
     if (company.stripe_subscription_id && ["active", "trial", "past_due"].includes(company.subscription_status || "")) {
@@ -281,7 +289,7 @@ Deno.serve(async (request) => {
       },
     });
 
-    await supabaseUser
+    await supabaseAdmin
       .from("companies")
       .update({
         plan: selectedPlan,

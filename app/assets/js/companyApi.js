@@ -125,17 +125,7 @@ export async function updateCompanyPlanInSupabase(plan) {
     return { ok: false, message: `Sua empresa tem ${state.users.length} usuários e este plano permite ${rules.maxUsers}.` };
   }
 
-  const { data, error } = await supabase
-    .from("companies")
-    .update({ plan, updated_at: new Date().toISOString() })
-    .eq("id", companyId)
-    .select(companySelectFields)
-    .single();
-
-  if (error) return { ok: false, message: error.message || "Não foi possível alterar o plano." };
-
-  syncCompanyToLocal(data);
-  return { ok: true };
+  return { ok: false, message: "Alteração de plano deve ser feita pela central segura da Stripe." };
 }
 
 export async function createCompanyInSupabase({ companyName, ownerName }) {

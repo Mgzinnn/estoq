@@ -13,8 +13,8 @@ const statusLabels = {
 
 const planFeatures = {
   starter: ["150 produtos", "2 usuários", "1 empresa", "Vendas e estoque", "Clientes e caixa", "Leitor de código"],
-  professional: ["300 produtos", "5 usuários", "1 empresa", "Fiado e contas a receber", "Relatórios", "Nota Fiscal em Breve"],
-  premium: ["Produtos ilimitados", "Usuários ilimitados", "Várias empresas", "Auditoria avançada", "Suporte prioritário"],
+  professional: ["300 produtos", "5 usuários", "1 empresa", "Fiado e contas a receber", "Fornecedores", "Relatórios gerenciais"],
+  premium: ["Produtos ilimitados", "Usuários ilimitados", "Múltiplas empresas", "Auditoria", "Suporte prioritário"],
 };
 
 let syncedSubscriptionCompanyId = "";

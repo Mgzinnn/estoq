@@ -1,7 +1,7 @@
 import Stripe from "npm:stripe@14.25.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { normalizePlan, planForPriceId, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
+import { normalizePlan, planForPriceId, requiredEnv, supabaseAdminKey, supabasePublishableKey } from "../_shared/env.ts";
 import { logEvent } from "../_shared/logger.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
@@ -38,7 +38,7 @@ function companySyncFilters(companyId: string, subscriptionId?: string, customer
   return filters.join(",");
 }
 
-async function clearStaleSubscription(supabaseUser: ReturnType<typeof createClient>, companyId: string) {
+async function clearStaleSubscription(supabaseUser: ReturnType<typeof createClient>, supabaseAdmin: ReturnType<typeof createClient>, companyId: string) {
   const payload = {
     stripe_subscription_id: null,
     stripe_current_period_end: null,
@@ -55,7 +55,7 @@ async function clearStaleSubscription(supabaseUser: ReturnType<typeof createClie
     .eq("id", companyId)
     .maybeSingle();
 
-  const { error } = await supabaseUser
+  const { error } = await supabaseAdmin
     .from("companies")
     .update(payload)
     .or(companySyncFilters(companyId, company?.stripe_subscription_id || "", company?.stripe_customer_id || ""));
@@ -86,6 +86,12 @@ Deno.serve(async (request) => {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+      },
+    });
+    const supabaseAdmin = createClient(requiredEnv("SUPABASE_URL"), supabaseAdminKey(), {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
       },
     });
 
@@ -126,7 +132,7 @@ Deno.serve(async (request) => {
     } catch (error) {
       if ((error as { code?: string })?.code !== "resource_missing") throw error;
 
-      await clearStaleSubscription(supabaseUser, companyId);
+      await clearStaleSubscription(supabaseUser, supabaseAdmin, companyId);
 
       return jsonResponse({
         ok: true,
@@ -164,7 +170,7 @@ Deno.serve(async (request) => {
 
     if (plan) payload.plan = plan;
 
-    const { error } = await supabaseUser
+    const { error } = await supabaseAdmin
       .from("companies")
       .update(payload)
       .or(companySyncFilters(companyId, subscription.id, objectId(subscription.customer)));

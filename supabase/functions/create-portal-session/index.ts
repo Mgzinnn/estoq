@@ -1,7 +1,7 @@
 import Stripe from "npm:stripe@14.25.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { appUrl, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
+import { appUrl, requiredEnv, supabaseAdminKey, supabasePublishableKey } from "../_shared/env.ts";
 import { logEvent } from "../_shared/logger.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
@@ -33,6 +33,12 @@ Deno.serve(async (request) => {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+      },
+    });
+    const supabaseAdmin = createClient(requiredEnv("SUPABASE_URL"), supabaseAdminKey(), {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
       },
     });
 
@@ -75,7 +81,7 @@ Deno.serve(async (request) => {
     } catch (error) {
       if ((error as { code?: string })?.code !== "resource_missing") throw error;
 
-      await supabaseUser
+      await supabaseAdmin
         .from("companies")
         .update({
           stripe_customer_id: null,

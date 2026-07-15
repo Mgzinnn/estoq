@@ -1,7 +1,7 @@
 import Stripe from "npm:stripe@14.25.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
-import { normalizePlan, planForPriceId, requiredEnv, supabasePublishableKey } from "../_shared/env.ts";
+import { normalizePlan, planForPriceId, requiredEnv, supabaseAdminKey, supabasePublishableKey } from "../_shared/env.ts";
 import { logEvent } from "../_shared/logger.ts";
 
 const stripe = new Stripe(requiredEnv("STRIPE_SECRET_KEY"));
@@ -56,6 +56,12 @@ Deno.serve(async (request) => {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+      },
+    });
+    const supabaseAdmin = createClient(requiredEnv("SUPABASE_URL"), supabaseAdminKey(), {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
       },
     });
 
@@ -118,7 +124,7 @@ Deno.serve(async (request) => {
 
     if (plan) payload.plan = plan;
 
-    const { error } = await supabaseUser
+    const { error } = await supabaseAdmin
       .from("companies")
       .update(payload)
       .or(companySyncFilters(companyId, subscriptionId, objectId(checkoutSession.customer)));
