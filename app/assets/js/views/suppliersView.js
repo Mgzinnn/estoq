@@ -1,6 +1,6 @@
 import { registerPurchaseInSupabase, saveSupplierToSupabase, syncSuppliersFromSupabase } from "../suppliersApi.js";
 import { loadState } from "../store.js";
-import { byDateDesc, escapeHtml, formData, formatCpfCnpj, formatPhone, money, moneyInputValue, normalize, parseMoneyInput, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, displayMoney, escapeHtml, formData, formatCpfCnpj, formatPhone, hasPermission, moneyInputValue, normalize, parseMoneyInput, productName, shortDate, toast } from "../utils.js";
 
 let supplierQuery = "";
 
@@ -156,7 +156,7 @@ function supplierCards(suppliers) {
   return `${cards}<div id="supplier-empty-state" class="empty-state compact-empty" ${cards ? "hidden" : ""}>Nenhum fornecedor encontrado.</div>`;
 }
 
-function purchaseCards(state) {
+function purchaseCards(state, hideFinancialValues) {
   const cards = state.purchases
     .slice()
     .sort(byDateDesc)
@@ -168,12 +168,12 @@ function purchaseCards(state) {
               <strong>${productName(state, purchase.productId)}</strong>
               <small>${shortDate(purchase.date)} - ${supplierName(state, purchase.supplierId)}</small>
             </div>
-            <b>${money(purchase.total)}</b>
+            <b>${displayMoney(purchase.total, hideFinancialValues)}</b>
           </div>
           <div class="purchase-card-meta">
             <span><b>Quantidade</b>${purchase.qty} un.</span>
             <span><b>Pagamento</b>${escapeHtml(purchase.payment)}</span>
-            <span><b>Total</b>${money(purchase.total)}</span>
+            <span><b>Total</b>${displayMoney(purchase.total, hideFinancialValues)}</span>
           </div>
         </article>
       `
@@ -190,6 +190,8 @@ function purchaseCards(state) {
 
 export function renderSuppliers() {
   const state = loadState();
+  const user = state.users.find((item) => item.id === state.session);
+  const hideFinancialValues = Boolean(state.settings.hideValues || !hasPermission(user, "viewFinancialValues"));
   queueMicrotask(wireSuppliers);
 
   return `
@@ -306,7 +308,7 @@ export function renderSuppliers() {
           </div>
         </div>
         <div class="ledger-list purchase-list">
-          ${purchaseCards(state)}
+          ${purchaseCards(state, hideFinancialValues)}
         </div>
       </section>
     </div>

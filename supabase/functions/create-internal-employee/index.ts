@@ -21,6 +21,15 @@ function internalEmail(companyCode: string, username: string) {
   return `${clean(companyCode)}.${clean(username)}@users.estoqq.com.br`;
 }
 
+function passwordValidationMessage(password: string) {
+  const value = String(password || "");
+  if (value.length < 8) return "A senha precisa ter no minimo 8 caracteres.";
+  if (!/[A-Za-z]/.test(value)) return "A senha precisa ter pelo menos uma letra.";
+  if (!/\d/.test(value)) return "A senha precisa ter pelo menos um numero.";
+  if (!/[^A-Za-z0-9]/.test(value)) return "A senha precisa ter pelo menos um simbolo.";
+  return "";
+}
+
 function maxUsersForPlan(plan: string) {
   if (plan === "starter") return 2;
   if (plan === "professional") return 5;
@@ -74,7 +83,8 @@ Deno.serve(async (request) => {
     if (!companyId || !name || !cleanUsername || !password || !role) {
       return jsonResponse({ error: "Informe nome, usuario, senha e cargo." }, 400);
     }
-    if (String(password).length < 8) return jsonResponse({ error: "A senha precisa ter no minimo 8 caracteres." }, 400);
+    const passwordError = passwordValidationMessage(password);
+    if (passwordError) return jsonResponse({ error: passwordError }, 400);
     if (!["manager", "cashier", "seller_cashier", "seller"].includes(role)) return jsonResponse({ error: "Cargo invalido." }, 400);
 
     const { data: actor } = await supabaseUser

@@ -30,6 +30,10 @@ export async function registerCashExpenseInSupabase({ description, amount, payme
   if (!hasPermission(currentLocalUser(), "manageCash")) return { ok: false, message: "Seu cargo não permite mexer no caixa." };
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
+  const normalizedAmount = Number(amount || 0);
+  if (!description?.trim()) return { ok: false, message: "Informe a descrição da despesa." };
+  if (!normalizedAmount || normalizedAmount <= 0) return { ok: false, message: "Informe um valor maior que zero para a despesa." };
+
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
 
@@ -40,8 +44,8 @@ export async function registerCashExpenseInSupabase({ description, amount, payme
     company_id: companyId,
     user_id: session.user.id,
     type: "saida",
-    description,
-    amount: Number(amount || 0),
+    description: description.trim(),
+    amount: normalizedAmount,
     payment,
   });
 
@@ -56,6 +60,12 @@ export async function registerCashClosingInSupabase({ openingAmount, expectedAmo
   if (!hasPermission(currentLocalUser(), "manageCash")) return { ok: false, message: "Seu cargo não permite fechar caixa." };
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
+  const normalizedOpening = Number(openingAmount || 0);
+  const normalizedExpected = Number(expectedAmount || 0);
+  const normalizedCounted = Number(countedAmount || 0);
+  if (!responsible?.trim()) return { ok: false, message: "Informe o responsável pelo fechamento." };
+  if (normalizedOpening < 0 || normalizedCounted < 0) return { ok: false, message: "Valores do fechamento não podem ser negativos." };
+
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
 
@@ -65,12 +75,12 @@ export async function registerCashClosingInSupabase({ openingAmount, expectedAmo
   const { error } = await supabase.from("cash_closings").insert({
     company_id: companyId,
     user_id: session.user.id,
-    opening_amount: Number(openingAmount || 0),
-    expected_amount: Number(expectedAmount || 0),
-    counted_amount: Number(countedAmount || 0),
-    difference: Number(countedAmount || 0) - Number(expectedAmount || 0),
-    responsible,
-    notes,
+    opening_amount: normalizedOpening,
+    expected_amount: normalizedExpected,
+    counted_amount: normalizedCounted,
+    difference: normalizedCounted - normalizedExpected,
+    responsible: responsible.trim(),
+    notes: notes?.trim() || null,
   });
 
   if (error) return { ok: false, message: error.message || "Não foi possível registrar o fechamento." };

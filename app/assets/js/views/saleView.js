@@ -3,7 +3,7 @@ import { openScanner } from "../scanner.js";
 import { findProductByBarcodeInSupabase } from "../productsApi.js";
 import { registerSaleCartInSupabase, reverseSaleInSupabase } from "../salesApi.js";
 import { loadState } from "../store.js";
-import { bindTouchAction, byDateDesc, customerName, effectiveProductPrice, escapeHtml, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, parseMoneyInput, productDiscountPercent, productName, shortDate, toast } from "../utils.js";
+import { bindTouchAction, byDateDesc, customerName, displayMoney, effectiveProductPrice, escapeHtml, formData, hasPermission, hasPlanFeature, inPeriod, money, normalize, parseMoneyInput, productDiscountPercent, productName, shortDate, toast } from "../utils.js";
 
 let saleSelectedProduct = "";
 let saleCart = [];
@@ -77,7 +77,12 @@ function saleStatusTone(status) {
   return "success";
 }
 
-function saleHistoryCards(state, sales) {
+function hideSaleFinancialValues(state) {
+  const user = state.users.find((item) => item.id === state.session);
+  return Boolean(state.settings.hideValues || !hasPermission(user, "viewFinancialValues"));
+}
+
+function saleHistoryCards(state, sales, hideFinancialValues) {
   const cards = sales
     .map(
       (sale) => `
@@ -88,14 +93,14 @@ function saleHistoryCards(state, sales) {
               <small>${shortDate(sale.date)} - ${saleProductSummary(state, sale)}</small>
             </div>
             <div class="sale-history-value">
-              <b>${money(sale.total)}</b>
+              <b>${displayMoney(sale.total, hideFinancialValues)}</b>
               <span class="badge ${saleStatusTone(sale.status)}">${saleStatusText(sale.status)}</span>
             </div>
           </div>
           <div class="sale-history-meta">
             <span><b>Pagamento</b>${escapeHtml(sale.payment)}</span>
             <span><b>Vendedor</b>${saleSellerName(state, sale.sellerId)}</span>
-            ${sale.sellerCommissionAmount ? `<span><b>Comissão</b>${money(sale.sellerCommissionAmount)}</span>` : ""}
+            ${sale.sellerCommissionAmount ? `<span><b>Comissão</b>${displayMoney(sale.sellerCommissionAmount, hideFinancialValues)}</span>` : ""}
           </div>
           <button class="button soft wide sale-history-action" data-sale-actions="${sale.id}" type="button">${icon("settings", 18)} Ações da venda</button>
         </article>
@@ -128,6 +133,7 @@ function openSaleReceipt(saleId) {
   if (!sale) return;
 
   const items = sale.items || [];
+  const hideFinancialValues = hideSaleFinancialValues(state);
   const modal = document.createElement("div");
   modal.className = "payment-modal";
   modal.innerHTML = `
@@ -155,9 +161,9 @@ function openSaleReceipt(saleId) {
                   <div class="receipt-item">
                     <div>
                       <strong>${productName(state, item.productId)}</strong>
-                      <small>${item.qty} ${productUnit(state.products.find((product) => product.id === item.productId))} x ${money(item.price)}</small>
+                      <small>${item.qty} ${productUnit(state.products.find((product) => product.id === item.productId))} x ${displayMoney(item.price, hideFinancialValues)}</small>
                     </div>
-                    <b>${money(Number(item.qty || 0) * Number(item.price || 0))}</b>
+                    <b>${displayMoney(Number(item.qty || 0) * Number(item.price || 0), hideFinancialValues)}</b>
                   </div>
                 `
               )
@@ -166,12 +172,12 @@ function openSaleReceipt(saleId) {
         </div>
         ${
           Number(sale.discountAmount || 0) > 0
-            ? `<div class="receipt-lines"><div><span>Desconto</span><strong>${money(sale.discountAmount)}</strong></div></div>`
+            ? `<div class="receipt-lines"><div><span>Desconto</span><strong>${displayMoney(sale.discountAmount, hideFinancialValues)}</strong></div></div>`
             : ""
         }
         <div class="receipt-total">
           <span>Total</span>
-          <strong>${money(sale.total)}</strong>
+          <strong>${displayMoney(sale.total, hideFinancialValues)}</strong>
         </div>
         <p class="receipt-footer">Comprovante interno. Não substitui documento fiscal.</p>
       </div>
@@ -377,13 +383,14 @@ function openSaleActionMenu(saleId) {
   const user = state.users.find((item) => item.id === state.session);
   const canReverse = hasPermission(user, "reverseSale");
   const reversed = ["refunded", "canceled"].includes(sale.status);
+  const hideFinancialValues = hideSaleFinancialValues(state);
 
   const modal = document.createElement("div");
   modal.className = "payment-modal";
   modal.innerHTML = `
     <div class="payment-panel small-panel">
       <span class="eyebrow">Ações da venda</span>
-      <h2>${money(sale.total)}</h2>
+      <h2>${displayMoney(sale.total, hideFinancialValues)}</h2>
       <p class="muted">${shortDate(sale.date)} · ${customerName(state, sale.customerId)}</p>
       <div class="settings-actions vertical-actions">
         <button class="button primary" type="button" data-action-receipt>${icon("receipt", 18)} Ver comprovante</button>
@@ -418,13 +425,16 @@ function wireSale() {
   const dueDateField = document.querySelector("[data-due-date-field]");
   const optionalFields = document.querySelector(".sale-optional-fields");
   const totalPreview = document.getElementById("sale-total");
+  const submitTotalPreview = document.querySelector("[data-sale-submit-total]");
   const discountInput = form?.querySelector('[name="discountAmount"]');
   const addButton = document.querySelector("[data-add-sale-item]");
 
   const updatePreview = () => {
     const state = loadState();
     const data = form ? formData(form) : {};
-    if (totalPreview) totalPreview.textContent = money(saleNetTotal(state, saleItemsFromCart(data), data));
+    const total = money(saleNetTotal(state, saleItemsFromCart(data), data));
+    if (totalPreview) totalPreview.textContent = total;
+    if (submitTotalPreview) submitTotalPreview.textContent = total;
   };
 
   const addCurrentItem = () => {
@@ -593,6 +603,7 @@ export function renderSale() {
   const currentUser = state.users.find((user) => user.id === state.session);
   const canChooseSeller = hasPermission(currentUser, "chooseSaleSeller");
   const canSeeAllSales = hasPermission(currentUser, "viewReports");
+  const hideFinancialValues = hideSaleFinancialValues(state);
   const sellers = canChooseSeller
     ? state.users.filter((user) => user.active !== false && ["seller", "seller_cashier", "cashier", "manager", "owner"].includes(user.role))
     : [currentUser].filter(Boolean);
@@ -766,7 +777,7 @@ export function renderSale() {
         <button class="button primary wide sale-submit-button" type="submit">
           <span>${icon("cart", 18)} ${cartQuantity} item(ns)</span>
           <strong>Finalizar venda</strong>
-          <span>${money(currentTotal)}</span>
+          <span data-sale-submit-total>${money(currentTotal)}</span>
         </button>
       </form>
 
@@ -784,11 +795,11 @@ export function renderSale() {
           </article>
           <article>
             <span>Total vendido</span>
-            <strong>${money(filteredTotal)}</strong>
+            <strong>${displayMoney(filteredTotal, hideFinancialValues)}</strong>
           </article>
           <article>
             <span>Ticket medio</span>
-            <strong>${money(averageTicket)}</strong>
+            <strong>${displayMoney(averageTicket, hideFinancialValues)}</strong>
           </article>
           <article>
             <span>Periodo</span>
@@ -805,7 +816,7 @@ export function renderSale() {
         </div>
         <input class="search-input table-search" data-sale-search placeholder="Buscar valor, produto ou cliente" value="${saleQuery}" />
         <div class="sale-history-list">
-          ${saleHistoryCards(state, filteredSales)}
+          ${saleHistoryCards(state, filteredSales, hideFinancialValues)}
         </div>
       </section>
       <aside class="sale-side-widgets">

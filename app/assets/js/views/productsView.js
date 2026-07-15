@@ -2,7 +2,7 @@ import { icon } from "../icons.js";
 import { deleteProductFromSupabase, findProductByBarcodeInSupabase, saveProductToSupabase, syncProductsFromSupabase } from "../productsApi.js";
 import { openScanner } from "../scanner.js";
 import { loadState, updateState } from "../store.js";
-import { addAudit, bindTouchAction, effectiveProductPrice, escapeHtml, formData, hasPermission, hasPlanFeature, isPlanLimitReached, money, moneyInputValue, normalize, parseMoneyInput, planLimit, planLimitText, planUsageText, productDiscountPercent, productValidity, toast } from "../utils.js";
+import { addAudit, bindTouchAction, displayMoney, effectiveProductPrice, escapeHtml, formData, hasPermission, hasPlanFeature, isPlanLimitReached, money, moneyInputValue, normalize, parseMoneyInput, planLimit, planLimitText, planUsageText, productDiscountPercent, productValidity, toast } from "../utils.js";
 
 let editingId = null;
 let productQuery = "";
@@ -433,6 +433,7 @@ function productList(state, user, canEditProducts = true) {
   const products = productsForCurrentFilter(state);
   const canImportExport = canEditProducts && hasPlanFeature(state, "importExport");
   const canViewSensitiveProductData = hasPermission(user, "manageProducts");
+  const hideFinancialValues = Boolean(state.settings.hideValues || !hasPermission(user, "viewFinancialValues"));
 
   return `
     <section class="panel">
@@ -470,8 +471,8 @@ function productList(state, user, canEditProducts = true) {
                   <p>${escapeHtml(product.category)} · ${escapeHtml(product.sku || "sem SKU")} · ${escapeHtml(product.barcode || "sem código")}</p>
                 </div>
                 <div class="product-meta">
-                  <strong>${money(effectivePrice)}</strong>
-                  ${discount ? `<small class="muted">Original: ${money(product.price)} · ${discount}% off</small>` : ""}
+                  <strong>${displayMoney(effectivePrice, hideFinancialValues)}</strong>
+                  ${discount ? `<small class="muted">Original: ${displayMoney(product.price, hideFinancialValues)} · ${discount}% off</small>` : ""}
                   <span>${product.stock} ${escapeHtml(product.unit || "un")}</span>
                 </div>
                 ${

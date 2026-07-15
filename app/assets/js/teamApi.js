@@ -98,18 +98,18 @@ export async function syncTeamFromSupabase({ force = false } = {}) {
 }
 
 export async function addEmployeeInSupabase({ name, username, password, role, commissionRate = 0 }) {
-  if (!supabase) return { ok: false, message: "Supabase n„o configurado." };
-  if (!hasPermission(currentLocalUser(), "manageTeam")) return { ok: false, message: "Seu cargo n„o permite cadastrar funcion·rios." };
+  if (!supabase) return { ok: false, message: "Supabase n√£o configurado." };
+  if (!hasPermission(currentLocalUser(), "manageTeam")) return { ok: false, message: "Seu cargo n√£o permite cadastrar funcion√°rios." };
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
 
   const companyId = companyIdFromState();
-  if (!companyId) return { ok: false, message: "Empresa n„o encontrada." };
+  if (!companyId) return { ok: false, message: "Empresa n√£o encontrada." };
 
   if (isPlanLimitReached(loadState(), "maxUsers", loadState().users.length)) {
-    return { ok: false, message: `Seu plano permite atÈ ${planLimitText(loadState(), "maxUsers")} usu·rios.` };
+    return { ok: false, message: `Seu plano permite at√© ${planLimitText(loadState(), "maxUsers")} usu√°rios.` };
   }
 
   const {
@@ -134,7 +134,7 @@ export async function addEmployeeInSupabase({ name, username, password, role, co
   });
   const payload = await response.json().catch(() => ({}));
 
-  if (!response.ok) return { ok: false, message: friendlyTeamError(payload, "N„o foi possÌvel cadastrar funcion·rio.") };
+  if (!response.ok) return { ok: false, message: friendlyTeamError(payload, "N√£o foi poss√≠vel cadastrar funcion√°rio.") };
 
   await syncTeamFromSupabase({ force: true });
   return { ok: true };

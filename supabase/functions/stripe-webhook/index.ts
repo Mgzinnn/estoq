@@ -1,4 +1,4 @@
-import Stripe from "https://esm.sh/stripe@14?target=denonext";
+import Stripe from "npm:stripe@14.25.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { jsonResponse } from "../_shared/cors.ts";
 import { env, normalizePlan, planForPriceId, requiredEnv, supabaseAdminKey } from "../_shared/env.ts";

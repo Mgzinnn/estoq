@@ -3,7 +3,7 @@ import { registerStockMovementInSupabase, syncStockMovementsFromSupabase } from 
 import { openScanner } from "../scanner.js";
 import { findProductByBarcodeInSupabase } from "../productsApi.js";
 import { loadState, updateState } from "../store.js";
-import { bindTouchAction, byDateDesc, effectiveProductPrice, escapeHtml, formData, money, normalize, productDiscountPercent, productName, productValidity, shortDate, toast } from "../utils.js";
+import { bindTouchAction, byDateDesc, displayMoney, effectiveProductPrice, escapeHtml, formData, hasPermission, money, normalize, productDiscountPercent, productName, productValidity, shortDate, toast } from "../utils.js";
 
 let inventorySelectedProduct = "";
 let inventoryProductFilter = "";
@@ -343,6 +343,8 @@ function renderInventoryLegacy() {
 
 export function renderInventory() {
   const state = loadState();
+  const user = state.users.find((item) => item.id === state.session);
+  const hideFinancialValues = Boolean(state.settings.hideValues || !hasPermission(user, "viewFinancialValues"));
   const categories = [...new Set(state.products.map((product) => product.category).filter(Boolean))];
   const filteredProducts = state.products.filter((product) => {
     const matchesText = normalize(`${product.name} ${product.barcode}`).includes(normalize(inventoryProductFilter));
@@ -455,7 +457,7 @@ export function renderInventory() {
                           </div>
                           <div>
                             <b>${discount ? `${discount}% off` : "Sem desconto"}</b>
-                            <small>${discount ? `Preco: ${money(effectiveProductPrice(product))}` : "Configure desconto em Produtos"}</small>
+                            <small>${discount ? `Preco: ${displayMoney(effectiveProductPrice(product), hideFinancialValues)}` : "Configure desconto em Produtos"}</small>
                           </div>
                         </article>
                       `;
@@ -508,7 +510,7 @@ export function renderInventory() {
                               <td>${product.minStock} ${escapeHtml(product.unit || "un")}.</td>
                               <td>${formatExpirationDate(product.expirationDate)}</td>
                               <td><span class="badge ${validity.tone === "neutral" ? "success" : validity.tone}">${validity.label}</span></td>
-                              <td>${money(effectiveProductPrice(product))}${discount ? `<br><small>${discount}% off</small>` : ""}</td>
+                              <td>${displayMoney(effectiveProductPrice(product), hideFinancialValues)}${discount ? `<br><small>${discount}% off</small>` : ""}</td>
                               <td><span class="badge ${stockTone}">${product.stock <= product.minStock ? "Baixo" : "Ativo"}</span></td>
                             </tr>
                           `;

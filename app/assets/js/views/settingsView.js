@@ -2,7 +2,7 @@ import { loadState } from "../store.js";
 import { syncAuditLogsFromSupabase } from "../auditApi.js";
 import { createCompanyInSupabase, updateCompanySettingsInSupabase } from "../companyApi.js?v=estoq-app-cache-v3";
 import { addEmployeeInSupabase, removeEmployeeInSupabase, setEmployeeActiveInSupabase, updateEmployeeRoleInSupabase } from "../teamApi.js";
-import { applyTheme, byDateDesc, canManageTeam, escapeHtml, formData, hasPlanFeature, isPlanLimitReached, isTrialActive, money, planLimitText, planUsageText, roleLabel, shortDate, subscriptionStatus, toast } from "../utils.js";
+import { applyTheme, byDateDesc, canManageTeam, displayMoney, escapeHtml, formData, hasPlanFeature, isPlanLimitReached, isTrialActive, planLimitText, planUsageText, roleLabel, shortDate, subscriptionStatus, toast } from "../utils.js";
 
 let settingsEditing = false;
 
@@ -215,6 +215,7 @@ function roleHelp() {
 
 function teamPanel(state, user) {
   if (!canManageTeam(user)) return "";
+  const hideFinancialValues = Boolean(state.settings.hideValues);
   const teamEnabled = hasPlanFeature(state, "team");
   const userLimitReached = isPlanLimitReached(state, "maxUsers", state.users.length);
   const sellers = state.users.filter((member) => ["seller", "seller_cashier"].includes(member.role));
@@ -335,8 +336,8 @@ function teamPanel(state, user) {
                     <tr>
                       <td>${escapeHtml(row.seller.name)}<br><small>${Number(row.seller.commissionRate || 0).toFixed(2)}%</small></td>
                       <td>${row.sales.length}</td>
-                      <td>${money(row.total)}</td>
-                      <td>${money(row.commission)}</td>
+                      <td>${displayMoney(row.total, hideFinancialValues)}</td>
+                      <td>${displayMoney(row.commission, hideFinancialValues)}</td>
                       <td>${row.sales[0] ? shortDate(row.sales.slice().sort(byDateDesc)[0].date) : "Sem vendas"}</td>
                     </tr>
                   `

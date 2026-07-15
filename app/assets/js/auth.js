@@ -19,7 +19,7 @@ export async function ensureSupabaseClient() {
   if (supabase) return supabase;
   if (supabaseClientPromise) return supabaseClientPromise;
 
-  supabaseClientPromise = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
+  supabaseClientPromise = import("../vendor/supabase-js.mjs")
     .then(({ createClient }) => {
       supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         auth: {
@@ -50,6 +50,13 @@ async function waitForSupabaseClient(timeoutMs = 2500) {
   return Promise.race([
     ensureSupabaseClient(),
     new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+  ]);
+}
+
+function withTimeout(promise, timeoutMs, fallbackValue = null) {
+  return Promise.race([
+    promise,
+    new Promise((resolve) => setTimeout(() => resolve(fallbackValue), timeoutMs)),
   ]);
 }
 
@@ -460,7 +467,7 @@ export async function currentUser() {
 }
 
 export async function login(email, password) {
-  await ensureSupabaseClient();
+  await waitForSupabaseClient(5000);
   if (!supabase) {
     return { ok: false, message: supabaseUnavailableMessage() };
   }
@@ -474,7 +481,7 @@ export async function login(email, password) {
     return { ok: false, message: "E-mail ou senha inválidos." };
   }
 
-  const syncedUser = await syncAuthenticatedUser(data.user || data.session?.user);
+  const syncedUser = await withTimeout(syncAuthenticatedUser(data.user || data.session?.user), 10000, null);
   if (!syncedUser) {
     await supabase.auth.signOut();
     clearBrowserPrivateData();
@@ -686,14 +693,17 @@ export function listenToAuthChanges() {
     if (!client) return;
 
     client.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        syncAuthenticatedUser(session.user).then(() => {
-          window.dispatchEvent(new CustomEvent("auth:changed"));
-        });
-      } else {
+      setTimeout(() => {
+        if (session?.user) {
+          syncAuthenticatedUser(session.user).finally(() => {
+            window.dispatchEvent(new CustomEvent("auth:changed"));
+          });
+          return;
+        }
+
         clearBrowserPrivateData();
         window.dispatchEvent(new CustomEvent("auth:changed"));
-      }
+      }, 0);
     });
   });
 }

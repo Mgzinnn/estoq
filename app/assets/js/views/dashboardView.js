@@ -1,4 +1,4 @@
-﻿import { loadState } from "../store.js";
+import { loadState } from "../store.js";
 import { icon } from "../icons.js";
 import { syncStockMovementsFromSupabase } from "../inventoryApi.js";
 import { syncProductsFromSupabase } from "../productsApi.js";
@@ -7,12 +7,12 @@ import { byDateDesc, customerName, daysUntilDate, displayMoney, escapeHtml, hasP
 import { updateState } from "../store.js";
 
 const dashboardMessages = [
-  "BÃ­blica: Entregue seus planos ao Senhor e avance com sabedoria hoje.",
+  "Bíblica: Entregue seus planos ao Senhor e avance com sabedoria hoje.",
   "Motivacional: Pequenas vendas bem registradas constroem uma empresa forte.",
-  "Financeira: Lucro bom nasce de estoque certo, caixa claro e decisÃ£o rÃ¡pida.",
-  "BÃ­blica: Seja fiel no pouco, cuide bem do que estÃ¡ em suas mÃ£os.",
-  "Motivacional: O movimento de hoje vira o crescimento de amanhÃ£.",
-  "Financeira: Dinheiro parado em estoque errado tambÃ©m custa caro.",
+  "Financeira: Lucro bom nasce de estoque certo, caixa claro e decisão rápida.",
+  "Bíblica: Seja fiel no pouco, cuide bem do que está em suas mãos.",
+  "Motivacional: O movimento de hoje vira o crescimento de amanhã.",
+  "Financeira: Dinheiro parado em estoque errado também custa caro.",
 ];
 
 let dashboardMessageIndex = 0;
@@ -62,10 +62,10 @@ function onboardingPanel(state, user) {
   const teamDone = state.users.some((member) => member.companyId === state.settings.companyId && member.role !== "owner" && member.active !== false);
   const saleDone = state.sales.some(validSale);
   const steps = [
-    { title: "Dados da empresa", helper: "Confirme nome, responsÃ¡vel e preferÃªncias.", route: "/settings", action: "Ajustar", done: companyDone },
-    { title: "Primeiro produto", helper: "Cadastre produtos com preÃ§o, estoque mÃ­nimo e cÃ³digo.", route: "/products", action: "Cadastrar", done: productDone },
-    { title: "Entrada de estoque", helper: "Informe a quantidade inicial para vender com seguranÃ§a.", route: "/inventory", action: "Entrada", done: stockDone },
-    { title: "Equipe", helper: "Cadastre gerente, caixa ou vendedor com permissÃ£o correta.", route: "/settings", action: "Adicionar", done: teamDone },
+    { title: "Dados da empresa", helper: "Confirme nome, responsável e preferências.", route: "/settings", action: "Ajustar", done: companyDone },
+    { title: "Primeiro produto", helper: "Cadastre produtos com preço, estoque mínimo e código.", route: "/products", action: "Cadastrar", done: productDone },
+    { title: "Entrada de estoque", helper: "Informe a quantidade inicial para vender com segurança.", route: "/inventory", action: "Entrada", done: stockDone },
+    { title: "Equipe", helper: "Cadastre gerente, caixa ou vendedor com permissão correta.", route: "/settings", action: "Adicionar", done: teamDone },
     { title: "Venda teste", helper: "Registre uma venda simples e confira caixa e estoque.", route: "/sale", action: "Vender", done: saleDone },
   ];
   const completed = steps.filter((step) => step.done).length;
@@ -77,7 +77,7 @@ function onboardingPanel(state, user) {
         <div>
           <span class="eyebrow">Primeiros passos</span>
           <h2>Deixe sua loja pronta para vender</h2>
-          <p>${completed} de ${steps.length} passos concluÃ­dos. Siga essa ordem para configurar sem complicaÃ§Ã£o.</p>
+          <p>${completed} de ${steps.length} passos concluídos. Siga essa ordem para configurar sem complicação.</p>
         </div>
         <button class="button ghost" type="button" data-dismiss-onboarding>Ocultar guia</button>
       </div>
@@ -114,7 +114,7 @@ function salesChart(sales, hideValues) {
     <div class="chart-card modern-chart-card">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Ãšltimos 7 dias</span>
+          <span class="eyebrow">Últimos 7 dias</span>
           <h2>Vendas</h2>
         </div>
         ${icon("chart")}
@@ -157,7 +157,7 @@ function recentMovementCards(state, recent) {
     )
     .join("");
 
-  return cards || '<div class="empty-state compact-empty">Nenhuma movimentaÃ§Ã£o registrada ainda.</div>';
+  return cards || '<div class="empty-state compact-empty">Nenhuma movimentação registrada ainda.</div>';
 }
 
 function saleItemQty(item) {
@@ -360,7 +360,7 @@ function sparkline(values) {
     .join(" ");
 
   return `
-    <svg class="kpi-sparkline" viewBox="0 0 100 38" role="img" aria-label="TendÃªncia">
+    <svg class="kpi-sparkline" viewBox="0 0 100 38" role="img" aria-label="Tendência">
       <polyline points="${points}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
     </svg>
   `;
@@ -412,14 +412,14 @@ function smartSummary({ state, sales, todaySales, monthSales, lowStock, openRece
   const messages = [];
 
   if (todaySales.length) messages.push(`Hoje sua loja registrou ${todaySales.length} venda(s), somando ${displayMoney(todayTotal, hideValues)}.`);
-  if (monthSales.length) messages.push(`No mÃªs, o faturamento acumulado estÃ¡ em ${displayMoney(monthTotal, hideValues)}.`);
-  if (bestProduct) messages.push(`${escapeHtml(bestProduct.name)} Ã© o produto com maior giro no perÃ­odo analisado.`);
-  if (lowStock.length) messages.push(`${lowStock.length} produto(s) estÃ£o abaixo do estoque mÃ­nimo e pedem reposiÃ§Ã£o.`);
-  if (nearExpiry.length) messages.push(`${nearExpiry.length} produto(s) estÃ£o prÃ³ximos do vencimento e merecem atenÃ§Ã£o.`);
-  if (openReceivables.length) messages.push(`HÃ¡ ${openReceivables.length} conta(s) a receber em aberto.`);
+  if (monthSales.length) messages.push(`No mês, o faturamento acumulado está em ${displayMoney(monthTotal, hideValues)}.`);
+  if (bestProduct) messages.push(`${escapeHtml(bestProduct.name)} é o produto com maior giro no período analisado.`);
+  if (lowStock.length) messages.push(`${lowStock.length} produto(s) estão abaixo do estoque mínimo e pedem reposição.`);
+  if (nearExpiry.length) messages.push(`${nearExpiry.length} produto(s) estão próximos do vencimento e merecem atenção.`);
+  if (openReceivables.length) messages.push(`Há ${openReceivables.length} conta(s) a receber em aberto.`);
 
   if (!messages.length) {
-    messages.push("Seu painel estÃ¡ pronto. Cadastre produtos, registre vendas e acompanhe os indicadores aqui em tempo real.");
+    messages.push("Seu painel está pronto. Cadastre produtos, registre vendas e acompanhe os indicadores aqui em tempo real.");
   }
 
   return `
@@ -427,9 +427,9 @@ function smartSummary({ state, sales, todaySales, monthSales, lowStock, openRece
       <div class="section-head">
         <div>
           <span class="eyebrow">Resumo inteligente</span>
-          <h2>O que merece sua atenÃ§Ã£o agora</h2>
+          <h2>O que merece sua atenção agora</h2>
         </div>
-        <span class="ai-pill">AnÃ¡lise local</span>
+        <span class="ai-pill">Análise local</span>
       </div>
       <div class="smart-summary-list">
         ${messages.slice(0, 5).map((message) => `<p>${message}</p>`).join("")}
@@ -463,7 +463,7 @@ function topProducts(state, sales, limit = 5) {
 function paymentBreakdown(sales) {
   const totals = new Map();
   sales.forEach((sale) => {
-    const payment = sale.payment || "NÃ£o informado";
+    const payment = sale.payment || "Não informado";
     totals.set(payment, (totals.get(payment) || 0) + saleTotal(sale));
   });
   return [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -485,11 +485,11 @@ function salesLineChart(series, hideValues) {
       <div class="section-head">
         <div>
           <span class="eyebrow">Receita</span>
-          <h2>EvoluÃ§Ã£o dos Ãºltimos 7 dias</h2>
+          <h2>Evolução dos últimos 7 dias</h2>
         </div>
         ${icon("chart")}
       </div>
-      <svg class="premium-line-chart" viewBox="0 0 100 96" preserveAspectRatio="none" role="img" aria-label="Receita dos Ãºltimos 7 dias">
+      <svg class="premium-line-chart" viewBox="0 0 100 96" preserveAspectRatio="none" role="img" aria-label="Receita dos últimos 7 dias">
         <polygon points="${area}" fill="rgba(26, 107, 58, 0.12)"></polygon>
         <polyline points="${points}" fill="none" stroke="#1a6b3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
       </svg>
@@ -562,14 +562,14 @@ function aiInsightsPanel({ state, sales, lowStock, openReceivables, hideValues }
   const receivableTotal = openReceivables.reduce((sum, item) => sum + Number(item.amount), 0);
   const insights = [
     lowStock.length
-      ? { title: "ReposiÃ§Ã£o recomendada", text: `${lowStock.length} produto(s) estÃ£o abaixo do mÃ­nimo. Priorize os itens de maior giro.`, tone: "warning" }
-      : { title: "Estoque controlado", text: "Nenhum produto ativo estÃ¡ abaixo do mÃ­nimo neste momento.", tone: "success" },
+      ? { title: "Reposição recomendada", text: `${lowStock.length} produto(s) estão abaixo do mínimo. Priorize os itens de maior giro.`, tone: "warning" }
+      : { title: "Estoque controlado", text: "Nenhum produto ativo está abaixo do mínimo neste momento.", tone: "success" },
     noSales.length
-      ? { title: "Produtos parados", text: `${noSales.map((product) => product.name).join(", ")} nÃ£o tiveram vendas recentes.`, tone: "warning" }
-      : { title: "Giro saudÃ¡vel", text: "NÃ£o hÃ¡ produtos parados suficientes para gerar alerta agora.", tone: "success" },
+      ? { title: "Produtos parados", text: `${noSales.map((product) => product.name).join(", ")} não tiveram vendas recentes.`, tone: "warning" }
+      : { title: "Giro saudável", text: "Não há produtos parados suficientes para gerar alerta agora.", tone: "success" },
     receivableTotal
-      ? { title: "A receber", text: `${displayMoney(receivableTotal, hideValues)} em aberto. Bom momento para fazer cobranÃ§a amigÃ¡vel.`, tone: "info" }
-      : { title: "Fiado em ordem", text: "NÃ£o hÃ¡ valores em aberto no perÃ­odo analisado.", tone: "success" },
+      ? { title: "A receber", text: `${displayMoney(receivableTotal, hideValues)} em aberto. Bom momento para fazer cobrança amigável.`, tone: "info" }
+      : { title: "Fiado em ordem", text: "Não há valores em aberto no período analisado.", tone: "success" },
   ];
 
   return `
@@ -577,8 +577,8 @@ function aiInsightsPanel({ state, sales, lowStock, openReceivables, hideValues }
       <div class="section-head">
         <div>
           <span class="eyebrow">Insights da IA</span>
-          <h2>RecomendaÃ§Ãµes automÃ¡ticas</h2>
-          <small class="muted">AnÃ¡lise feita com os dados do prÃ³prio ESTOQ.</small>
+          <h2>Recomendações automáticas</h2>
+          <small class="muted">Análise feita com os dados do próprio ESTOQ.</small>
         </div>
       </div>
       <div class="insight-grid">
@@ -607,7 +607,7 @@ function recentSalesTable(state, sales, hideValues) {
         <tr>
           <td><strong>${customerName(state, sale.customerId)}</strong><small>${shortDate(sale.date)}</small></td>
           <td>${escapeHtml(sale.payment || "-")}</td>
-          <td>${escapeHtml(sale.sellerName || sale.cashierName || "NÃ£o informado")}</td>
+          <td>${escapeHtml(sale.sellerName || sale.cashierName || "Não informado")}</td>
           <td><b>${displayMoney(sale.total, hideValues)}</b></td>
         </tr>
       `
@@ -618,8 +618,8 @@ function recentSalesTable(state, sales, hideValues) {
     <section class="premium-panel table-panel">
       <div class="section-head">
         <div>
-          <span class="eyebrow">HistÃ³rico</span>
-          <h2>Ãšltimas vendas</h2>
+          <span class="eyebrow">Histórico</span>
+          <h2>Últimas vendas</h2>
         </div>
         <button class="button soft compact-button" type="button" data-route="/sale">Ver vendas</button>
       </div>
@@ -629,7 +629,7 @@ function recentSalesTable(state, sales, hideValues) {
             <tr>
               <th>Cliente</th>
               <th>Pagamento</th>
-              <th>ResponsÃ¡vel</th>
+              <th>Responsável</th>
               <th>Total</th>
             </tr>
           </thead>
@@ -652,13 +652,13 @@ function wireDashboard() {
     const state = loadState();
     const user = state.users.find((item) => item.id === state.session);
     if (!hasPermission(user, "viewFinancialValues")) {
-      toast(`${user?.role === "seller" ? "Vendedor" : "Caixa"} nÃ£o tem permissÃ£o para visualizar valores financeiros.`, "danger");
+      toast(`${user?.role === "seller" ? "Vendedor" : "Caixa"} não tem permissão para visualizar valores financeiros.`, "danger");
       return;
     }
     updateState((state) => {
       state.settings.hideValues = !state.settings.hideValues;
     });
-    toast("VisualizaÃ§Ã£o de valores atualizada.");
+    toast("Visualização de valores atualizada.");
   });
 
   const message = document.querySelector("[data-dashboard-message]");
@@ -693,7 +693,7 @@ function wireDashboard() {
 
     const error = results.find((result) => result && result.ok === false);
     if (error) {
-      toast(error.message || "NÃ£o foi possÃ­vel atualizar o dashboard.", "danger");
+      toast(error.message || "Não foi possível atualizar o dashboard.", "danger");
       return;
     }
 

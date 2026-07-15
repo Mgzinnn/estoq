@@ -27,7 +27,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.stripe.com; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://uoagrbooqtrflefczhxj.supabase.co https://viacep.com.br https://cdn.jsdelivr.net https://unpkg.com https://api.stripe.com https://checkout.stripe.com https://r.stripe.com; frame-src https://checkout.stripe.com https://billing.stripe.com https://js.stripe.com; form-action 'self'"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.stripe.com; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://uoagrbooqtrflefczhxj.supabase.co https://viacep.com.br https://api.stripe.com https://checkout.stripe.com https://r.stripe.com; frame-src https://checkout.stripe.com https://billing.stripe.com https://js.stripe.com; form-action 'self'"
         }
       ]
     },

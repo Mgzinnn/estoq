@@ -3,7 +3,7 @@ import { syncReportSnapshotFromSupabase } from "../reportsApi.js";
 import { syncSalesFromSupabase } from "../salesApi.js";
 import { loadState } from "../store.js";
 import { syncTeamFromSupabase } from "../teamApi.js";
-import { byDateDesc, customerName, escapeHtml, inPeriod, localDateKey, money, productName, shortDate, toast } from "../utils.js";
+import { byDateDesc, customerName, displayMoney, escapeHtml, inPeriod, localDateKey, productName, shortDate, toast } from "../utils.js";
 
 let reportPeriod = "month";
 let reportLoading = false;
@@ -365,7 +365,7 @@ function barChart(rows) {
   `;
 }
 
-function donutChart(payments, total) {
+function donutChart(payments, total, hideFinancialValues = false) {
   let current = 0;
   const colors = ["#16A34A", "#0f766e", "#2563eb", "#f59e0b", "#64748b"];
   const slices = payments.map((row, index) => {
@@ -390,7 +390,7 @@ function donutChart(payments, total) {
                   (row, index) => `
                     <div>
                       <span><i style="background:${colors[index % colors.length]}"></i>${escapeHtml(row.payment)}</span>
-                      <strong>${money(row.total)}</strong>
+                      <strong>${displayMoney(row.total, hideFinancialValues)}</strong>
                     </div>
                   `
                 )
@@ -468,6 +468,7 @@ function wireReports() {
 
 export function renderReports() {
   const state = loadState();
+  const hideFinancialValues = Boolean(state.settings.hideValues);
   const snapshot = currentSnapshot(state);
   const metrics = snapshot.metrics || {};
   const previous = snapshot.previousMetrics || {};
@@ -500,7 +501,7 @@ export function renderReports() {
       <section class="executive-kpi-grid">
         ${kpiCard({
           title: "Receita",
-          value: money(metrics.gross),
+          value: displayMoney(metrics.gross, hideFinancialValues),
           helper: `${metrics.salesCount || 0} venda(s) no ${periodLabel(reportPeriod)}`,
           trend: trendText(metrics.gross, previous.gross),
           iconName: "cash",
@@ -510,7 +511,7 @@ export function renderReports() {
         })}
         ${kpiCard({
           title: "Lucro",
-          value: money(metrics.profit),
+          value: displayMoney(metrics.profit, hideFinancialValues),
           helper: `${Number(metrics.margin || 0)}% de margem bruta`,
           trend: trendText(metrics.profit, previous.profit),
           iconName: "chart",
@@ -520,7 +521,7 @@ export function renderReports() {
         })}
         ${kpiCard({
           title: "A receber",
-          value: money(metrics.pending),
+          value: displayMoney(metrics.pending, hideFinancialValues),
           helper: "Valores em aberto de vendas fiado",
           trend: Number(metrics.pending || 0) ? "Acompanhar recebimento" : "Sem pendências no período",
           iconName: "receipt",
@@ -530,7 +531,7 @@ export function renderReports() {
         })}
         ${kpiCard({
           title: "Ticket médio",
-          value: money(metrics.averageTicket),
+          value: displayMoney(metrics.averageTicket, hideFinancialValues),
           helper: "Valor médio por venda",
           trend: trendText(metrics.averageTicket, previous.averageTicket),
           iconName: "cart",
@@ -542,7 +543,7 @@ export function renderReports() {
 
       <section class="executive-kpi-grid compact">
         ${kpiCard({ title: "Produtos vendidos", value: Number(metrics.unitsSold || 0), helper: "Itens movimentados por venda", trend: trendText(metrics.unitsSold, previous.unitsSold), iconName: "box", values: sparkValues })}
-        ${kpiCard({ title: "Capital parado", value: money(metrics.stockCost), helper: "Custo estimado do estoque", trend: "Baseado no custo cadastrado", iconName: "cash", tone: "amber", values: [metrics.stockCost / 3, metrics.stockCost / 2, metrics.stockCost] })}
+        ${kpiCard({ title: "Capital parado", value: displayMoney(metrics.stockCost, hideFinancialValues), helper: "Custo estimado do estoque", trend: "Baseado no custo cadastrado", iconName: "cash", tone: "amber", values: [metrics.stockCost / 3, metrics.stockCost / 2, metrics.stockCost] })}
         ${kpiCard({ title: "Produtos em estoque", value: Number(metrics.productsCount || 0), helper: "Produtos cadastrados", trend: "Catálogo atual", iconName: "box", tone: "green", values: [1, 2, Number(metrics.productsCount || 0)] })}
         ${kpiCard({ title: "Estoque baixo", value: Number(metrics.lowStockCount || 0), helper: "Produtos pedindo reposição", trend: Number(metrics.lowStockCount || 0) ? "Precisa de atenção" : "Estoque saudável", iconName: "chart", tone: Number(metrics.lowStockCount || 0) ? "amber" : "green", values: [0, Number(metrics.lowStockCount || 0), 1] })}
       </section>
@@ -554,7 +555,7 @@ export function renderReports() {
               <span class="eyebrow">Receita</span>
               <h3>Evolução dos últimos 7 dias</h3>
             </div>
-            <strong>${money((snapshot.revenueSeries || []).reduce((sum, row) => sum + row.value, 0))}</strong>
+            <strong>${displayMoney((snapshot.revenueSeries || []).reduce((sum, row) => sum + row.value, 0), hideFinancialValues)}</strong>
           </div>
           ${areaChart(snapshot.revenueSeries || [])}
         </article>
@@ -576,7 +577,7 @@ export function renderReports() {
               <h3>Formas de pagamento</h3>
             </div>
           </div>
-          ${donutChart(snapshot.payments || [], metrics.gross)}
+          ${donutChart(snapshot.payments || [], metrics.gross, hideFinancialValues)}
         </article>
 
         <article class="executive-report-card span-2">
@@ -585,7 +586,7 @@ export function renderReports() {
               <span class="eyebrow">Resultado</span>
               <h3>Lucro x receita</h3>
             </div>
-            <strong>${money(metrics.netProfit)}</strong>
+            <strong>${displayMoney(metrics.netProfit, hideFinancialValues)}</strong>
           </div>
           ${dualAreaChart(snapshot.monthlySeries || [])}
         </article>
@@ -636,10 +637,10 @@ export function renderReports() {
                     <span class="seller-avatar">${escapeHtml(seller.initials || `#${index + 1}`)}</span>
                     <div>
                       <strong>${seller.sellerName}</strong>
-                      <small>${Number(seller.count || 0)} venda(s) · comissão ${money(seller.commission)}</small>
+                      <small>${Number(seller.count || 0)} venda(s) · comissão ${displayMoney(seller.commission, hideFinancialValues)}</small>
                       <span class="progress-track"><i style="width:${progress}%"></i></span>
                     </div>
-                    <b>${money(seller.total)}</b>
+                    <b>${displayMoney(seller.total, hideFinancialValues)}</b>
                   </div>
                 `;
               })
@@ -667,9 +668,9 @@ export function renderReports() {
                       <td>${sale.customerName || "Cliente avulso"}</td>
                       <td>${sale.productName || "Produto removido"}</td>
                       <td>${escapeHtml(sale.payment || "Não informado")}</td>
-                      <td>${sale.sellerName || "Não informado"}${Number(sale.sellerCommissionAmount || 0) ? `<small>${money(sale.sellerCommissionAmount)}</small>` : ""}</td>
+                      <td>${sale.sellerName || "Não informado"}${Number(sale.sellerCommissionAmount || 0) ? `<small>${displayMoney(sale.sellerCommissionAmount, hideFinancialValues)}</small>` : ""}</td>
                       <td>${statusBadge(sale.status)}</td>
-                      <td><strong>${money(sale.total)}</strong></td>
+                      <td><strong>${displayMoney(sale.total, hideFinancialValues)}</strong></td>
                     </tr>
                   `
                 )

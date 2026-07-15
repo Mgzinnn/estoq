@@ -1,7 +1,7 @@
 import { receiveAccountInSupabase, registerCashClosingInSupabase, registerCashExpenseInSupabase } from "../financeApi.js";
 import { icon } from "../icons.js";
 import { loadState } from "../store.js";
-import { byDateDesc, customerName, escapeHtml, formData, hasPlanFeature, inPeriod, money, shortDate, toast } from "../utils.js";
+import { byDateDesc, customerName, displayMoney, escapeHtml, formData, hasPermission, hasPlanFeature, inPeriod, money, parseMoneyInput, shortDate, toast } from "../utils.js";
 
 let cashPeriod = "day";
 let cashSelectedDate = localDateValue();
@@ -31,13 +31,15 @@ function openReceiveModal(receivableId) {
   const state = loadState();
   const receivable = state.accountsReceivable.find((item) => item.id === receivableId);
   if (!receivable) return;
+  const user = state.users.find((item) => item.id === state.session);
+  const hideFinancialValues = Boolean(state.settings.hideValues || !hasPermission(user, "viewFinancialValues"));
 
   const modal = document.createElement("div");
   modal.className = "payment-modal";
   modal.innerHTML = `
     <div class="payment-panel small-panel">
       <span class="eyebrow">Conta a receber</span>
-      <h2>${money(receivable.amount)}</h2>
+      <h2>${cashMoney(receivable.amount, hideFinancialValues)}</h2>
       <p class="muted">${customerName(state, receivable.customerId)} - ${formatDueDate(receivable.dueDate)}</p>
       <label>Forma de recebimento
         <select name="payment">
@@ -93,7 +95,7 @@ function wireCash() {
 
     const result = await registerCashExpenseInSupabase({
       description: data.description,
-      amount: data.amount,
+      amount: parseMoneyInput(data.amount),
       payment: data.payment,
     });
 
@@ -118,8 +120,9 @@ function wireCash() {
     const todayMovements = state.cashMovements.filter((item) => inPeriod(item.date, "day"));
     const income = todayMovements.filter((item) => item.type === "entrada").reduce((sum, item) => sum + Number(item.amount), 0);
     const expense = todayMovements.filter((item) => item.type === "saida").reduce((sum, item) => sum + Number(item.amount), 0);
-    const expected = Number(data.openingAmount || 0) + income - expense;
-    const counted = Number(data.countedAmount || 0);
+    const openingAmount = parseMoneyInput(data.openingAmount);
+    const counted = parseMoneyInput(data.countedAmount);
+    const expected = openingAmount + income - expense;
     const button = closingForm.querySelector('button[type="submit"]');
     const originalText = button?.textContent || "";
 
@@ -129,7 +132,7 @@ function wireCash() {
     }
 
     const result = await registerCashClosingInSupabase({
-      openingAmount: data.openingAmount,
+      openingAmount,
       expectedAmount: expected,
       countedAmount: counted,
       responsible: data.responsible,
@@ -168,7 +171,11 @@ function wireCash() {
   });
 }
 
-function movementCards(movements) {
+function cashMoney(value, hideFinancialValues) {
+  return displayMoney(value, hideFinancialValues);
+}
+
+function movementCards(movements, hideFinancialValues) {
   const cards = movements
     .slice()
     .sort(byDateDesc)
@@ -181,7 +188,7 @@ function movementCards(movements) {
           </div>
           <div class="ledger-meta">
             <span class="badge ${item.type === "entrada" ? "success" : "warning"}">${item.type === "entrada" ? "Venda" : "Saída"}</span>
-            <b>${money(item.amount)}</b>
+            <b>${cashMoney(item.amount, hideFinancialValues)}</b>
           </div>
         </div>
       `
@@ -191,7 +198,7 @@ function movementCards(movements) {
   return cards || '<div class="empty-state compact-empty">Nenhum movimento neste período.</div>';
 }
 
-function receivableCards(state, openReceivables) {
+function receivableCards(state, openReceivables, hideFinancialValues) {
   const cards = openReceivables
     .slice()
     .sort(byDateDesc)
@@ -203,7 +210,7 @@ function receivableCards(state, openReceivables) {
             <small>${escapeHtml(item.description || "Venda fiado")} - vence ${formatDueDate(item.dueDate)}</small>
           </div>
           <div class="ledger-meta">
-            <b>${money(item.amount)}</b>
+            <b>${cashMoney(item.amount, hideFinancialValues)}</b>
             <button class="button soft" type="button" data-receive-account="${item.id}">Receber</button>
           </div>
         </div>
@@ -214,7 +221,7 @@ function receivableCards(state, openReceivables) {
   return cards || '<div class="empty-state compact-empty">Nenhuma conta em aberto.</div>';
 }
 
-function closingCards(cashClosings) {
+function closingCards(cashClosings, hideFinancialValues) {
   const cards = cashClosings
     .slice()
     .sort(byDateDesc)
@@ -223,8 +230,8 @@ function closingCards(cashClosings) {
       (closing) => `
         <div class="mini-ledger-row">
           <span>${shortDate(closing.date)}</span>
-          <strong>${money(closing.expectedAmount)}</strong>
-          <span class="badge ${Number(closing.difference) === 0 ? "success" : "warning"}">${money(closing.difference)}</span>
+          <strong>${cashMoney(closing.expectedAmount, hideFinancialValues)}</strong>
+          <span class="badge ${Number(closing.difference) === 0 ? "success" : "warning"}">${cashMoney(closing.difference, hideFinancialValues)}</span>
         </div>
       `
     )
@@ -364,6 +371,8 @@ function renderCashLegacy() {
 
 export function renderCash() {
   const state = loadState();
+  const user = state.users.find((item) => item.id === state.session);
+  const hideFinancialValues = Boolean(state.settings.hideValues || !hasPermission(user, "viewFinancialValues"));
   const movements = state.cashMovements.filter((item) => inCashPeriod(item.date));
   const income = movements.filter((item) => item.type === "entrada").reduce((sum, item) => sum + item.amount, 0);
   const expense = movements.filter((item) => item.type === "saida").reduce((sum, item) => sum + item.amount, 0);
@@ -405,7 +414,7 @@ export function renderCash() {
           <article>
             <span class="cash-stat-icon mini">${icon("cash", 18)}</span>
             <small>Total a receber</small>
-            <strong>${money(openTotal)}</strong>
+            <strong>${cashMoney(openTotal, hideFinancialValues)}</strong>
           </article>
           <article>
             <span class="cash-stat-icon mini blue">${icon("users", 18)}</span>
@@ -415,16 +424,16 @@ export function renderCash() {
           <article>
             <span class="cash-stat-icon mini amber">${icon("receipt", 18)}</span>
             <small>A vencer em 7 dias</small>
-            <strong>${money(receivableDueSoonTotal)}</strong>
+            <strong>${cashMoney(receivableDueSoonTotal, hideFinancialValues)}</strong>
           </article>
           <article>
             <span class="cash-stat-icon mini red">${icon("receipt", 18)}</span>
             <small>Vencidas</small>
-            <strong>${money(overdueTotal)}</strong>
+            <strong>${cashMoney(overdueTotal, hideFinancialValues)}</strong>
           </article>
         </div>
         <div class="cash-receivable-list">
-          ${receivableCards(state, openReceivables)}
+          ${receivableCards(state, openReceivables, hideFinancialValues)}
         </div>
       </section>
     `
@@ -438,12 +447,12 @@ export function renderCash() {
       </div>
 
       <section class="cash-premium-stats">
-        ${statCard({ title: `Entradas ${cashLabel}`, value: money(income), detail: "Vendas realizadas", iconName: "cash", tone: "green" })}
-        ${statCard({ title: `Sa&iacute;das ${cashLabel}`, value: money(expense), detail: "Despesas registradas", iconName: "swap", tone: "amber" })}
-        ${statCard({ title: `Saldo ${cashLabel}`, value: money(balance), detail: "Resultado filtrado", iconName: "cash", tone: "blue" })}
+        ${statCard({ title: `Entradas ${cashLabel}`, value: cashMoney(income, hideFinancialValues), detail: "Vendas realizadas", iconName: "cash", tone: "green" })}
+        ${statCard({ title: `Sa&iacute;das ${cashLabel}`, value: cashMoney(expense, hideFinancialValues), detail: "Despesas registradas", iconName: "swap", tone: "amber" })}
+        ${statCard({ title: `Saldo ${cashLabel}`, value: cashMoney(balance, hideFinancialValues), detail: "Resultado filtrado", iconName: "cash", tone: "blue" })}
         ${
           allowReceivables
-            ? statCard({ title: "A receber", value: money(openTotal), detail: `${openReceivables.length} contas em aberto`, iconName: "users", tone: "purple" })
+            ? statCard({ title: "A receber", value: cashMoney(openTotal, hideFinancialValues), detail: `${openReceivables.length} contas em aberto`, iconName: "users", tone: "purple" })
             : ""
         }
       </section>
@@ -471,7 +480,7 @@ export function renderCash() {
               </label>
             </div>
             <div class="ledger-list cash-ledger-list cash-premium-ledger">
-              ${movementCards(movements)}
+              ${movementCards(movements, hideFinancialValues)}
             </div>
           </section>
 
@@ -496,7 +505,7 @@ export function renderCash() {
             </div>
             <div class="form-grid cash-form-grid">
               <label>Valor
-                <input name="amount" type="number" step="0.01" min="0" required placeholder="R$ 0,00" />
+                <input name="amount" inputmode="decimal" required placeholder="R$ 0,00" />
               </label>
               <label>Pagamento
                 <select name="payment">
@@ -524,10 +533,10 @@ export function renderCash() {
             </div>
             <div class="form-grid cash-form-grid">
               <label>Saldo inicial
-                <input name="openingAmount" type="number" step="0.01" min="0" value="0" />
+                <input name="openingAmount" inputmode="decimal" value="0" />
               </label>
               <label>Valor contado
-                <input name="countedAmount" type="number" step="0.01" min="0" required />
+                <input name="countedAmount" inputmode="decimal" required />
               </label>
               <label class="span-2">Respons&aacute;vel
                 <input name="responsible" required placeholder="Quem fechou o caixa" />
@@ -547,7 +556,7 @@ export function renderCash() {
               </div>
             </div>
             <div class="mini-ledger-list">
-              ${closingCards(state.cashClosings)}
+              ${closingCards(state.cashClosings, hideFinancialValues)}
             </div>
           </section>
         </aside>

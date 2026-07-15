@@ -2,7 +2,6 @@ import { icon } from "./icons.js";
 import { toast } from "./utils.js";
 
 const HTML5_QRCODE_LOCAL_SRC = "./assets/vendor/html5-qrcode.min.js";
-const HTML5_QRCODE_CDN_SRC = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
 
 let libraryPromise = null;
 let activeScanner = null;
@@ -75,7 +74,7 @@ function loadHtml5Qrcode() {
       document.head.appendChild(script);
     });
 
-  libraryPromise = loadScript(HTML5_QRCODE_LOCAL_SRC).catch(() => loadScript(HTML5_QRCODE_CDN_SRC));
+  libraryPromise = loadScript(HTML5_QRCODE_LOCAL_SRC);
   return libraryPromise;
 }
 
@@ -145,7 +144,6 @@ function clearScriptIfFailed(src) {
 
 function resetLibraryPromiseOnFailure() {
   clearScriptIfFailed(HTML5_QRCODE_LOCAL_SRC);
-  clearScriptIfFailed(HTML5_QRCODE_CDN_SRC);
   libraryPromise = null;
 }
 

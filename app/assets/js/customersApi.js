@@ -109,13 +109,16 @@ export async function saveCustomerToSupabase(customer, customerId = null) {
   if (!hasPermission(currentLocalUser(), "manageCustomers")) return { ok: false, message: "Seu cargo não permite cadastrar clientes." };
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
+  const name = customer.name?.trim();
+  if (!name) return { ok: false, message: "Informe o nome do cliente." };
+
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
 
   const companyId = companyIdFromState();
   if (!companyId) return { ok: false, message: "Empresa não encontrada." };
 
-  const payload = toDbCustomer(customer, companyId);
+  const payload = toDbCustomer({ ...customer, name }, companyId);
   const request = customerId
     ? supabase.from("customers").update(payload).eq("id", customerId).eq("company_id", companyId).select("*").single()
     : supabase.from("customers").insert(payload).select("*").single();

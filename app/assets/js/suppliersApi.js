@@ -103,6 +103,9 @@ export async function saveSupplierToSupabase(payload) {
   if (!hasPermission(currentLocalUser(), "manageSuppliers")) return { ok: false, message: "Seu cargo não permite cadastrar fornecedores." };
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
+  const name = payload.name?.trim();
+  if (!name) return { ok: false, message: "Informe o nome do fornecedor." };
+
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
 
@@ -111,7 +114,7 @@ export async function saveSupplierToSupabase(payload) {
 
   const { error } = await supabase.from("suppliers").insert({
     company_id: companyId,
-    name: payload.name,
+    name,
     phone: payload.phone || null,
     document: payload.document || null,
     contact: payload.email || payload.contact || null,
@@ -135,6 +138,13 @@ export async function registerPurchaseInSupabase({ supplierId, productId, qty, u
   if (!hasPermission(currentLocalUser(), "manageSuppliers")) return { ok: false, message: "Seu cargo não permite registrar compras." };
   if (!canWriteBySubscription(loadState())) return { ok: false, message: subscriptionBlockedMessage(loadState()) };
 
+  const normalizedQty = Number(qty || 0);
+  const normalizedUnitCost = Number(unitCost || 0);
+  if (!supplierId) return { ok: false, message: "Selecione um fornecedor." };
+  if (!productId) return { ok: false, message: "Selecione um produto." };
+  if (!normalizedQty || normalizedQty <= 0) return { ok: false, message: "Informe uma quantidade maior que zero." };
+  if (normalizedUnitCost < 0) return { ok: false, message: "O custo não pode ser negativo." };
+
   const session = await requireSupabaseSession();
   if (!session.ok) return session;
 
@@ -145,8 +155,8 @@ export async function registerPurchaseInSupabase({ supplierId, productId, qty, u
     p_company_id: companyId,
     p_supplier_id: supplierId || null,
     p_product_id: productId,
-    p_qty: Number(qty || 0),
-    p_unit_cost: Number(unitCost || 0),
+    p_qty: normalizedQty,
+    p_unit_cost: normalizedUnitCost,
     p_payment: payment,
   });
 

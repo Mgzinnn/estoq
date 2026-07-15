@@ -8,6 +8,7 @@ const SAFE_SETTINGS_KEYS = [
   "trialEndsAt",
   "currency",
   "theme",
+  "hideValues",
   "companyCreatedAt",
   "onboardingDismissed",
 ];
@@ -72,6 +73,7 @@ function migrateState(state) {
   state.settings.companyCode = state.settings.companyCode || "";
   state.settings.companyCreatedAt = state.settings.companyCreatedAt || new Date().toISOString();
   state.settings.onboardingDismissed = Boolean(state.settings.onboardingDismissed);
+  state.settings.hideValues = Boolean(state.settings.hideValues);
   state.companies = state.companies || [];
 
   state.customers = (state.customers || []).map((customer) => ({
