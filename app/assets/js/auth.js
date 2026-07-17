@@ -162,6 +162,7 @@ async function fetchMemberships(authUser) {
           low_stock_default,
           theme,
           trial_ends_at,
+          demo_access,
           created_at,
           company_code,
           stripe_customer_id,
@@ -291,6 +292,7 @@ function toCompanyOption(membership) {
     plan: company.plan || "professional",
     subscriptionStatus: company.subscription_status || "trial",
     trialEndsAt: company.trial_ends_at || "",
+    demoAccess: Boolean(company.demo_access),
     stripeCustomerId: company.stripe_customer_id || "",
     stripeSubscriptionId: company.stripe_subscription_id || "",
     stripePriceId: company.stripe_price_id || "",
@@ -357,6 +359,7 @@ function syncLocalState(authUser, membership, memberships = [], fallback = {}) {
     draft.settings.plan = company.plan || draft.settings.plan || "professional";
     draft.settings.subscriptionStatus = company.subscription_status || draft.settings.subscriptionStatus || "trial";
     draft.settings.trialEndsAt = company.trial_ends_at || draft.settings.trialEndsAt || "";
+    draft.settings.demoAccess = Boolean(company.demo_access);
     draft.settings.stripeCustomerId = company.stripe_customer_id || "";
     draft.settings.stripeSubscriptionId = company.stripe_subscription_id || "";
     draft.settings.stripePriceId = company.stripe_price_id || "";

@@ -36,7 +36,8 @@ function maxUsersForPlan(plan: string) {
   return 2147483647;
 }
 
-function maxUsersForCompany(company: { plan?: string; subscription_status?: string; trial_ends_at?: string | null; created_at?: string | null }) {
+function maxUsersForCompany(company: { plan?: string; subscription_status?: string; trial_ends_at?: string | null; created_at?: string | null; demo_access?: boolean }) {
+  if (company.demo_access) return 2147483647;
   const trialEnd = company.trial_ends_at || company.created_at;
   const trialActive = company.subscription_status === "trial" && (!trialEnd || new Date(trialEnd).getTime() > Date.now());
   return trialActive ? 2147483647 : maxUsersForPlan(company.plan || "professional");
@@ -103,7 +104,7 @@ Deno.serve(async (request) => {
 
     const { data: company, error: companyError } = await supabaseUser
       .from("companies")
-      .select("id, name, plan, subscription_status, trial_ends_at, created_at, company_code")
+      .select("id, name, plan, subscription_status, trial_ends_at, created_at, company_code, demo_access")
       .eq("id", companyId)
       .maybeSingle();
     if (companyError || !company) return jsonResponse({ error: "Empresa nao encontrada." }, 404);

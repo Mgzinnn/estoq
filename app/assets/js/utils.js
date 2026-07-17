@@ -240,12 +240,14 @@ export function trialDaysLeft(stateOrSettings = currentSettings()) {
 export function isTrialActive(stateOrSettings = currentSettings()) {
   const source = stateOrSettings || currentSettings();
   const settings = source.settings || source;
+  if (settings.demoAccess) return true;
   return settings.subscriptionStatus === "trial" && trialDaysLeft(settings) > 0;
 }
 
 export function currentAccessPlan(stateOrSettings = currentSettings()) {
   const source = stateOrSettings || currentSettings();
   const settings = source.settings || source;
+  if (settings.demoAccess) return "premium";
   return isTrialActive(settings) ? "premium" : currentPlan(settings);
 }
 
@@ -325,6 +327,7 @@ export function effectiveProductPrice(product) {
 export function subscriptionStatus(stateOrSettings = currentSettings()) {
   const source = stateOrSettings || currentSettings();
   const settings = source.settings || source;
+  if (settings.demoAccess) return "active";
   return settings.subscriptionStatus || "trial";
 }
 

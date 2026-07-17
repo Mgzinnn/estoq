@@ -143,6 +143,9 @@ export async function openStripeCustomerPortal() {
 
 export async function syncCurrentSubscriptionStatus() {
   await currentUser();
+  if (loadState().settings.demoAccess) {
+    return { ok: true, data: { status: "active", plan: "premium", demoAccess: true } };
+  }
   const {
     data: { session },
   } = await supabase.auth.getSession();

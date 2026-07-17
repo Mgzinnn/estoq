@@ -109,7 +109,7 @@ Deno.serve(async (request) => {
 
     const { data: membership, error: membershipError } = await supabaseUser
       .from("company_users")
-      .select("role, active, company:company_id(id, stripe_subscription_id)")
+      .select("role, active, company:company_id(id, stripe_subscription_id, demo_access)")
       .eq("company_id", companyId)
       .eq("user_id", user.id)
       .maybeSingle();
@@ -118,6 +118,22 @@ Deno.serve(async (request) => {
 
     if (membershipError || !membership?.active || membership.role !== "owner" || !company) {
       return jsonResponse({ error: "Somente o proprietário pode atualizar a assinatura." }, 403);
+    }
+
+    if (company.demo_access) {
+      return jsonResponse({
+        ok: true,
+        status: "active",
+        plan: "premium",
+        subscriptionId: null,
+        customerId: null,
+        priceId: null,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+        cancelAt: null,
+        canceledAt: null,
+        demoAccess: true,
+      });
     }
 
     if (!company.stripe_subscription_id) {

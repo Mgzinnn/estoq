@@ -5,6 +5,7 @@ import { currentAccessPlan, currentPlan, money, planLimitText, planPrice, planRu
 const statusLabels = {
   trial: "Teste grátis",
   trial_expired: "Teste encerrado",
+  demo: "Demo Premium",
   active: "Ativo",
   past_due: "Pagamento pendente",
   canceled: "Cancelado",
@@ -42,12 +43,13 @@ function trialInfo(settings) {
 
 function statusTone(status) {
   if (status === "canceling") return "warning";
-  if (status === "active") return "success";
+  if (status === "active" || status === "demo") return "success";
   if (status === "trial" || status === "trial_expired") return "warning";
   return "danger";
 }
 
 function subscriptionDisplayStatus(settings) {
+  if (settings.demoAccess) return "demo";
   if (settings.subscriptionStatus === "active" && settings.subscriptionCancelAtPeriodEnd) return "canceling";
   if (settings.subscriptionStatus === "trial" && trialInfo(settings).daysLeft <= 0) return "trial_expired";
   return settings.subscriptionStatus || "trial";
@@ -84,6 +86,7 @@ function planCanFitUsage(plan, state) {
 }
 
 function hasStripeSubscription(settings = {}) {
+  if (settings.demoAccess) return false;
   return Boolean(
     settings.stripeSubscriptionId ||
       settings.stripeCustomerId ||
@@ -206,6 +209,10 @@ function syncSubscriptionInBackground(state) {
 }
 
 function subscriptionNoteText({ displayStatus, status, cancelDate, trial, settings }) {
+  if (settings.demoAccess) {
+    return "Conta demo oficial com Premium permanente, sem prazo de expiracao e sem limitacao de teste.";
+  }
+
   if (displayStatus === "canceling") {
     return `Seu plano continua ativo até ${dateOnly(cancelDate)}. Depois dessa data, novos cadastros e vendas ficarão bloqueados até reativar a assinatura. Seus dados permanecem salvos para uma futura reativação.`;
   }
@@ -250,19 +257,24 @@ export function renderSubscription() {
   const userPercent = userLimit === "ilimitado" ? 8 : (state.users.length / Number(userLimit || 1)) * 100;
   const companyPercent = companyLimit === "ilimitado" ? 8 : (companyCount / Number(companyLimit || 1)) * 100;
   const trialActive = displayStatus === "trial";
+  const demoActive = displayStatus === "demo";
   const billingLinked = hasStripeSubscription(settings);
   const billingManageable = canManageBilling(settings, displayStatus);
-  const statusTitle = trialActive ? "Premium em teste" : planRules[accessPlan].label;
+  const statusTitle = demoActive ? "Premium permanente" : trialActive ? "Premium em teste" : planRules[accessPlan].label;
   const statusSubtitle = displayStatus === "canceling"
     ? `Ativo até ${dateOnly(cancelDate)}`
+    : demoActive
+      ? "Conta demo oficial sem expiracao"
     : trialActive
       ? `${trial.daysLeft} dia(s) restantes. Plano contratado: ${planRules[activePlan].label}`
       : displayStatus === "trial_expired"
         ? `Plano escolhido: ${planRules[activePlan].label}`
         : "Plano da empresa";
   queueMicrotask(wireSubscription);
-  queueMicrotask(() => autoStartCheckoutIfRequested(state, status, displayStatus));
-  queueMicrotask(() => syncSubscriptionInBackground(state));
+  if (!settings.demoAccess) {
+    queueMicrotask(() => autoStartCheckoutIfRequested(state, status, displayStatus));
+    queueMicrotask(() => syncSubscriptionInBackground(state));
+  }
 
   return `
     <div class="subscription-page">
@@ -298,12 +310,14 @@ export function renderSubscription() {
 
         <article class="panel subscription-action">
           <span class="eyebrow">Assinatura</span>
-          <h2>${billingManageable ? "Central da assinatura" : "Ativar teste grátis"}</h2>
-          <p>${billingManageable ? "Veja faturas, atualize a forma de pagamento, altere o plano ou cancele quando precisar. Se cancelar, os dados da empresa permanecem salvos para reativação futura." : "Você será direcionado para a Stripe para confirmar sua assinatura com segurança. A primeira cobrança acontece somente após os 15 dias grátis. Você pode cancelar a qualquer momento; se cancelar antes do fim do teste, não será cobrado e seus dados permanecem salvos."}</p>
+          <h2>${settings.demoAccess ? "Conta demo liberada" : billingManageable ? "Central da assinatura" : "Ativar teste gratis"}</h2>
+          <p>${settings.demoAccess ? "Esta empresa e a demo oficial do ESTOQ e permanece com Premium liberado para apresentacoes e testes internos." : billingManageable ? "Veja faturas, atualize a forma de pagamento, altere o plano ou cancele quando precisar. Se cancelar, os dados da empresa permanecem salvos para reativacao futura." : "Voce sera direcionado para a Stripe para confirmar sua assinatura com seguranca. A primeira cobranca acontece somente apos os 15 dias gratis. Voce pode cancelar a qualquer momento; se cancelar antes do fim do teste, nao sera cobrado e seus dados permanecem salvos."}</p>
           ${
-            billingManageable
-              ? `<button class="button primary wide" type="button" data-open-billing-portal>${displayStatus === "canceling" ? "Reativar ou gerenciar plano" : "Cancelar ou gerenciar plano"}</button>`
-              : `<button class="button primary wide" type="button" data-select-subscription-plan="${activePlan}">Começar 15 dias grátis</button>`
+            settings.demoAccess
+              ? `<button class="button primary wide" type="button" disabled>Premium permanente</button>`
+              : billingManageable
+                ? `<button class="button primary wide" type="button" data-open-billing-portal>${displayStatus === "canceling" ? "Reativar ou gerenciar plano" : "Cancelar ou gerenciar plano"}</button>`
+                : `<button class="button primary wide" type="button" data-select-subscription-plan="${activePlan}">Comecar 15 dias gratis</button>`
           }
         </article>
       </section>

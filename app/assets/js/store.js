@@ -6,6 +6,7 @@ const SAFE_SETTINGS_KEYS = [
   "plan",
   "subscriptionStatus",
   "trialEndsAt",
+  "demoAccess",
   "currency",
   "theme",
   "hideValues",
@@ -60,6 +61,7 @@ function migrateState(state) {
   state.settings.companyId = state.settings.companyId || "cmp_local";
   state.settings.plan = state.settings.plan || "professional";
   state.settings.subscriptionStatus = state.settings.subscriptionStatus || "trial";
+  state.settings.demoAccess = Boolean(state.settings.demoAccess);
   state.settings.subscriptionCancelAtPeriodEnd = Boolean(state.settings.subscriptionCancelAtPeriodEnd);
   state.settings.subscriptionCancelAt = state.settings.subscriptionCancelAt || "";
   state.settings.subscriptionCanceledAt = state.settings.subscriptionCanceledAt || "";
