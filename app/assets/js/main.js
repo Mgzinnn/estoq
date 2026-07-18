@@ -1,4 +1,4 @@
-import { renderApp } from "./router.js?v=estoq-app-cache-v5";
+import { renderApp } from "./router.js?v=estoq-app-cache-v6";
 import { listenToAuthChanges } from "./auth.js?v=estoq-app-cache-v2";
 import { applyTheme } from "./utils.js?v=estoq-app-cache-v2";
 

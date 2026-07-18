@@ -23,6 +23,27 @@ function formatExpirationDate(value) {
   return new Intl.DateTimeFormat("pt-BR").format(new Date(`${value}T00:00:00`));
 }
 
+function inventorySearchText(product) {
+  return normalize(`${product.name || ""} ${product.category || ""} ${product.barcode || ""}`);
+}
+
+function filterInventoryRows() {
+  const term = normalize(inventoryProductFilter);
+  const rows = document.querySelectorAll("[data-inventory-row]");
+  let visibleCount = 0;
+
+  rows.forEach((row) => {
+    const matchesText = !term || row.dataset.search?.includes(term);
+    const matchesCategory = inventoryCategoryFilter === "todas" || row.dataset.category === inventoryCategoryFilter;
+    const visible = matchesText && matchesCategory;
+    row.hidden = !visible;
+    if (visible) visibleCount += 1;
+  });
+
+  const emptyRow = document.getElementById("inventory-empty-row");
+  if (emptyRow) emptyRow.hidden = visibleCount > 0;
+}
+
 async function handleMovementSubmit(form, submitButton = null) {
   if (!form || registeringMovement) return;
 
@@ -121,13 +142,15 @@ function wireInventory() {
 
   productFilter?.addEventListener("input", (event) => {
     inventoryProductFilter = event.target.value;
-    window.dispatchEvent(new CustomEvent("state:changed"));
+    filterInventoryRows();
   });
 
   categoryFilter?.addEventListener("change", (event) => {
     inventoryCategoryFilter = event.target.value;
-    window.dispatchEvent(new CustomEvent("state:changed"));
+    filterInventoryRows();
   });
+
+  filterInventoryRows();
 
   bindTouchAction(document.querySelector("[data-scan-inventory]"), () => {
     openScanner(
@@ -490,14 +513,14 @@ export function renderInventory() {
               <thead><tr><th>Produto</th><th>Categoria</th><th>Codigo</th><th>Estoque</th><th>Minimo</th><th>Validade</th><th>Dias restantes</th><th>Preco</th><th>Status</th></tr></thead>
               <tbody>
                 ${
-                  filteredProducts.length
-                    ? filteredProducts
+                  state.products.length
+                    ? state.products
                         .map((product) => {
                           const validity = productValidity(product);
                           const discount = productDiscountPercent(product);
                           const stockTone = product.stock <= 0 ? "danger" : product.stock <= product.minStock ? "warning" : "success";
                           return `
-                            <tr>
+                            <tr data-inventory-row data-search="${escapeHtml(inventorySearchText(product))}" data-category="${escapeHtml(product.category || "")}">
                               <td>
                                 <div class="inventory-product-cell">
                                   <span class="inventory-product-dot">${icon("box", 16)}</span>
@@ -518,6 +541,7 @@ export function renderInventory() {
                         .join("")
                     : '<tr><td colspan="9"><p class="empty-state">Nenhum produto encontrado neste filtro.</p></td></tr>'
                 }
+                <tr id="inventory-empty-row" hidden><td colspan="9"><p class="empty-state">Nenhum produto encontrado neste filtro.</p></td></tr>
               </tbody>
             </table>
           </div>
