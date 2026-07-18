@@ -3,6 +3,8 @@
   --primary-strong: #10552b;
   --primary-soft: #e7f5ed;
   --ink: #152016;
+  --text: #152016;
+  --label: #314039;
   --muted: #66736a;
   --line: #dfe7e2;
   --surface: #ffffff;
@@ -24,10 +26,12 @@
   --primary-strong: #20a85a;
   --primary-soft: #173b27;
   --ink: #edf7ef;
+  --text: #edf7ef;
+  --label: #c5d6ca;
   --muted: #a7b8ad;
-  --line: #284333;
-  --surface: #101a14;
-  --surface-2: #0b120e;
+  --line: #2b4937;
+  --surface: #111d16;
+  --surface-2: #08100b;
   --amber: #f2c94c;
   --amber-soft: #3b3014;
   --danger: #ff7a6e;
@@ -40,6 +44,10 @@
 
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -131,7 +139,7 @@ button {
   gap: 1rem;
   padding: 1rem;
   background: color-mix(in srgb, var(--surface-2) 92%, transparent);
-  border-bottom: 1px solid rgba(223, 231, 226, 0.82);
+  border-bottom: 1px solid var(--line);
   backdrop-filter: blur(18px);
 }
 
@@ -193,7 +201,7 @@ button {
   width: fit-content;
   max-width: 100%;
   padding: 0.45rem 0.6rem;
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   border-radius: var(--radius);
 }
 
@@ -1508,7 +1516,7 @@ button {
 label {
   display: grid;
   gap: 0.38rem;
-  color: #314039;
+  color: var(--label);
   font-size: 0.84rem;
   font-weight: 750;
 }
@@ -2633,10 +2641,10 @@ tr:last-child td {
 .sale-panel-redesign,
 .sale-history-panel-redesign,
 .sale-side-widgets > article {
-  border: 1px solid color-mix(in srgb, var(--line) 86%, #fff);
+  border: 1px solid var(--line);
   border-radius: 1.15rem;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(250, 253, 250, 0.96)),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 98%, transparent), color-mix(in srgb, var(--surface-2) 36%, var(--surface))),
     var(--surface);
   box-shadow: 0 24px 70px rgba(10, 38, 24, 0.08);
 }
@@ -2692,7 +2700,7 @@ tr:last-child td {
   margin: 0.5rem 0 0.9rem;
   padding: 0.75rem 0.85rem;
   color: var(--muted);
-  background: color-mix(in srgb, var(--surface-2) 72%, #fff);
+  background: color-mix(in srgb, var(--surface-2) 72%, var(--surface));
   border: 1px solid var(--line);
   border-radius: 0.9rem;
 }
@@ -2720,7 +2728,7 @@ tr:last-child td {
 .sale-panel-redesign .sale-helper-strip {
   margin-bottom: 1rem;
   padding: 1rem;
-  background: linear-gradient(135deg, rgba(223, 246, 234, 0.95), rgba(228, 240, 255, 0.82));
+  background: linear-gradient(135deg, var(--primary-soft), var(--blue-soft));
   border-radius: 1rem;
 }
 
@@ -2742,7 +2750,7 @@ tr:last-child td {
 .sale-history-panel-redesign .search-input {
   min-height: 3.15rem;
   border-radius: 0.88rem;
-  background-color: #fff;
+  background-color: var(--surface);
   box-shadow: inset 0 0 0 1px rgba(7, 49, 28, 0.02);
 }
 
@@ -2760,13 +2768,13 @@ tr:last-child td {
   margin-top: 1rem;
   padding: 0;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
   border-radius: 1rem;
 }
 
 .sale-panel-redesign .sale-cart-head {
   padding: 0.9rem 1rem;
-  background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--surface-2) 58%, #fff));
+  background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface-2) 58%, var(--surface)));
   border-bottom: 1px solid var(--line);
 }
 
@@ -2787,7 +2795,7 @@ tr:last-child td {
 .sale-panel-redesign .sale-cart-row {
   position: relative;
   padding: 0.95rem 1rem;
-  background: #fff;
+  background: var(--surface);
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
@@ -2828,13 +2836,13 @@ tr:last-child td {
 .sale-panel-redesign .sale-checkout-box {
   margin-top: 1rem;
   padding: 1rem;
-  background: #fff;
+  background: var(--surface);
   border-radius: 1rem;
 }
 
 .sale-panel-redesign .phase-note {
-  border-color: #ffe2a9;
-  background: #fff7dd;
+  border-color: color-mix(in srgb, var(--amber) 35%, var(--line));
+  background: var(--amber-soft);
   border-radius: 0.8rem;
 }
 
@@ -2846,8 +2854,8 @@ tr:last-child td {
 .sale-panel-redesign .sale-total {
   margin: 1rem 0 0.75rem;
   padding: 1rem 1.1rem;
-  color: var(--text);
-  background: linear-gradient(135deg, rgba(235, 249, 241, 0.98), rgba(244, 249, 245, 0.98));
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--primary-soft), color-mix(in srgb, var(--surface) 92%, var(--surface-2)));
   border: 1px solid var(--line);
   border-radius: 1rem;
 }
@@ -3275,7 +3283,7 @@ tr:last-child td {
   gap: 0.15rem;
   min-width: 0;
   padding: 0.7rem;
-  background: rgba(241, 247, 243, 0.72);
+  background: color-mix(in srgb, var(--surface-2) 72%, var(--surface));
   border: 1px solid var(--line);
   border-radius: 0.65rem;
   overflow-wrap: anywhere;
@@ -3435,8 +3443,9 @@ summary {
 .info-box {
   margin-top: 1rem;
   padding: 1rem;
-  color: #233328;
+  color: var(--ink);
   background: var(--blue-soft);
+  border: 1px solid color-mix(in srgb, var(--blue) 22%, var(--line));
   border-radius: var(--radius);
 }
 
@@ -3446,9 +3455,9 @@ summary {
 
 .phase-note,
 .phase-banner {
-  color: #4f5f55;
-  background: #fff7d7;
-  border: 1px solid #f1df9d;
+  color: color-mix(in srgb, var(--amber) 62%, var(--ink));
+  background: var(--amber-soft);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--line));
   border-radius: var(--radius);
 }
 
@@ -3466,7 +3475,7 @@ summary {
 }
 
 .phase-banner strong {
-  color: #243226;
+  color: var(--ink);
 }
 
 .phase-banner span {
@@ -4081,7 +4090,7 @@ summary {
     flex-direction: column;
     gap: 1.2rem;
     padding: 1.15rem;
-    background: rgba(255, 255, 255, 0.86);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
     border-right: 1px solid var(--line);
     backdrop-filter: blur(16px);
   }

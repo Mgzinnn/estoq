@@ -205,9 +205,10 @@ function wireCustomers() {
 export function renderCustomers() {
   const state = loadState();
   const customers = state.customers;
+  const filteredCustomers = customers.filter((customer) => customerSearchText(customer).includes(normalize(customerQuery)));
   const showReceivables = hasPlanFeature(state, "receivables");
   const user = state.users.find((item) => item.id === state.session);
-  const hideFinancialValues = !hasPermission(user, "viewFinancialValues");
+  const hideFinancialValues = Boolean(state.settings.hideValues || !hasPermission(user, "viewFinancialValues"));
   const editingCustomer = state.customers.find((customer) => customer.id === editingCustomerId);
   queueMicrotask(wireCustomers);
 
@@ -274,9 +275,9 @@ export function renderCustomers() {
             <small class="muted">Use Editar para corrigir telefone, documento, endereco ou observacoes do cliente.</small>
           </div>
         </div>
-        <input class="search-input table-search" id="customer-search" placeholder="Buscar por nome, CPF ou CNPJ" value="${customerQuery}" />
+        <input class="search-input table-search" id="customer-search" placeholder="Buscar por nome, CPF ou CNPJ" value="${escapeHtml(customerQuery)}" />
         <div class="customer-card-list">
-          ${customers
+          ${filteredCustomers
             .map((customer) => {
               const purchases = state.sales.filter((sale) => sale.customerId === customer.id).sort(byDateDesc);
               const total = purchases.reduce((sum, sale) => sum + sale.total, 0);
@@ -305,7 +306,7 @@ export function renderCustomers() {
               `;
             })
             .join("")}
-          <div id="customer-empty-state" class="empty-state compact-empty" hidden>Nenhum cliente encontrado.</div>
+          <div id="customer-empty-state" class="empty-state compact-empty" ${filteredCustomers.length ? "hidden" : ""}>Nenhum cliente encontrado.</div>
         </div>
       </section>
     </div>

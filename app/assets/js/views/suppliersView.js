@@ -190,6 +190,7 @@ function purchaseCards(state, hideFinancialValues) {
 
 export function renderSuppliers() {
   const state = loadState();
+  const filteredSuppliers = state.suppliers.filter((supplier) => supplierSearchText(supplier).includes(normalize(supplierQuery)));
   const user = state.users.find((item) => item.id === state.session);
   const hideFinancialValues = Boolean(state.settings.hideValues || !hasPermission(user, "viewFinancialValues"));
   queueMicrotask(wireSuppliers);
@@ -254,9 +255,9 @@ export function renderSuppliers() {
               <small class="muted">Pesquise por nome, telefone, CPF/CNPJ ou e-mail.</small>
             </div>
           </div>
-          <input class="search-input table-search" id="supplier-search" placeholder="Buscar fornecedor" value="${supplierQuery}" />
+          <input class="search-input table-search" id="supplier-search" placeholder="Buscar fornecedor" value="${escapeHtml(supplierQuery)}" />
           <div class="supplier-card-list">
-            ${supplierCards(state.suppliers)}
+            ${supplierCards(filteredSuppliers)}
           </div>
         </section>
 

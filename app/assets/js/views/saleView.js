@@ -44,8 +44,8 @@ function cartTotal(state, items = saleCart) {
 }
 
 function saleDiscountFromData(data, subtotal) {
-  const discount = Math.max(0, parseMoneyInput(data?.discountAmount));
-  return Math.min(discount, Math.max(0, Number(subtotal || 0)));
+  const percent = Math.min(100, Math.max(0, parseMoneyInput(data?.discountAmount)));
+  return Math.min((Math.max(0, Number(subtotal || 0)) * percent) / 100, Math.max(0, Number(subtotal || 0)));
 }
 
 function saleNetTotal(state, items, data) {
@@ -318,6 +318,10 @@ function openPixConfirmation(data) {
       pendingSale = null;
       modal.remove();
       document.getElementById("sale-form")?.reset();
+      const dueDateField = document.querySelector("[data-due-date-field]");
+      if (dueDateField) dueDateField.hidden = true;
+      const dueDaysInput = dueDateField?.querySelector('[name="dueDays"]');
+      if (dueDaysInput) dueDaysInput.value = "";
     } else {
       button.disabled = false;
       button.textContent = originalText;
@@ -437,6 +441,14 @@ function wireSale() {
     if (submitTotalPreview) submitTotalPreview.textContent = total;
   };
 
+  const syncCreditFields = () => {
+    const isCreditSale = paymentSelect?.value === "Fiado";
+    if (dueDateField) dueDateField.hidden = !isCreditSale;
+    const dueDaysInput = dueDateField?.querySelector('[name="dueDays"]');
+    if (!isCreditSale && dueDaysInput) dueDaysInput.value = "";
+    if (optionalFields && isCreditSale) optionalFields.open = true;
+  };
+
   const addCurrentItem = () => {
     const state = loadState();
     const product = state.products.find((item) => item.id === productSelect?.value);
@@ -471,12 +483,9 @@ function wireSale() {
     }
   });
   addButton?.addEventListener("click", addCurrentItem);
-  paymentSelect?.addEventListener("change", () => {
-    if (dueDateField) dueDateField.hidden = paymentSelect.value !== "Fiado";
-    if (optionalFields && paymentSelect.value === "Fiado") optionalFields.open = true;
-  });
+  paymentSelect?.addEventListener("change", syncCreditFields);
   discountInput?.addEventListener("input", updatePreview);
-  if (dueDateField && paymentSelect) dueDateField.hidden = paymentSelect.value !== "Fiado";
+  syncCreditFields();
   updatePreview();
 
   document.querySelectorAll("[data-remove-sale-item]").forEach((button) => {
@@ -530,7 +539,11 @@ function wireSale() {
       submitButton.textContent = originalText;
     }
 
-    if (saved) form.reset();
+    if (saved) {
+      form.reset();
+      syncCreditFields();
+      updatePreview();
+    }
   });
 
   bindTouchAction(document.querySelector("[data-scan-sale]"), () => {
@@ -735,8 +748,8 @@ export function renderSale() {
               ${allowReceivables ? "<option>Fiado</option>" : ""}
             </select>
           </label>
-          <label>Desconto
-            <input name="discountAmount" inputmode="decimal" placeholder="R$ 0,00" />
+          <label>Desconto (%)
+            <input name="discountAmount" inputmode="decimal" placeholder="0%" />
           </label>
           <div class="phase-note span-2">
             Confira o pagamento fora do ESTOQ antes de finalizar. Pix, crédito e débito são manuais nesta fase.
@@ -814,7 +827,7 @@ export function renderSale() {
           <button class="${salePeriod === "year" ? "active" : ""}" data-sale-period="year">Ano</button>
           <button class="${salePeriod === "all" ? "active" : ""}" data-sale-period="all">Todos</button>
         </div>
-        <input class="search-input table-search" data-sale-search placeholder="Buscar valor, produto ou cliente" value="${saleQuery}" />
+        <input class="search-input table-search" data-sale-search placeholder="Buscar valor, produto ou cliente" value="${escapeHtml(saleQuery)}" />
         <div class="sale-history-list">
           ${saleHistoryCards(state, filteredSales, hideFinancialValues)}
         </div>
