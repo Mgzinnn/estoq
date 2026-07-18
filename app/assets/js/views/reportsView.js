@@ -235,8 +235,8 @@ function localSnapshot(state) {
       minStock: product.minStock,
       value: Number(product.cost || 0) * Number(product.stock || 0),
     })),
-    revenueSeries: revenueSeriesForPeriod(state, range, reportPeriod),
-    monthlySeries: resultSeriesForPeriod(state, range, reportPeriod),
+    revenueSeries: seriesByDay(state, 7),
+    monthlySeries: seriesByMonth(state, 6),
   };
 }
 
@@ -733,7 +733,7 @@ export function renderReports() {
           <div class="executive-card-head">
             <div>
               <span class="eyebrow">Receita</span>
-              <h3>${reportChartTitle(reportPeriod)}</h3>
+              <h3>Evolução dos últimos 7 dias</h3>
             </div>
             <strong>${displayMoney((snapshot.revenueSeries || []).reduce((sum, row) => sum + row.value, 0), hideFinancialValues)}</strong>
           </div>

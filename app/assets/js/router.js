@@ -16,7 +16,7 @@ import { renderCustomers } from "./views/customersView.js?v=estoq-app-cache-v2";
 import { renderDashboard } from "./views/dashboardView.js?v=estoq-app-cache-v5";
 import { renderFiscal } from "./views/fiscalView.js";
 import { renderInventory } from "./views/inventoryView.js?v=estoq-app-cache-v7";
-import { renderReports } from "./views/reportsView.js?v=estoq-app-cache-v9";
+import { renderReports } from "./views/reportsView.js?v=estoq-app-cache-v10";
 import { renderProducts } from "./views/productsView.js?v=estoq-app-cache-v2";
 import { renderSale } from "./views/saleView.js";
 import { renderSettings } from "./views/settingsView.js?v=estoq-app-cache-v3";
