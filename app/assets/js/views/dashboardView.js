@@ -655,8 +655,9 @@ function wireDashboard() {
       toast(`${user?.role === "seller" ? "Vendedor" : "Caixa"} não tem permissão para visualizar valores financeiros.`, "danger");
       return;
     }
+    const nextHideValues = !Boolean(state.settings.hideValues);
     updateState((state) => {
-      state.settings.hideValues = !state.settings.hideValues;
+      state.settings.hideValues = nextHideValues;
     });
     toast("Visualização de valores atualizada.");
   });

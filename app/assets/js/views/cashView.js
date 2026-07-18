@@ -166,6 +166,16 @@ function wireCash() {
     window.dispatchEvent(new CustomEvent("state:changed"));
   });
 
+  document.querySelector("[data-cash-filter-toggle]")?.addEventListener("click", () => {
+    cashPeriod = "date";
+    const dateInput = document.querySelector("[data-cash-date]");
+    if (dateInput?.showPicker) {
+      dateInput.showPicker();
+    } else {
+      dateInput?.focus();
+    }
+  });
+
   document.querySelectorAll("[data-receive-account]").forEach((button) => {
     button.addEventListener("click", () => openReceiveModal(button.dataset.receiveAccount));
   });
@@ -443,7 +453,7 @@ export function renderCash() {
     <div class="cash-page cash-premium">
       <div class="cash-premium-toolbar">
         <span class="cash-date-pill">${icon("receipt", 16)} ${new Intl.DateTimeFormat("pt-BR").format(new Date(`${cashSelectedDate}T12:00:00`))}</span>
-        <span class="cash-filter-pill">${icon("settings", 16)} Filtros</span>
+        <button class="cash-filter-pill" type="button" data-cash-filter-toggle>${icon("settings", 16)} Filtros</button>
       </div>
 
       <section class="cash-premium-stats">

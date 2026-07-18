@@ -655,7 +655,6 @@ export function renderSale() {
         <p>Registre vendas rapidamente e acompanhe seu caixa em tempo real.</p>
       </div>
       <div class="sale-premium-actions">
-        <span class="sale-shortcut-pill">F2</span>
         <span class="sale-live-pill">${icon("cart", 16)} Caixa rapido</span>
       </div>
     </div>
@@ -670,7 +669,6 @@ export function renderSale() {
         <div class="sale-command-row">
           <div class="sale-search-strip">
             <span>${icon("search", 17)} Busque por produto, codigo ou leia o codigo de barras</span>
-            <kbd>F2</kbd>
           </div>
           <button class="button soft sale-scan-action" type="button" data-scan-sale>${icon("scan", 18)} Escanear produto</button>
         </div>

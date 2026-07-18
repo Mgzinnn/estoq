@@ -89,6 +89,25 @@ function productsForCurrentFilter(state) {
   );
 }
 
+function productSearchText(product) {
+  return normalize(`${product.name || ""} ${product.category || ""} ${product.barcode || ""} ${product.sku || ""}`);
+}
+
+function filterProductCards(query) {
+  const term = normalize(query);
+  const cards = document.querySelectorAll("[data-product-card]");
+  let visibleCount = 0;
+
+  cards.forEach((card) => {
+    const visible = !term || card.dataset.search?.includes(term);
+    card.hidden = !visible;
+    if (visible) visibleCount += 1;
+  });
+
+  const empty = document.getElementById("product-empty-state");
+  if (empty) empty.hidden = visibleCount > 0;
+}
+
 function downloadProductsCsv() {
   const state = loadState();
   const products = productsForCurrentFilter(state);
@@ -461,7 +480,7 @@ function productList(state, user, canEditProducts = true) {
             const discount = productDiscountPercent(product);
             const effectivePrice = effectiveProductPrice(product);
             return `
-              <article class="product-card">
+              <article class="product-card" data-product-card data-search="${escapeHtml(productSearchText(product))}">
                 <div>
                   <span class="badge ${product.stock <= product.minStock ? "danger" : "success"}">
                     ${product.stock <= product.minStock ? "baixo" : "ok"}
@@ -499,7 +518,8 @@ function productList(state, user, canEditProducts = true) {
               </article>
             `;
           })
-          .join("")}
+            .join("")}
+        <div id="product-empty-state" class="empty-state compact-empty" ${products.length ? "hidden" : ""}>Nenhum produto encontrado.</div>
       </div>
     </section>
   `;
@@ -647,8 +667,9 @@ function wireProducts() {
 
   search?.addEventListener("input", (event) => {
     productQuery = event.target.value;
-    window.dispatchEvent(new CustomEvent("state:changed"));
+    filterProductCards(productQuery);
   });
+  filterProductCards(productQuery);
 
   document.querySelector("[data-download-template]")?.addEventListener("click", downloadCsvTemplate);
   document.querySelector("[data-export-products]")?.addEventListener("click", downloadProductsCsv);
