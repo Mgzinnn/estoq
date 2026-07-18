@@ -15,7 +15,7 @@ import { renderCash } from "./views/cashView.js";
 import { renderCustomers } from "./views/customersView.js?v=estoq-app-cache-v2";
 import { renderDashboard } from "./views/dashboardView.js?v=estoq-app-cache-v5";
 import { renderFiscal } from "./views/fiscalView.js";
-import { renderInventory } from "./views/inventoryView.js?v=estoq-app-cache-v6";
+import { renderInventory } from "./views/inventoryView.js?v=estoq-app-cache-v7";
 import { renderReports } from "./views/reportsView.js";
 import { renderProducts } from "./views/productsView.js?v=estoq-app-cache-v2";
 import { renderSale } from "./views/saleView.js";
@@ -316,6 +316,28 @@ function wireShell() {
 let renderRequest = 0;
 let backgroundSyncKey = "";
 let backgroundSyncPromise = null;
+let deferredRenderWhileTyping = false;
+
+function shouldPreserveFocusedInput() {
+  const active = document.activeElement;
+  return Boolean(active?.matches?.("[data-preserve-focus='inventory-search']"));
+}
+
+function renderAppAfterTyping() {
+  if (!deferredRenderWhileTyping) return;
+  deferredRenderWhileTyping = false;
+  renderApp();
+}
+
+function renderAppUnlessTyping() {
+  if (!shouldPreserveFocusedInput()) {
+    renderApp();
+    return;
+  }
+
+  deferredRenderWhileTyping = true;
+  document.activeElement.addEventListener("blur", renderAppAfterTyping, { once: true });
+}
 
 function syncDataInBackground(user) {
   const companyId = user?.companyId;
@@ -441,5 +463,5 @@ window.addEventListener("popstate", () => {
   shouldScrollPageToTop = true;
   renderApp();
 });
-window.addEventListener("state:changed", renderApp);
+window.addEventListener("state:changed", renderAppUnlessTyping);
 window.addEventListener("auth:changed", renderApp);

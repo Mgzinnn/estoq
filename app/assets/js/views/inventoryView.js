@@ -499,7 +499,7 @@ export function renderInventory() {
             </div>
           </div>
           <div class="filter-bar inventory-filter-bar">
-            <input class="search-input" id="stock-product-filter" placeholder="Buscar produto ou codigo" value="${escapeHtml(inventoryProductFilter)}" />
+            <input class="search-input" id="stock-product-filter" data-preserve-focus="inventory-search" placeholder="Buscar produto ou codigo" value="${escapeHtml(inventoryProductFilter)}" />
             <select id="stock-category-filter">
               <option value="todas">Todas as categorias</option>
               ${categories
