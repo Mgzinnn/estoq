@@ -41,6 +41,12 @@ function addDays(value, days) {
   return date;
 }
 
+function addMonths(value, months) {
+  const date = safeDate(value);
+  date.setMonth(date.getMonth() + months);
+  return date;
+}
+
 function periodRange(period) {
   const now = new Date();
   if (period === "day") return { start: startOfDay(now), end: endOfDay(now) };
@@ -74,8 +80,22 @@ function saleInRange(sale, range) {
   return date >= range.start && date <= range.end;
 }
 
+function daysInRange(range) {
+  return Math.max(1, Math.ceil((endOfDay(range.end) - startOfDay(range.start)) / (24 * 60 * 60 * 1000)));
+}
+
 function periodLabel(period) {
   return { day: "hoje", week: "semana", month: "mês", year: "ano", custom: "período" }[period] || "mês";
+}
+
+function reportChartTitle(period) {
+  return {
+    day: "Receita por faixa de hora",
+    week: "Receita por dia da semana",
+    month: "Receita por semana do mes",
+    year: "Receita por mes",
+    custom: "Receita no periodo selecionado",
+  }[period] || "Receita por periodo";
 }
 
 function paymentLabel(value) {
@@ -215,8 +235,8 @@ function localSnapshot(state) {
       minStock: product.minStock,
       value: Number(product.cost || 0) * Number(product.stock || 0),
     })),
-    revenueSeries: seriesByDay(state, 7),
-    monthlySeries: seriesByMonth(state, 6),
+    revenueSeries: revenueSeriesForPeriod(state, range, reportPeriod),
+    monthlySeries: resultSeriesForPeriod(state, range, reportPeriod),
   };
 }
 
@@ -270,6 +290,89 @@ function seriesByMonth(state, months = 6) {
       label: new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(date).replace(".", ""),
       revenue,
       profit: revenue - cost,
+    };
+  });
+}
+
+function bucketTotal(state, range) {
+  const sales = state.sales.filter((sale) => isSaleValid(sale) && saleInRange(sale, range));
+  const revenue = sales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
+  const cost = sales.reduce((sum, sale) => sum + saleCost(state, sale), 0);
+  return { value: revenue, revenue, profit: revenue - cost };
+}
+
+function seriesBuckets(range, period) {
+  const start = startOfDay(range.start);
+  const end = endOfDay(range.end);
+
+  if (period === "day") {
+    return Array.from({ length: 6 }, (_, index) => {
+      const bucketStart = new Date(start);
+      bucketStart.setHours(index * 4, 0, 0, 0);
+      const bucketEnd = new Date(start);
+      bucketEnd.setHours(index * 4 + 3, 59, 59, 999);
+      return { label: `${String(index * 4).padStart(2, "0")}h`, start: bucketStart, end: bucketEnd };
+    });
+  }
+
+  if (period === "year") {
+    return Array.from({ length: 12 }, (_, index) => {
+      const bucketStart = new Date(start.getFullYear(), index, 1);
+      const bucketEnd = endOfDay(new Date(start.getFullYear(), index + 1, 0));
+      return {
+        label: new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(bucketStart).replace(".", ""),
+        start: bucketStart,
+        end: bucketEnd,
+      };
+    });
+  }
+
+  const totalDays = daysInRange(range);
+  const useMonthly = period === "custom" && totalDays > 90;
+  const stepDays = period === "month" || (period === "custom" && totalDays > 14) ? 7 : 1;
+
+  if (useMonthly) {
+    const buckets = [];
+    let current = new Date(start.getFullYear(), start.getMonth(), 1);
+    while (current <= end) {
+      const bucketStart = current < start ? new Date(start) : new Date(current);
+      const bucketEndRaw = endOfDay(new Date(current.getFullYear(), current.getMonth() + 1, 0));
+      const bucketEnd = bucketEndRaw > end ? new Date(end) : bucketEndRaw;
+      buckets.push({
+        label: new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(current).replace(".", ""),
+        start: bucketStart,
+        end: bucketEnd,
+      });
+      current = addMonths(current, 1);
+    }
+    return buckets;
+  }
+
+  const buckets = [];
+  for (let current = new Date(start); current <= end; current = addDays(current, stepDays)) {
+    const bucketStart = new Date(current);
+    const bucketEnd = endOfDay(addDays(current, stepDays - 1));
+    const safeEnd = bucketEnd > end ? new Date(end) : bucketEnd;
+    const label = stepDays === 1 ? localDateKey(bucketStart).slice(5).replace("-", "/") : `${bucketStart.getDate()}-${safeEnd.getDate()}`;
+    buckets.push({ label, start: bucketStart, end: safeEnd });
+  }
+  return buckets;
+}
+
+function revenueSeriesForPeriod(state, range, period) {
+  return seriesBuckets(range, period).map((bucket) => ({
+    label: bucket.label,
+    value: bucketTotal(state, bucket).value,
+  }));
+}
+
+function resultSeriesForPeriod(state, range, period) {
+  return seriesBuckets(range, period).map((bucket) => {
+    const totals = bucketTotal(state, bucket);
+    return {
+      label: bucket.label,
+      revenue: totals.revenue,
+      profit: totals.profit,
     };
   });
 }
@@ -630,7 +733,7 @@ export function renderReports() {
           <div class="executive-card-head">
             <div>
               <span class="eyebrow">Receita</span>
-              <h3>Evolução dos últimos 7 dias</h3>
+              <h3>${reportChartTitle(reportPeriod)}</h3>
             </div>
             <strong>${displayMoney((snapshot.revenueSeries || []).reduce((sum, row) => sum + row.value, 0), hideFinancialValues)}</strong>
           </div>
