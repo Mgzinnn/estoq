@@ -308,54 +308,91 @@ function sparkline(values) {
   `;
 }
 
-function areaChart(series) {
-  const values = series.map((row) => row.value);
-  const points = pointsFor(values, 640, 190);
-  const area = `0,190 ${points} 640,190`;
+function compactMoney(value, hideFinancialValues = false) {
+  if (hideFinancialValues) return displayMoney(value, true);
+  const amount = Number(value || 0);
+  if (Math.abs(amount) >= 1000) return `R$ ${(amount / 1000).toFixed(amount >= 10000 ? 0 : 1).replace(".", ",")} mil`;
+  return displayMoney(amount, false);
+}
+
+function areaChart(series, hideFinancialValues = false) {
+  const rows = series.length ? series : [{ label: "-", value: 0 }];
+  const max = Math.max(...rows.map((row) => Number(row.value || 0)), 1);
+  const total = rows.reduce((sum, row) => sum + Number(row.value || 0), 0);
+  const best = rows.reduce((winner, row) => (Number(row.value || 0) > Number(winner.value || 0) ? row : winner), rows[0]);
   return `
-    <div class="report-chart-frame">
-      <svg class="report-line-chart" viewBox="0 0 640 190" preserveAspectRatio="none" aria-hidden="true">
-        <polygon points="${area}" fill="rgba(22, 163, 74, 0.12)"></polygon>
-        <polyline points="${points}" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
-      </svg>
-      <div class="report-axis">
-        ${series.map((row) => `<span>${escapeHtml(row.label)}</span>`).join("")}
+    <div class="report-chart-frame report-dynamic-chart">
+      <div class="report-chart-summary">
+        <article><span>Total</span><strong>${displayMoney(total, hideFinancialValues)}</strong></article>
+        <article><span>Melhor dia</span><strong>${escapeHtml(best.label)}</strong><small>${displayMoney(best.value, hideFinancialValues)}</small></article>
+      </div>
+      <div class="report-value-columns">
+        ${rows
+          .map((row) => {
+            const height = Math.max(10, (Number(row.value || 0) / max) * 100);
+            return `
+              <article class="report-value-column">
+                <strong>${compactMoney(row.value, hideFinancialValues)}</strong>
+                <div><i style="height:${height}%"></i></div>
+                <span>${escapeHtml(row.label)}</span>
+              </article>
+            `;
+          })
+          .join("")}
       </div>
     </div>
   `;
 }
 
-function dualAreaChart(series) {
-  const revenue = pointsFor(series.map((row) => row.revenue), 640, 180);
-  const profit = pointsFor(series.map((row) => Math.max(0, row.profit)), 640, 180);
+function dualAreaChart(series, hideFinancialValues = false) {
+  const rows = series.length ? series : [{ label: "-", revenue: 0, profit: 0 }];
+  const max = Math.max(...rows.flatMap((row) => [Number(row.revenue || 0), Math.max(0, Number(row.profit || 0))]), 1);
   return `
-    <div class="report-chart-frame">
-      <svg class="report-line-chart report-dual-chart" viewBox="0 0 640 180" preserveAspectRatio="none" aria-hidden="true">
-        <polyline class="revenue" points="${revenue}" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
-        <polyline class="profit" points="${profit}" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
-      </svg>
+    <div class="report-chart-frame report-dynamic-chart">
       <div class="report-legend">
         <span><i class="legend-dot revenue"></i>Receita</span>
         <span><i class="legend-dot profit"></i>Lucro</span>
       </div>
+      <div class="report-dual-bars">
+        ${rows
+          .map((row) => {
+            const revenueWidth = Math.max(3, (Number(row.revenue || 0) / max) * 100);
+            const profitWidth = Math.max(3, (Math.max(0, Number(row.profit || 0)) / max) * 100);
+            return `
+              <article>
+                <div class="report-dual-label">
+                  <strong>${escapeHtml(row.label)}</strong>
+                  <span>${displayMoney(row.revenue, hideFinancialValues)} / ${displayMoney(row.profit, hideFinancialValues)}</span>
+                </div>
+                <div class="report-dual-track revenue"><i style="width:${revenueWidth}%"></i></div>
+                <div class="report-dual-track profit"><i style="width:${profitWidth}%"></i></div>
+              </article>
+            `;
+          })
+          .join("")}
+      </div>
     </div>
   `;
 }
 
-function barChart(rows) {
+function barChart(rows, hideFinancialValues = false) {
   const max = Math.max(...rows.map((row) => row.qty), 1);
   return `
-    <div class="report-bar-chart">
+    <div class="report-bar-chart report-ranking-chart">
       ${
         rows.length
           ? rows
               .slice(0, 6)
               .map(
                 (row) => `
-                  <div class="report-bar-item" title="${escapeHtml(row.productName)}">
-                    <span style="height:${Math.max(8, (Number(row.qty || 0) / max) * 100)}%"></span>
-                    <small>${escapeHtml(String(row.productName || "").slice(0, 12))}</small>
-                  </div>
+                  <article class="report-ranking-row" title="${escapeHtml(row.productName)}">
+                    <div>
+                      <strong>${escapeHtml(row.productName)}</strong>
+                      <small>${Number(row.qty || 0)} un. vendidas - ${displayMoney(row.total, hideFinancialValues)}</small>
+                    </div>
+                    <span>${Number(row.qty || 0)}</span>
+                    <i style="width:${Math.max(6, (Number(row.qty || 0) / max) * 100)}%"></i>
+                  </article>
                 `
               )
               .join("")
@@ -396,6 +433,46 @@ function donutChart(payments, total, hideFinancialValues = false) {
                 )
                 .join("")
             : '<p class="muted-copy">Sem pagamentos no período.</p>'
+        }
+      </div>
+    </div>
+  `;
+}
+
+function paymentBreakdownChart(payments, total, hideFinancialValues = false) {
+  let current = 0;
+  const colors = ["#16A34A", "#0f766e", "#2563eb", "#f59e0b", "#64748b"];
+  const slices = payments.map((row, index) => {
+    const start = current;
+    const end = total ? current + (Number(row.total || 0) / total) * 100 : current;
+    current = end;
+    return `${colors[index % colors.length]} ${start}% ${end}%`;
+  });
+
+  return `
+    <div class="payment-donut-wrap payment-breakdown-chart">
+      <div class="payment-donut" style="background: conic-gradient(${slices.join(", ") || "#e2e8f0 0% 100%"});">
+        <span>${displayMoney(total, hideFinancialValues)}</span>
+        <small>${payments.length || 0} forma(s)</small>
+      </div>
+      <div class="payment-legend-list">
+        ${
+          payments.length
+            ? payments
+                .slice(0, 5)
+                .map((row, index) => {
+                  const percent = total ? Math.round((Number(row.total || 0) / total) * 100) : 0;
+                  return `
+                    <div class="payment-breakdown-row">
+                      <span><i style="background:${colors[index % colors.length]}"></i>${escapeHtml(row.payment)}</span>
+                      <strong>${displayMoney(row.total, hideFinancialValues)}</strong>
+                      <small>${percent}% - ${Number(row.count || 0)} venda(s)</small>
+                      <b style="width:${Math.max(4, percent)}%"></b>
+                    </div>
+                  `;
+                })
+                .join("")
+            : '<p class="muted-copy">Sem pagamentos no periodo.</p>'
         }
       </div>
     </div>
@@ -557,7 +634,7 @@ export function renderReports() {
             </div>
             <strong>${displayMoney((snapshot.revenueSeries || []).reduce((sum, row) => sum + row.value, 0), hideFinancialValues)}</strong>
           </div>
-          ${areaChart(snapshot.revenueSeries || [])}
+          ${areaChart(snapshot.revenueSeries || [], hideFinancialValues)}
         </article>
 
         <article class="executive-report-card">
@@ -567,7 +644,7 @@ export function renderReports() {
               <h3>Mais vendidos</h3>
             </div>
           </div>
-          ${barChart(snapshot.topProducts || [])}
+          ${barChart(snapshot.topProducts || [], hideFinancialValues)}
         </article>
 
         <article class="executive-report-card">
@@ -577,7 +654,7 @@ export function renderReports() {
               <h3>Formas de pagamento</h3>
             </div>
           </div>
-          ${donutChart(snapshot.payments || [], metrics.gross, hideFinancialValues)}
+          ${paymentBreakdownChart(snapshot.payments || [], metrics.gross, hideFinancialValues)}
         </article>
 
         <article class="executive-report-card span-2">
@@ -588,7 +665,7 @@ export function renderReports() {
             </div>
             <strong>${displayMoney(metrics.netProfit, hideFinancialValues)}</strong>
           </div>
-          ${dualAreaChart(snapshot.monthlySeries || [])}
+          ${dualAreaChart(snapshot.monthlySeries || [], hideFinancialValues)}
         </article>
       </section>
 

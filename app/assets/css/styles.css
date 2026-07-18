@@ -5570,6 +5570,198 @@ summary {
   text-align: center;
 }
 
+.report-dynamic-chart {
+  display: grid;
+  gap: 1rem;
+}
+
+.report-chart-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.report-chart-summary article {
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--primary-soft) 46%, #fff);
+}
+
+.report-chart-summary span,
+.report-chart-summary small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 850;
+}
+
+.report-chart-summary strong {
+  display: block;
+  margin-top: 0.18rem;
+  color: var(--ink);
+  font-size: clamp(1rem, 2vw, 1.4rem);
+}
+
+.report-value-columns {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 14rem;
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.report-value-column {
+  display: grid;
+  height: 100%;
+  min-width: 0;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.report-value-column strong {
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.report-value-column div {
+  display: flex;
+  min-height: 8rem;
+  align-items: end;
+  justify-content: center;
+  padding: 0.35rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  border-radius: 999px;
+}
+
+.report-value-column i {
+  display: block;
+  width: 100%;
+  min-height: 0.75rem;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #34d399, var(--primary));
+  box-shadow: 0 14px 28px rgba(22, 163, 74, 0.2);
+  animation: barGrow 650ms ease both;
+  transform-origin: bottom;
+}
+
+.report-value-column span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
+.report-dual-bars {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.report-dual-bars article {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.report-dual-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.report-dual-label strong {
+  color: var(--ink);
+  font-weight: 900;
+  text-transform: capitalize;
+}
+
+.report-dual-label span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.report-dual-track {
+  height: 0.72rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface-2) 80%, #fff);
+  border-radius: 999px;
+}
+
+.report-dual-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  animation: chartStroke 650ms ease both;
+}
+
+.report-dual-track.revenue i {
+  background: linear-gradient(90deg, var(--primary), #34d399);
+}
+
+.report-dual-track.profit i {
+  background: linear-gradient(90deg, var(--blue), #60a5fa);
+}
+
+.report-ranking-chart {
+  display: grid;
+  height: auto;
+  align-items: stretch;
+  gap: 0.7rem;
+}
+
+.report-ranking-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: center;
+  min-height: 4.15rem;
+  padding: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 86%, #fff);
+}
+
+.report-ranking-row > * {
+  position: relative;
+  z-index: 1;
+}
+
+.report-ranking-row strong,
+.report-ranking-row small {
+  display: block;
+}
+
+.report-ranking-row strong {
+  color: var(--ink);
+}
+
+.report-ranking-row small {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.report-ranking-row span {
+  color: var(--primary);
+  font-size: 1.35rem;
+  font-weight: 950;
+}
+
+.report-ranking-row i {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 100%;
+  opacity: 0.14;
+  background: linear-gradient(90deg, var(--primary), #34d399);
+}
+
 .payment-donut-wrap {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -5633,6 +5825,94 @@ summary {
   align-items: center;
   color: var(--muted);
   font-weight: 850;
+}
+
+.payment-breakdown-chart .payment-donut {
+  width: 10rem;
+  height: 10rem;
+}
+
+.payment-breakdown-chart .payment-donut span {
+  max-width: 5.7rem;
+  font-size: 1.02rem;
+  line-height: 1.1;
+}
+
+.payment-breakdown-chart .payment-donut small {
+  margin-top: -1.5rem;
+}
+
+.payment-breakdown-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.18rem 0.7rem;
+  padding: 0.55rem 0 0.75rem;
+  overflow: hidden;
+}
+
+.payment-breakdown-row strong {
+  color: var(--ink);
+}
+
+.payment-breakdown-row small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.payment-breakdown-row b {
+  position: absolute;
+  left: 0;
+  bottom: 0.22rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), #34d399);
+}
+
+:root[data-theme="dark"] .report-chart-summary article,
+:root[data-theme="dark"] .report-value-column div,
+:root[data-theme="dark"] .report-dual-track,
+:root[data-theme="dark"] .report-ranking-row {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface-2) 86%, var(--surface));
+}
+
+:root[data-theme="dark"] .report-chart-summary strong,
+:root[data-theme="dark"] .report-value-column strong,
+:root[data-theme="dark"] .report-dual-label strong,
+:root[data-theme="dark"] .report-ranking-row strong,
+:root[data-theme="dark"] .payment-breakdown-row strong {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .report-chart-summary span,
+:root[data-theme="dark"] .report-chart-summary small,
+:root[data-theme="dark"] .report-value-column span,
+:root[data-theme="dark"] .report-dual-label span,
+:root[data-theme="dark"] .report-ranking-row small,
+:root[data-theme="dark"] .payment-breakdown-row small {
+  color: var(--muted);
+}
+
+@media (max-width: 619px) {
+  .report-chart-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .report-value-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: auto;
+  }
+
+  .payment-breakdown-chart {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-breakdown-chart .payment-donut {
+    margin: 0 auto;
+  }
 }
 
 .premium-table-wrap {
