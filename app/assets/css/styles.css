@@ -7198,6 +7198,178 @@ body.printing-receipt [data-print-receipt] {
   overflow: auto;
 }
 
+:root[data-theme="dark"] .inventory-card.panel,
+:root[data-theme="dark"] .inventory-card.form-panel,
+:root[data-theme="dark"] .inventory-table-wrap,
+:root[data-theme="dark"] .cash-date-pill,
+:root[data-theme="dark"] .cash-filter-pill,
+:root[data-theme="dark"] .cash-premium-stat,
+:root[data-theme="dark"] .cash-premium-card,
+:root[data-theme="dark"] .cash-premium-ledger,
+:root[data-theme="dark"] .cash-premium-ledger .empty-state,
+:root[data-theme="dark"] .cash-receivable-grid article,
+:root[data-theme="dark"] .cash-insight-card,
+:root[data-theme="dark"] .reports-hero-panel,
+:root[data-theme="dark"] .executive-kpi,
+:root[data-theme="dark"] .executive-report-card,
+:root[data-theme="dark"] .custom-report-range,
+:root[data-theme="dark"] .report-chart-frame,
+:root[data-theme="dark"] .report-bar-chart,
+:root[data-theme="dark"] .seller-rank-row {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, var(--surface-2));
+  color: var(--ink);
+  box-shadow: 0 1.1rem 2.8rem rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="dark"] .inventory-card-head h2,
+:root[data-theme="dark"] .inventory-summary-card strong,
+:root[data-theme="dark"] .inventory-product-cell strong,
+:root[data-theme="dark"] .cash-date-pill,
+:root[data-theme="dark"] .cash-filter-pill,
+:root[data-theme="dark"] .cash-premium-stat strong,
+:root[data-theme="dark"] .cash-card-title h2,
+:root[data-theme="dark"] .cash-receivable-grid strong,
+:root[data-theme="dark"] .reports-hero-panel h2,
+:root[data-theme="dark"] .executive-kpi strong,
+:root[data-theme="dark"] .executive-card-head h3,
+:root[data-theme="dark"] .premium-table td strong,
+:root[data-theme="dark"] .seller-rank-row strong,
+:root[data-theme="dark"] .payment-donut span {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .inventory-card-head p,
+:root[data-theme="dark"] .inventory-summary-card span,
+:root[data-theme="dark"] .inventory-move-card label,
+:root[data-theme="dark"] .inventory-alert-card label,
+:root[data-theme="dark"] .cash-premium-stat span,
+:root[data-theme="dark"] .cash-premium-stat small,
+:root[data-theme="dark"] .cash-receivable-grid small,
+:root[data-theme="dark"] .cash-insight-card p,
+:root[data-theme="dark"] .reports-hero-panel p,
+:root[data-theme="dark"] .executive-kpi p,
+:root[data-theme="dark"] .kpi-topline,
+:root[data-theme="dark"] .kpi-footer small,
+:root[data-theme="dark"] .report-axis,
+:root[data-theme="dark"] .report-legend,
+:root[data-theme="dark"] .payment-donut small,
+:root[data-theme="dark"] .payment-legend-list span,
+:root[data-theme="dark"] .premium-table th,
+:root[data-theme="dark"] .premium-table td small,
+:root[data-theme="dark"] .seller-rank-row small {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .inventory-move-card input,
+:root[data-theme="dark"] .inventory-move-card select,
+:root[data-theme="dark"] .inventory-alert-card input,
+:root[data-theme="dark"] .inventory-filter-bar input,
+:root[data-theme="dark"] .inventory-filter-bar select,
+:root[data-theme="dark"] .inventory-filter-action,
+:root[data-theme="dark"] .cash-premium-side input,
+:root[data-theme="dark"] .cash-premium-side select,
+:root[data-theme="dark"] .custom-report-range input,
+:root[data-theme="dark"] .custom-report-range select {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface) 92%, var(--surface-2));
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .inventory-move-card input::placeholder,
+:root[data-theme="dark"] .inventory-alert-card input::placeholder,
+:root[data-theme="dark"] .inventory-filter-bar input::placeholder,
+:root[data-theme="dark"] .cash-premium-side input::placeholder {
+  color: color-mix(in srgb, var(--muted) 72%, transparent);
+}
+
+:root[data-theme="dark"] .inventory-summary-card,
+:root[data-theme="dark"] .inventory-summary-card.warning,
+:root[data-theme="dark"] .inventory-summary-card.warning-soft,
+:root[data-theme="dark"] .inventory-summary-card.danger,
+:root[data-theme="dark"] .inventory-summary-card.success {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface-2) 82%, var(--surface));
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .inventory-summary-card.warning strong,
+:root[data-theme="dark"] .stock-pill.warning,
+:root[data-theme="dark"] .status-pill.warning {
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .inventory-summary-card.danger strong,
+:root[data-theme="dark"] .stock-pill.danger,
+:root[data-theme="dark"] .status-pill.danger {
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .inventory-summary-card svg,
+:root[data-theme="dark"] .kpi-icon,
+:root[data-theme="dark"] .cash-stat-icon,
+:root[data-theme="dark"] .cash-stat-icon.blue,
+:root[data-theme="dark"] .cash-stat-icon.amber,
+:root[data-theme="dark"] .cash-stat-icon.red,
+:root[data-theme="dark"] .cash-premium-stat.amber .cash-stat-icon,
+:root[data-theme="dark"] .cash-premium-stat.blue .cash-stat-icon,
+:root[data-theme="dark"] .cash-premium-stat.purple .cash-stat-icon {
+  background: color-mix(in srgb, var(--primary-soft) 55%, var(--surface));
+}
+
+:root[data-theme="dark"] .inventory-table thead th,
+:root[data-theme="dark"] .premium-table th {
+  background: color-mix(in srgb, var(--surface-2) 92%, var(--surface));
+}
+
+:root[data-theme="dark"] .inventory-table tbody tr:hover {
+  background: color-mix(in srgb, var(--primary-soft) 32%, transparent);
+}
+
+:root[data-theme="dark"] .cash-premium-periods,
+:root[data-theme="dark"] .cash-date-filter,
+:root[data-theme="dark"] .executive-periods {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface-2) 88%, var(--surface));
+}
+
+:root[data-theme="dark"] .cash-premium-periods button,
+:root[data-theme="dark"] .executive-periods button {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .cash-premium-periods button.active,
+:root[data-theme="dark"] .executive-periods button.active {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--primary-soft) 48%, var(--surface));
+}
+
+:root[data-theme="dark"] .reports-hero-panel,
+:root[data-theme="dark"] .executive-kpi.green,
+:root[data-theme="dark"] .executive-kpi.amber {
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--primary) 18%, transparent), transparent 18rem),
+    color-mix(in srgb, var(--surface) 90%, var(--surface-2));
+}
+
+:root[data-theme="dark"] .report-chart-frame,
+:root[data-theme="dark"] .report-bar-chart {
+  background: color-mix(in srgb, var(--surface) 86%, var(--surface-2));
+}
+
+:root[data-theme="dark"] .payment-donut::after {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:root[data-theme="dark"] .status-pill.warning {
+  background: color-mix(in srgb, #f59e0b 18%, var(--surface));
+}
+
+:root[data-theme="dark"] .status-pill.danger {
+  background: color-mix(in srgb, #ef4444 16%, var(--surface));
+}
+
 @media (min-width: 72rem) {
   .cash-premium-layout {
     grid-template-columns: minmax(0, 1fr) minmax(23.5rem, 0.42fr);

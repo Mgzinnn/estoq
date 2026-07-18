@@ -648,17 +648,20 @@ function wireDashboard() {
     toast("Guia inicial ocultado.");
   });
 
-  document.querySelector("[data-toggle-values]")?.addEventListener("click", () => {
-    const state = loadState();
-    const user = state.users.find((item) => item.id === state.session);
+  document.querySelector("[data-toggle-values]")?.addEventListener("click", (event) => {
+    const currentState = loadState();
+    const user = currentState.users.find((item) => item.id === currentState.session);
     if (!hasPermission(user, "viewFinancialValues")) {
       toast(`${user?.role === "seller" ? "Vendedor" : "Caixa"} não tem permissão para visualizar valores financeiros.`, "danger");
       return;
     }
-    const nextHideValues = !Boolean(state.settings.hideValues);
-    updateState((state) => {
-      state.settings.hideValues = nextHideValues;
+    const button = event.currentTarget;
+    button.disabled = true;
+    const updatedState = updateState((state) => {
+      state.settings.hideValues = !Boolean(state.settings.hideValues);
     });
+    button.disabled = false;
+    button.innerHTML = `${icon("receipt", 16)} ${updatedState.settings.hideValues ? "Mostrar valores" : "Ocultar valores"}`;
     toast("Visualização de valores atualizada.");
   });
 
