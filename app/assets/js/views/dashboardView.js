@@ -1,10 +1,9 @@
-import { loadState } from "../store.js";
+import { loadState, updateState } from "../store.js";
 import { icon } from "../icons.js";
 import { syncStockMovementsFromSupabase } from "../inventoryApi.js";
 import { syncProductsFromSupabase } from "../productsApi.js";
 import { syncFinanceFromSupabase, syncSalesFromSupabase } from "../salesApi.js";
 import { byDateDesc, customerName, daysUntilDate, displayMoney, escapeHtml, hasPermission, hasPlanFeature, isToday, localDateKey, productName, productValidity, shortDate, toast } from "../utils.js";
-import { updateState } from "../store.js";
 
 const dashboardMessages = [
   "Bíblica: Entregue seus planos ao Senhor e avance com sabedoria hoje.",
@@ -17,6 +16,32 @@ const dashboardMessages = [
 
 let dashboardMessageIndex = 0;
 let dashboardMessageTimer = null;
+let dashboardValuesToggleBound = false;
+
+function bindDashboardValuesToggle() {
+  if (dashboardValuesToggleBound) return;
+  dashboardValuesToggleBound = true;
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-toggle-values]");
+    if (!button) return;
+
+    const currentState = loadState();
+    const user = currentState.users.find((item) => item.id === currentState.session);
+    if (!hasPermission(user, "viewFinancialValues")) {
+      toast(`${user?.role === "seller" ? "Vendedor" : "Caixa"} não tem permissão para visualizar valores financeiros.`, "danger");
+      return;
+    }
+
+    button.disabled = true;
+    const updatedState = updateState((state) => {
+      state.settings.hideValues = !Boolean(state.settings.hideValues);
+    });
+    button.innerHTML = `${icon("receipt", 16)} ${updatedState.settings.hideValues ? "Mostrar valores" : "Ocultar valores"}`;
+    button.disabled = false;
+    toast("Visualização de valores atualizada.");
+  });
+}
 
 function metric(label, value, helper, tone = "") {
   return `
@@ -648,7 +673,7 @@ function wireDashboard() {
     toast("Guia inicial ocultado.");
   });
 
-  document.querySelector("[data-toggle-values]")?.addEventListener("click", (event) => {
+  document.querySelector("[data-toggle-values-local-only]")?.addEventListener("click", (event) => {
     const currentState = loadState();
     const user = currentState.users.find((item) => item.id === currentState.session);
     if (!hasPermission(user, "viewFinancialValues")) {
@@ -895,6 +920,8 @@ function dashboardRecentSales(state, sales, hideValues) {
 }
 
 export function renderDashboard() {
+  bindDashboardValuesToggle();
+
   const state = loadState();
   const user = state.users.find((item) => item.id === state.session);
   const canViewValues = hasPermission(user, "viewFinancialValues");
