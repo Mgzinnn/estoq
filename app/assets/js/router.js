@@ -13,7 +13,7 @@ import { renderAuth } from "./views/authViews.js";
 import { renderCheckoutCanceled, renderCheckoutSuccess } from "./views/billingResultView.js";
 import { renderCash } from "./views/cashView.js";
 import { renderCustomers } from "./views/customersView.js?v=estoq-app-cache-v2";
-import { renderDashboard } from "./views/dashboardView.js?v=estoq-app-cache-v3";
+import { renderDashboard } from "./views/dashboardView.js?v=estoq-app-cache-v4";
 import { renderFiscal } from "./views/fiscalView.js";
 import { renderInventory } from "./views/inventoryView.js";
 import { renderReports } from "./views/reportsView.js";
